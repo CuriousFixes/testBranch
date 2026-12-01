@@ -25,8 +25,8 @@
 - Kafka isolation.
 - Redis isolation.
 - Coordinated PostgreSQL/Kafka/Redis acquisition.
-- JPA/Hibernate.
-- Flyway/Liquibase migration qualification.
+- JPA/Hibernate and Flyway worker migration behavior are experimentally verified.
+- Liquibase migration qualification and migrate-once/clone optimization remain incomplete.
 - Spring Kafka or Spring Data Redis.
 - Maven Central publication.
 - Statistical comparative benchmarks.

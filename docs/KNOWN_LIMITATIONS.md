@@ -4,7 +4,7 @@
 
 - PostgreSQL worker databases are isolated at test-class scope in the JUnit and Spring adapters. Tests inside one class share state.
 - Runtime sharing is in-process only. Separate Maven forks each start their own server; there is no cross-JVM broker/coordinator or durable ownership manifest.
-- Spring integration supplies datasource properties before context refresh but has only been verified with a small JDBC sample, not JPA, Flyway, Liquibase, custom datasource beans, or arbitrary context initializers.
+- Spring integration supplies datasource properties before context refresh and has been verified with JDBC and JPA/Hibernate/Flyway samples. Liquibase, custom datasource beans, migration optimization, and arbitrary context initializers remain incomplete.
 - Failure injection for a lost network response after successful DDL, PostgreSQL restart, storage exhaustion, and container-stop failure is not implemented.
 - A dedicated PostgreSQL role limits ordinary worker access but is not a security boundary against a caller with administrator credentials.
 

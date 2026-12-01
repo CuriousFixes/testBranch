@@ -8,8 +8,9 @@
 | PostgreSQL cleanup ownership | Owned database/role registry | Collision and active-connection tests | Implemented |
 | JUnit class isolation | `testbranch-junit5` root/class stores | Parallel nested TestPlan launcher | Implemented, same-JVM |
 | Spring datasource pre-refresh | `ContextCustomizer` property sources | Parallel Spring JDBC test | Implemented, not JPA/migration-qualified |
-| JPA/Hibernate | Not implemented | None | Blocked |
-| Flyway/Liquibase | Not implemented | None | Blocked |
+| JPA/Hibernate | Spring JPA repository/entity support in the Spring module | Two parallel worker contexts with identical primary-key commits | Experimental, verified |
+| Flyway | Per-worker datasource migration; baseline-on-migrate for prepared databases | Parallel JPA/Flyway nested contexts, 3 repeated module runs | Experimental, verified |
+| Liquibase | Not implemented | None | Blocked |
 | Cross-JVM coordination | Not implemented | None | Blocked |
 | Maven fork sharing | Not implemented | None | Blocked |
 | Kafka producers/consumers | Not implemented | No real broker suite | Blocked |

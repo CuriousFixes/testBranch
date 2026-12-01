@@ -123,7 +123,7 @@ JVM max heap was 3920 MiB in the benchmark process. Peak resident Docker/contain
 - A caller that obtains the admin password can escape database isolation.
 - Cleanup retry depends on PostgreSQL remaining reachable and ownership state remaining live.
 - No Windows process-spanning worker identity registry is implemented.
-- Spring Boot is only qualified with the repository's JDBC sample; JPA, Flyway/Liquibase, and custom DataSource setups are not qualified.
+- JPA/Hibernate/Flyway are experimentally qualified with the repository's parallel worker sample; Liquibase and custom DataSource combinations remain unqualified.
 - No Kafka, Redis, Maven Surefire identity plugin, cross-JVM coordinator, CLI, or benchmark dashboard is implemented.
 - Benchmark results are single-run wall-clock measurements, not confidence intervals.
 
@@ -149,10 +149,10 @@ Failsafe reports:
 
 ## Product Classification
 
-**EXPERIMENTAL.** This is not a release candidate: cross-JVM resource sharing, Kafka/Redis, JPA/migration qualification, vulnerability scanning, and equivalent-workload benchmarks remain outstanding.
+**EXPERIMENTAL.** This is not a release candidate: cross-JVM resource sharing, Kafka/Redis, Liquibase/custom-datasource qualification, vulnerability scanning, and equivalent-workload benchmarks remain outstanding.
 
 ## Next Milestone
 
 Git remote synchronization completed. The local and remote `main` ref are both `ca5848615c50163276f7f448885b01bf9ffe34c2`; GitHub Maven CI run `46694140463` was queued at the end of synchronization.
 
-Next implementation: qualify JPA/Hibernate and Flyway/Liquibase context lifecycle, then add cross-JVM coordination. Kafka and Redis remain unimplemented.
+Next implementation: qualify Liquibase and custom datasource lifecycle, then add cross-JVM coordination. Kafka and Redis remain unimplemented.

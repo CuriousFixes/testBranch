@@ -87,7 +87,8 @@ The remaining gate is cross-process reservation and failure-injection coverage. 
 
 - [x] Re-run `mvn clean verify` with PostgreSQL, JUnit, and Spring modules.
 - [ ] Verify datasource shutdown occurs after Spring-managed connections and consumers stop.
-- [ ] Qualify JPA and Flyway/Liquibase migration behavior with real tests.
+- [x] Qualify JPA, Hibernate, and Flyway migration behavior with real tests.
+- [ ] Qualify Liquibase migration behavior and custom datasource combinations.
 - [ ] Execute the JUnit and Spring suites repeatedly under parallel class execution.
 - [ ] Implement and verify multi-process ownership before supporting shared infrastructure across Surefire/Failsafe forks.
 - [ ] Update supported configuration and lifecycle docs from actual evidence.
