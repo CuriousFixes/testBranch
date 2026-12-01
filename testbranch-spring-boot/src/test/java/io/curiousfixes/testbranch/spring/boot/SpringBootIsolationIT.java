@@ -69,7 +69,7 @@ class SpringBootIsolationIT {
     static class TestApplication {
     }
 
-    @SpringBootTest(classes = TestApplication.class)
+    @SpringBootTest(classes = TestApplication.class, properties = "spring.flyway.enabled=false")
     @TestBranchSpringPostgreSql(baselineScript = "/spring-baseline.sql")
     static class WorkerOne {
         @Autowired
@@ -89,7 +89,7 @@ class SpringBootIsolationIT {
         }
     }
 
-    @SpringBootTest(classes = TestApplication.class)
+    @SpringBootTest(classes = TestApplication.class, properties = "spring.flyway.enabled=false")
     @TestBranchSpringPostgreSql(baselineScript = "/spring-baseline.sql")
     static class WorkerTwo {
         @Autowired
