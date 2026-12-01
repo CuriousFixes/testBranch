@@ -10,12 +10,14 @@
   <packaging>pom</packaging>
 
   <modules>
+    <module>testbranch-core</module>
     <module>testbranch-postgres</module>
     <module>testbranch-junit5</module>
     <module>testbranch-spring-boot</module>
     <module>testbranch-redis</module>
     <module>testbranch-kafka</module>
     <module>testbranch-coordinator</module>
+    <module>testbranch-integration-tests</module>
     <module>examples/postgres-java</module>
   </modules>
 

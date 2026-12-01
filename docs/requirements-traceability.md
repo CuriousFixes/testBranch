@@ -15,7 +15,7 @@
 | Maven fork sharing | Independent Java child PIDs verified | 3 repeated Maven process tests; no shared PostgreSQL broker/coordination in forks | Process separation verified, infrastructure sharing blocked |
 | Kafka producers/consumers | One broker per runtime, physical topics/groups per lease | 5 real Kafka broker tests plus 3 concurrency repeats | Implemented, same-JVM |
 | Redis isolation | Dedicated Redis container per worker | 5 real Redis Docker tests for key/lock/TTL/shutdown isolation | Implemented, same-JVM |
-| Coordinated multi-provider runtime | Not implemented | None | Blocked |
+| Coordinated multi-provider runtime | Reverse-order compensation runtime with acquired-lease indexing | Real PostgreSQL/Redis plus simulated Kafka provider failure compensation test | Implemented for same-JVM leases; broker failure compensation requires real broker fault injection |
 | Spring Kafka | Not implemented | None | Blocked |
 | Spring Data Redis | Not implemented | None | Blocked |
 | Maven Central artifacts | No publication configuration yet | None | Blocked by authorization |
