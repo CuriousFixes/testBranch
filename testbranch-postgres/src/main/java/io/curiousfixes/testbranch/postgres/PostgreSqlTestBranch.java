@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -27,6 +28,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
     private final Duration shutdownTimeout;
     private final Duration operationTimeout;
     private final int maximumPoolSize;
+    private final Supplier<String> resourceSuffixSupplier;
 
     private final ReentrantLock lifecycleLock = new ReentrantLock();
     private final Condition provisioningFinished = lifecycleLock.newCondition();
@@ -55,6 +57,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
         this.shutdownTimeout = builder.shutdownTimeout;
         this.operationTimeout = builder.operationTimeout;
         this.maximumPoolSize = builder.maximumPoolSize;
+        this.resourceSuffixSupplier = builder.resourceSuffixSupplier;
 
         this.container = new PostgreSQLContainer<>(builder.image)
                 .withDatabaseName("postgres")
@@ -142,10 +145,12 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                 lifecycleLock.unlock();
             }
         } catch (SQLException exception) {
-            try {
-                dropDatabaseAndRole(baselineDatabaseName, null, false);
-            } catch (Exception cleanupException) {
-                exception.addSuppressed(cleanupException);
+            if (databaseCreated) {
+                try {
+                    dropDatabaseAndRole(baselineDatabaseName, null, false);
+                } catch (SQLException cleanupException) {
+                    exception.addSuppressed(cleanupException);
+                }
             }
             lifecycleLock.lock();
             try {
@@ -411,7 +416,10 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                 throw new PostgreSqlTestBranchException("Worker provisioning for '" + workerName
                         + "' was interrupted before resource creation.");
             }
-            String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 10);
+            String suffix = resourceSuffixSupplier.get();
+            if (suffix == null || !suffix.matches("[a-zA-Z0-9]{10}")) {
+                throw new PostgreSqlTestBranchException("Resource suffix supplier must return exactly 10 alphanumeric characters.");
+            }
             String databaseName = makeDatabaseName(workerName, suffix);
             String roleName = makeRoleName(workerName, suffix);
             String password = UUID.randomUUID().toString().replace("-", "")
@@ -467,11 +475,16 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                     pool.close();
                 }
                 String sqlState = exception.getSQLState();
+                SQLException cleanupFailure = tryCleanupPartial(
+                        databaseName, roleName, databaseCreated, roleCreated);
                 if (("42P04".equals(sqlState) || "42710".equals(sqlState)) && attempt < 3) {
-                    tryCleanupPartial(databaseName, roleName, databaseCreated, roleCreated);
-                    continue;
+                    if (cleanupFailure == null) {
+                        continue;
+                    }
                 }
-                tryCleanupPartial(databaseName, roleName, databaseCreated, roleCreated);
+                if (cleanupFailure != null) {
+                    exception.addSuppressed(cleanupFailure);
+                }
                 throw new PostgreSqlTestBranchException(
                         "Failed to provision worker '" + workerName
                                 + "' on attempt " + attempt + " of 3. SQL state="
@@ -481,7 +494,11 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                 if (pool != null) {
                     pool.close();
                 }
-                tryCleanupPartial(databaseName, roleName, databaseCreated, roleCreated);
+                SQLException cleanupFailure = tryCleanupPartial(
+                        databaseName, roleName, databaseCreated, roleCreated);
+                if (cleanupFailure != null) {
+                    exception.addSuppressed(cleanupFailure);
+                }
                 throw new PostgreSqlTestBranchException(
                         "Failed to provision worker '" + workerName + "' at resource database='"
                                 + databaseName + "' and role='" + roleName + "'.", exception);
@@ -510,16 +527,20 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
         dropDatabaseAndRole(lease.databaseName(), lease.roleName(), true);
     }
 
-    private void tryCleanupPartial(String databaseName, String roleName,
-                                   boolean databaseCreated, boolean roleCreated) {
+    private SQLException tryCleanupPartial(String databaseName, String roleName,
+                                           boolean databaseCreated, boolean roleCreated) {
+        if (!databaseCreated && !roleCreated) {
+            return null;
+        }
         try {
-            dropDatabaseAndRole(databaseName, roleName, true);
-        } catch (SQLException exception) {
-            try {
+            if (databaseCreated) {
+                dropDatabaseAndRole(databaseName, roleName, roleCreated);
+            } else {
                 executeAdmin("DROP ROLE IF EXISTS " + quoteIdentifier(roleName));
-            } catch (SQLException roleException) {
-                exception.addSuppressed(roleException);
             }
+            return null;
+        } catch (SQLException exception) {
+            return exception;
         }
     }
 
@@ -628,10 +649,13 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
     public static final class Builder {
         private String image = "postgres:16-alpine";
         private String baselineDatabaseName = "testbranch_baseline";
-        private String adminPassword = "testbranch_admin";
+        private String adminPassword = UUID.randomUUID().toString()
+            + UUID.randomUUID().toString().replace("-", "");
         private Duration shutdownTimeout = Duration.ofSeconds(30);
         private Duration operationTimeout = Duration.ofSeconds(30);
         private int maximumPoolSize = 10;
+        private Supplier<String> resourceSuffixSupplier = () ->
+            UUID.randomUUID().toString().replace("-", "").substring(0, 10);
 
         private Builder() {
         }
@@ -675,6 +699,11 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                 throw new IllegalArgumentException("maximumPoolSize must be at least 1.");
             }
             this.maximumPoolSize = maximumPoolSize;
+            return this;
+        }
+
+        Builder resourceSuffixSupplier(Supplier<String> resourceSuffixSupplier) {
+            this.resourceSuffixSupplier = Objects.requireNonNull(resourceSuffixSupplier);
             return this;
         }
 

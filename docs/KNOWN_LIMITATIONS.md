@@ -1,0 +1,27 @@
+# Known Limitations
+
+## Isolation and Lifecycle
+
+- PostgreSQL worker databases are isolated at test-class scope in the JUnit and Spring adapters. Tests inside one class share state.
+- Runtime sharing is in-process only. Separate Maven forks each start their own server; there is no cross-JVM broker/coordinator or durable ownership manifest.
+- Spring integration supplies datasource properties before context refresh but has only been verified with a small JDBC sample, not JPA, Flyway, Liquibase, custom datasource beans, or arbitrary context initializers.
+- Failure injection for a lost network response after successful DDL, PostgreSQL restart, storage exhaustion, and container-stop failure is not implemented.
+- A dedicated PostgreSQL role limits ordinary worker access but is not a security boundary against a caller with administrator credentials.
+
+## Providers and Product Scope
+
+- Kafka and Redis adapters are not implemented.
+- No coordinated multi-resource transaction/compensation runtime exists.
+- No CLI, Maven lifecycle plugin, cross-JVM identity integration, stale-resource cleanup command, or distributed leases exist.
+- No public Maven repository artifact has been published.
+
+## Evidence and Performance
+
+- Existing PostgreSQL timings are single-run provisioning smoke data, not a statistically valid workload benchmark.
+- CPU, resident memory, disk, Kafka, Redis, and end-to-end application throughput were not measured.
+- External adoption against independent open-source applications has not been evaluated.
+- Dependency vulnerability scanning has not been run as part of this increment.
+
+## Supported Verification Environment
+
+The repository has been verified locally with Java 21, Maven 3.9.16, and Docker Desktop 29.9.3 on Windows 11 using its Linux engine. Other operating systems and Docker providers are not yet qualified.

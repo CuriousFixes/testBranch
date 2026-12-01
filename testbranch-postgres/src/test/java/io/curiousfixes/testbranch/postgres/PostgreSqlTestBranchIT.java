@@ -17,6 +17,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -296,6 +297,26 @@ class PostgreSqlTestBranchIT {
     }
 
     @Test
+    void generatedRoleCollisionDoesNotDeleteExistingWorkerResources() throws Exception {
+        List<String> suffixes = List.of("1111111111", "1111111111", "2222222222");
+        AtomicInteger suffixIndex = new AtomicInteger();
+        try (PostgreSqlTestBranch collisionBranch = PostgreSqlTestBranch.builder()
+                .operationTimeout(Duration.ofSeconds(20))
+                .shutdownTimeout(Duration.ofSeconds(20))
+                .resourceSuffixSupplier(() -> suffixes.get(suffixIndex.getAndIncrement()))
+                .start()) {
+            collisionBranch.initializeBaseline(BASELINE_SQL);
+            try (PostgreSqlWorkerLease first = collisionBranch.acquire("forced-collision");
+                 PostgreSqlWorkerLease second = collisionBranch.acquire("forced-collision")) {
+                assertNotEquals(first.databaseName(), second.databaseName());
+                assertTrue(collisionBranch.databaseExistsForTest(first.databaseName()));
+                assertEquals("baseline", readValue(first, 1));
+                assertEquals("baseline", readValue(second, 1));
+            }
+        }
+    }
+
+    @Test
     void closingLeaseTerminatesItsActiveConnectionsWithoutClosingSurvivor() throws Exception {
         PostgreSqlWorkerLease target = branch.acquire("active-close-target");
         PostgreSqlWorkerLease survivor = branch.acquire("active-close-survivor");
@@ -343,6 +364,21 @@ class PostgreSqlTestBranchIT {
                     () -> failed.initializeBaseline("CREATE TABLE broken (id integer;"));
             assertThrows(PostgreSqlTestBranchException.class,
                     () -> failed.acquire("must-not-provision"));
+        }
+    }
+
+    @Test
+    void baselineNameCollisionNeverDropsExistingAdministrativeDatabase() {
+        try (PostgreSqlTestBranch collided = PostgreSqlTestBranch.builder()
+                .baselineDatabaseName("postgres")
+                .operationTimeout(Duration.ofSeconds(10))
+                .shutdownTimeout(Duration.ofSeconds(10))
+                .start()) {
+            assertThrows(PostgreSqlTestBranchException.class,
+                    () -> collided.initializeBaseline(BASELINE_SQL));
+            assertTrue(collided.databaseExistsForTest("postgres"));
+            assertThrows(PostgreSqlTestBranchException.class,
+                    () -> collided.acquire("must-not-clone-admin-database"));
         }
     }
 

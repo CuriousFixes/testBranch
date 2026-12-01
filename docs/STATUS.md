@@ -2,9 +2,9 @@
 
 ## Current Milestone
 
-**Phase 1 - PostgreSQL Isolation Engine**
+**Phase 2 - JUnit and Spring Boot PostgreSQL integration**
 
-Status: Independent adversarial review complete; Phase 1 verdict is NEEDS HARDENING.
+Status: Experimental PostgreSQL, JUnit, and Spring JDBC adapters implemented; clean full-reactor verification passed.
 
 Verified on: December 1, 2026
 
@@ -21,6 +21,10 @@ Verified on: December 1, 2026
 - Provisioning wait during shutdown.
 - Failed baseline initialization cleanup.
 - Runnable Java example and reproducible benchmark.
+- JUnit Jupiter extension with one PostgreSQL runtime per root TestPlan and one database per annotated test class.
+- Spring Boot TestContext customizer that supplies worker datasource properties before context refresh.
+- Same-JVM runtime sharing and lease lifecycle for Spring test contexts.
+- Deterministic regressions for generated-role collisions and attempts to reuse/drop the existing `postgres` database.
 
 ## Public API
 
@@ -50,6 +54,7 @@ Verified on: December 1, 2026
 - Dedicated worker roles provide a PostgreSQL-enforced boundary instead of relying only on JDBC database names.
 - The core is intentionally unbounded by Spring Boot and is contained in `testbranch-postgres`.
 - The implementation does not use per-test isolation or distributed coordination.
+- JUnit and Spring adapters are separate modules; neither shares infrastructure across JVM processes.
 
 See `docs/decisions/adr-001-initial-approach.md` and `docs/ADR-002-OWNERSHIP.md`.
 
@@ -66,17 +71,28 @@ Toolchain verified:
 Docker-backed Failsafe suite:
 
 - Test class: `PostgreSqlTestBranchIT`
-- Integration test count: 14
+- Latest targeted class count: 16
 - Stress test count: 3
 - Failures: 0
 - Errors: 0
 - Skipped: 0
 - Repeated suite run: 3 successful invocations
-- Clean `mvn clean verify` report duration: 14.98 seconds
+- Final clean `mvn clean verify` reactor duration: 1 minute 11 seconds
 - Earlier repeated report durations: 24.40 seconds and 15.80 seconds in repeated runs
 - Docker API compatibility: `-Dapi.version=1.44`
 
-The suite executed one real container and real PostgreSQL databases. It is not a mock-only implementation check.
+Final `mvn clean verify` report totals:
+
+Environment: Windows 11 amd64, Java 21.0.9, Maven 3.9.16, Docker Desktop Linux engine 29.9.3 (16 CPUs, 7.41 GiB reported memory).
+
+- PostgreSQL integration: 16 tests, 0 failures, 0 errors, 0 skipped.
+- PostgreSQL stress: 3 tests, 0 failures, 0 errors, 0 skipped.
+- JUnit integration: 1 Failsafe harness, 0 failures/errors/skips; nested launcher verified 2 of 2 test classes.
+- Spring Boot integration: 1 Failsafe harness, 0 failures/errors/skips; nested launcher verified 2 of 2 Spring classes.
+- Three additional repeated JUnit module runs and three Spring module runs passed.
+- The final clean run after randomizing the default administrator password passed with the same counts.
+
+The framework harnesses execute nested classes programmatically, so those nested executions are asserted by the harness but not counted as separate Surefire/Failsafe report entries.
 
 ## Benchmark Evidence
 
@@ -95,6 +111,7 @@ JVM max heap was 3920 MiB in the benchmark process. Peak resident Docker/contain
 - Baseline and worker databases revoke `PUBLIC` connect access.
 - Worker roles are dedicated login roles and are not superuser or createdb roles.
 - Worker roles receive explicit schema, table, and sequence privileges only after database cloning.
+- The PostgreSQL administrator password defaults to a random per-builder secret; no getter exposes it.
 - Cleanup is scoped to in-memory ownership records.
 - `close()` does not expose an arbitrary database-delete method.
 - The admin password is retained only by the engine configuration and is not included in the public worker lease API.
@@ -106,7 +123,8 @@ JVM max heap was 3920 MiB in the benchmark process. Peak resident Docker/contain
 - A caller that obtains the admin password can escape database isolation.
 - Cleanup retry depends on PostgreSQL remaining reachable and ownership state remaining live.
 - No Windows process-spanning worker identity registry is implemented.
-- No Kafka, Redis, Spring Boot, Maven Surefire identity plugin, CLI, or benchmark dashboard is implemented.
+- Spring Boot is only qualified with the repository's JDBC sample; JPA, Flyway/Liquibase, and custom DataSource setups are not qualified.
+- No Kafka, Redis, Maven Surefire identity plugin, cross-JVM coordinator, CLI, or benchmark dashboard is implemented.
 - Benchmark results are single-run wall-clock measurements, not confidence intervals.
 
 ## Unresolved Defects
@@ -129,6 +147,10 @@ Failsafe reports:
 - `testbranch-postgres/target/failsafe-reports/io.curiousfixes.testbranch.postgres.PostgreSqlTestBranchIT.txt`
 - `testbranch-postgres/target/failsafe-reports/TEST-io.curiousfixes.testbranch.postgres.PostgreSqlTestBranchIT.xml`
 
+## Product Classification
+
+**EXPERIMENTAL.** This is not a release candidate: cross-JVM resource sharing, Kafka/Redis, JPA/migration qualification, vulnerability scanning, and equivalent-workload benchmarks remain outstanding.
+
 ## Next Milestone
 
-Phase 2 should implement external worker identity coordination and Maven/Surefire integration only after a real multi-process identity test is added. Kafka and Redis remain separate milestones.
+Run the expanded clean reactor, then qualify JPA and migration-framework lifecycle behavior. Cross-JVM ownership and actual forked-process tests are required before any shared-infrastructure Maven fork claim. Kafka and Redis remain unimplemented.

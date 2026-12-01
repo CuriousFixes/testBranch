@@ -11,6 +11,8 @@
 
   <modules>
     <module>testbranch-postgres</module>
+    <module>testbranch-junit5</module>
+    <module>testbranch-spring-boot</module>
     <module>examples/postgres-java</module>
   </modules>
 

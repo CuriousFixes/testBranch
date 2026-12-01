@@ -37,40 +37,35 @@ Problem/
 
 ## Milestone Tracking
 
-Current milestone: **Phase 0 - Research and Architecture**
+Current milestone: **PostgreSQL JUnit and Spring Boot preview**
 
-Completion criteria:
-- `docs/research/landscape.md` created with comprehensive analysis
-- `docs/decisions/adr-001-initial-approach.md` defined core architecture
-- Acceptance criteria documented for Phase 1
-- `docs/IMPLEMENTATION_PLAN.md` updated with actionable next steps
+This is an experimental, same-JVM PostgreSQL integration. Kafka, Redis and cross-JVM ownership are not implemented.
 
 ## Verification Commands
 
-Before marking milestone complete, execute:
-```bash
-# Verify research document exists and has content
-Test-Path -Path "Problem\docs\research\landscape.md"
-(Test-Content "Problem\docs\research\landscape.md" | Measure-Object -Line).Lines.Count -gt 50
+Docker-backed full verification on Windows with Docker Desktop's Linux engine:
 
-# Verify ADRs exist
-Get-ChildItem "Problem\docs\decisions" -Recurse | Where-Object { $_.Name -like "*.md" } | Measure-Object | Select-Object -ExpandProperty Count
-
-# Verify IMPLEMENTATION_PLAN has next steps
-Get-Content "Problem\docs\IMPLEMENTATION_PLAN.md" | Select-String "### Phase" | Measure-Object | Select-Object -ExpandProperty Count
+```powershell
+$env:DOCKER_HOST='npipe:////./pipe/docker_engine_linux'
+$env:TESTCONTAINERS_RYUK_DISABLED='true'
+mvn clean verify
 ```
+
+Do not treat skipped tests as passed. Review Surefire/Failsafe XML reports across all modules.
 
 ## Current State
 
 | Component | Status | Details |
 |-----------|--------|---------|
-| Repository inspection | Complete | Empty repo, git history shows single commit |
-| Research landscape | Partial | Sub-agent started but landscape.md not found |
-| ADRs | Not started | Need to define core architecture |
-| Acceptance criteria | Not defined | Phase 1 acceptance unclear |
+| PostgreSQL engine | Implemented | Docker-backed integration and stress tests |
+| JUnit Jupiter | Experimental | One runtime per root test plan, one database per class |
+| Spring Boot | Experimental | Pre-refresh datasource customization, JDBC sample only |
+| Cross-JVM coordination | Not implemented | Forks start independent PostgreSQL containers |
+| Kafka and Redis | Not implemented | No adapters exist |
 
 ## Next Actions
 
-1. Locate or regenerate `docs/research/landscape.md`
-2. Define initial architecture in ADR-001
-3. Update implementation plan for Phase 1 execution
+1. Qualify JPA and migration-framework behavior with real Docker-backed tests.
+2. Design and verify cross-JVM ownership before claiming shared infrastructure across Maven forks.
+3. Implement Kafka and Redis adapters only with real-broker integration tests.
+4. Run dependency vulnerability scanning and strengthen failure-injection coverage.

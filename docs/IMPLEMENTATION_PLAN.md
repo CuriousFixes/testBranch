@@ -2,9 +2,17 @@
 
 ## Current Phase
 
-**Phase 0 - Research and Architecture**
+**Phase 2 - JUnit and Spring Boot PostgreSQL integration**
 
-Status: In progress until the Phase 0 acceptance checks below pass.
+Status: Experimental same-JVM adapters implemented; the current full reactor build is pending.
+
+## Verified Scope
+
+- PostgreSQL worker databases with roles and independent Hikari pools.
+- JUnit root-test-plan runtime with one database per annotated test class.
+- Spring Boot datasource properties installed by `ContextCustomizer` before context refresh.
+- Spring JDBC sample proving two parallel class contexts commit the same key independently.
+- No shared runtime across Maven forks or separate JVMs.
 
 ## Phase 0 Acceptance Criteria
 
@@ -73,4 +81,21 @@ Phase 1 remains **NEEDS HARDENING** until these evidence items are complete:
 - Generated build artifacts are excluded from Git.
 - Cross-JVM identity and resource ownership are not claimed without forked-process verification.
 
-Framework integration is intentionally blocked until this gate passes.
+The remaining gate is cross-process reservation and failure-injection coverage. Framework integration has begun experimentally, but it does not claim shared resources between Maven forks.
+
+## Phase 2 Remaining Acceptance
+
+- [ ] Re-run `mvn clean verify` with PostgreSQL, JUnit, and Spring modules.
+- [ ] Verify datasource shutdown occurs after Spring-managed connections and consumers stop.
+- [ ] Qualify JPA and Flyway/Liquibase migration behavior with real tests.
+- [ ] Execute the JUnit and Spring suites repeatedly under parallel class execution.
+- [ ] Implement and verify multi-process ownership before supporting shared infrastructure across Surefire/Failsafe forks.
+- [ ] Update supported configuration and lifecycle docs from actual evidence.
+
+## Later Product Work
+
+1. Cross-JVM execution coordination and forked-process tests.
+2. Kafka isolation with real brokers and Spring Kafka clients.
+3. Redis isolation with a documented safe strategy and real Redis tests.
+4. Combined multi-resource acquisition with compensation and leak diagnostics.
+5. Equivalent-workload repeated benchmarks, security scanning, CI, and release preparation.
