@@ -21,6 +21,7 @@ Verified on: December 1, 2026
 - Provisioning wait during shutdown.
 - Failed baseline initialization cleanup.
 - Runnable Java example and reproducible benchmark.
+- Redis dedicated-container isolation with real Lettuce integration tests.
 - JUnit Jupiter extension with one PostgreSQL runtime per root TestPlan and one database per annotated test class.
 - Spring Boot TestContext customizer that supplies worker datasource properties before context refresh.
 - Same-JVM runtime sharing and lease lifecycle for Spring test contexts.
@@ -124,7 +125,7 @@ JVM max heap was 3920 MiB in the benchmark process. Peak resident Docker/contain
 - Cleanup retry depends on PostgreSQL remaining reachable and ownership state remaining live.
 - No Windows process-spanning worker identity registry is implemented.
 - JPA/Hibernate/Flyway are experimentally qualified with the repository's parallel worker sample; Liquibase and custom DataSource combinations remain unqualified.
-- No Kafka, Redis, Maven Surefire identity plugin, cross-JVM coordinator, CLI, or benchmark dashboard is implemented.
+- Redis is implemented as one dedicated container per worker. Kafka, Maven Surefire identity coordination, cross-JVM coordination, CLI, and benchmark dashboard remain incomplete.
 - Benchmark results are single-run wall-clock measurements, not confidence intervals.
 
 ## Unresolved Defects

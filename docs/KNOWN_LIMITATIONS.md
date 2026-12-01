@@ -10,7 +10,7 @@
 
 ## Providers and Product Scope
 
-- Kafka and Redis adapters are not implemented.
+- Kafka isolation is not implemented. Redis uses dedicated containers per worker and no shared Redis cluster/logical-database mode is currently supported.
 - No coordinated multi-resource transaction/compensation runtime exists.
 - No CLI, Maven lifecycle plugin, cross-JVM identity integration, stale-resource cleanup command, or distributed leases exist.
 - No public Maven repository artifact has been published.

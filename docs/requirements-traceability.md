@@ -14,7 +14,7 @@
 | Cross-JVM coordination | Not implemented | None | Blocked |
 | Maven fork sharing | Not implemented | None | Blocked |
 | Kafka producers/consumers | Not implemented | No real broker suite | Blocked |
-| Redis isolation | Not implemented | No real Redis suite | Blocked |
+| Redis isolation | Dedicated Redis container per worker | 5 real Redis Docker tests for key/lock/TTL/shutdown isolation | Implemented, same-JVM |
 | Coordinated multi-provider runtime | Not implemented | None | Blocked |
 | Spring Kafka | Not implemented | None | Blocked |
 | Spring Data Redis | Not implemented | None | Blocked |
