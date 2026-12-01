@@ -18,6 +18,6 @@
 | Coordinated multi-provider runtime | Reverse-order compensation runtime with acquired-lease indexing | Real PostgreSQL/Redis plus simulated Kafka provider failure compensation test | Implemented for same-JVM leases; broker failure compensation requires real broker fault injection |
 | Spring Kafka | Not implemented | None | Blocked |
 | Spring Data Redis | Not implemented | None | Blocked |
-| Maven Central artifacts | No publication configuration yet | None | Blocked by authorization |
-| Comparative benchmarks | Smoke benchmark only | Single trial | Needs hardening |
-| Dependency/security scanning | GitHub dependency review workflow only | No local vulnerability report | Incomplete |
+| Maven Central artifacts | Maven source/binary/Javadoc generation and local consumer compile | Independent temporary Maven consumer compiled and executed locally | Not published; publication authorization and central configuration remain blocked |
+| Comparative benchmarks | Smoke benchmark and one provider timing report | Single trial, no repeated distribution | Needs hardening |
+| Dependency/security scanning | GitHub dependency-review workflow and Maven dependency inventory | No OSV/Trivy/OWASP executable available locally; no vulnerability qualification result claimed | Incomplete |
