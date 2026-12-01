@@ -15,6 +15,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -24,6 +26,8 @@ public final class KafkaTestBranch implements AutoCloseable {
     private final Duration operationTimeout;
     private final ReentrantLock lifecycleLock = new ReentrantLock();
     private final Map<String, KafkaWorkerLease> ownedLeases = new LinkedHashMap<>();
+    private final ConcurrentMap<String, KafkaWorkerLease> acquiredByRequest = new ConcurrentHashMap<>();
+    private final ConcurrentMap<String, KafkaReservation> reservations = new ConcurrentHashMap<>();
     private boolean closed;
 
     private KafkaTestBranch(Builder builder) {
@@ -38,6 +42,22 @@ public final class KafkaTestBranch implements AutoCloseable {
     }
 
     public KafkaWorkerLease acquire(String workerName, String... logicalTopics) {
+        return acquireByRequestId(UUID.randomUUID().toString(), workerName, logicalTopics);
+    }
+
+    public KafkaWorkerLease acquireByRequestId(String requestId, String workerName, String... logicalTopics) {
+        if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,128}")) {
+            throw new KafkaTestBranchException("Kafka request ID must contain 1-128 letters, digits, '_' or '-'.");
+        }
+        KafkaWorkerLease existing = acquiredByRequest.get(requestId);
+        if (existing != null) {
+            if (!existing.workerName().equals(workerName)
+                    || !existing.topicMappings().keySet().equals(java.util.Set.of(logicalTopics))) {
+                throw new KafkaTestBranchException("Kafka request ID '" + requestId
+                        + "' was already used with a different worker or logical topic set.");
+            }
+            return existing;
+        }
         Objects.requireNonNull(workerName, "workerName");
         if (workerName.isBlank()) {
             throw new KafkaTestBranchException("Worker name must not be blank.");
@@ -53,12 +73,17 @@ public final class KafkaTestBranch implements AutoCloseable {
                 throw new KafkaTestBranchException("Cannot acquire Kafka worker '" + workerName
                         + "' after shutdown has started.");
             }
+            if (reservations.putIfAbsent(requestId, new KafkaReservation(requestId, workerName,
+                    java.util.Set.of(logicalTopics))) != null) {
+                throw new KafkaTestBranchException("Kafka acquisition request '" + requestId
+                        + "' is already reserved.");
+            }
         } finally {
             lifecycleLock.unlock();
         }
 
-        String workerSuffix = sanitize(workerName, 24);
-        String leaseName = runId + "-" + workerSuffix;
+        String opaqueLease = UUID.randomUUID().toString().replace("-", "");
+        String leaseName = "tb-lease-" + opaqueLease;
         String consumerGroup = "tb-group-" + leaseName;
         Map<String, String> mappings = new LinkedHashMap<>();
         List<String> topics = new ArrayList<>();
@@ -66,7 +91,7 @@ public final class KafkaTestBranch implements AutoCloseable {
             if (logicalTopic == null || logicalTopic.isBlank()) {
                 throw new KafkaTestBranchException("Logical Kafka topic names must not be blank.");
             }
-            String physicalTopic = "tb-topic-" + leaseName + "-" + sanitize(logicalTopic, 36);
+            String physicalTopic = "tb-topic-" + opaqueLease + "-" + sanitize(logicalTopic, 36);
             String previous = mappings.putIfAbsent(logicalTopic, physicalTopic);
             if (previous != null) {
                 throw new KafkaTestBranchException("Duplicate logical Kafka topic '" + logicalTopic
@@ -104,7 +129,8 @@ public final class KafkaTestBranch implements AutoCloseable {
             }
 
             KafkaWorkerLease lease = new KafkaWorkerLease(
-                    this, workerName, leaseName, container.getBootstrapServers(), mappings, consumerGroup);
+                    this, requestId, workerName, leaseName, container.getBootstrapServers(), mappings,
+                    consumerGroup, java.util.Set.copyOf(topics));
 
             lifecycleLock.lock();
             try {
@@ -114,6 +140,8 @@ public final class KafkaTestBranch implements AutoCloseable {
                             + "' was provisioned during shutdown and was released.");
                 }
                 ownedLeases.put(leaseName, lease);
+                acquiredByRequest.put(requestId, lease);
+                reservations.remove(requestId);
             } finally {
                 lifecycleLock.unlock();
             }
@@ -125,15 +153,30 @@ public final class KafkaTestBranch implements AutoCloseable {
                 Thread.currentThread().interrupt();
             }
             try {
-                try (Admin cleanup = admin()) {
-                    cleanup.deleteTopics(topics).all().get(
+                java.util.Set<String> confirmedOwned = new java.util.LinkedHashSet<>();
+                try (Admin verify = admin()) {
+                    var described = verify.describeTopics(topics).allTopicNames().get(
                             operationTimeout.toMillis(), TimeUnit.MILLISECONDS);
+                    confirmedOwned.addAll(described.keySet());
+                } catch (java.util.concurrent.ExecutionException unknown) {
+                    // An ambiguous outcome contributes no confirmed ownership; do not delete anything.
+                }
+                if (!confirmedOwned.isEmpty()) {
+                    try (Admin cleanup = admin()) {
+                        cleanup.deleteTopics(new ArrayList<>(confirmedOwned)).all().get(
+                                operationTimeout.toMillis(), TimeUnit.MILLISECONDS);
+                    } catch (Exception cleanupException) {
+                        if (exception instanceof Exception original) {
+                            original.addSuppressed(cleanupException);
+                        }
+                    }
                 }
             } catch (Exception cleanupException) {
                 if (exception instanceof Exception original) {
                     original.addSuppressed(cleanupException);
                 }
             }
+            reservations.remove(requestId);
             if (exception instanceof KafkaTestBranchException kafkaException) {
                 throw kafkaException;
             }
@@ -154,12 +197,15 @@ public final class KafkaTestBranch implements AutoCloseable {
                 DeleteTopicsResult result = admin.deleteTopics(topics);
                 result.all().get(operationTimeout.toMillis(), TimeUnit.MILLISECONDS);
                 ownedLeases.remove(owned.leaseName());
+                acquiredByRequest.remove(owned.requestId(), owned);
+                owned.markCleaned();
             } catch (RuntimeException | InterruptedException |
                      java.util.concurrent.TimeoutException |
                      java.util.concurrent.ExecutionException exception) {
                 if (exception instanceof InterruptedException) {
                     Thread.currentThread().interrupt();
                 }
+                owned.markCleanupFailed();
                 throw new KafkaTestBranchException("Cleanup failed for Kafka worker '"
                         + owned.workerName() + "'. Resource remains tracked and close() can be retried.", exception);
             }
@@ -223,6 +269,10 @@ public final class KafkaTestBranch implements AutoCloseable {
             sanitized = sanitized.substring(0, maximumLength);
         }
         return sanitized;
+    }
+
+    private record KafkaReservation(String requestId, String workerName,
+                                    java.util.Set<String> logicalTopics) {
     }
 
     public static final class Builder {

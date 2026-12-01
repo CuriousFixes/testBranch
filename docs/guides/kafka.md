@@ -4,6 +4,7 @@
 
 TestBranch creates one Confluent Kafka broker container per `KafkaTestBranch` runtime. Each acquired worker lease receives:
 
+- A unique opaque acquisition identity independent of the display name.
 - A unique consumer group.
 - A physical topic name for each explicitly registered logical topic.
 - Retry and dead-letter topic names only when registered explicitly.
@@ -35,6 +36,8 @@ Applications must configure producers and consumers with the returned physical t
 - Retry/dead-letter physical topics.
 - Concurrent worker provisioning and cleanup.
 - Three repeated concurrent-provisioning runs.
+- Duplicate display names and duplicate request IDs.
+- Retryable lease cleanup after failure.
 
 ## Limitations
 

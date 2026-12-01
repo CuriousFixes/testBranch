@@ -22,6 +22,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -95,6 +96,35 @@ class KafkaTestBranchIT {
             } finally {
                 executor.shutdownNow();
                 assertTrue(executor.awaitTermination(5, TimeUnit.SECONDS));
+            }
+        }
+    }
+
+    @Test
+    void duplicateWorkerNamesAndDuplicateRequestIdsRemainIsolated() throws Exception {
+        try (KafkaTestBranch branch = KafkaTestBranch.builder()
+                .operationTimeout(Duration.ofSeconds(30))
+                .start()) {
+            String request = "req-" + UUID.randomUUID();
+            try (KafkaWorkerLease first = branch.acquireByRequestId(request, "duplicate", "orders")) {
+                assertEquals(first, branch.acquireByRequestId(request, "duplicate", "orders"));
+                assertThrows(KafkaTestBranchException.class,
+                        () -> branch.acquireByRequestId(request, "other-worker", "orders"));
+
+                try (KafkaWorkerLease second = branch.acquire("duplicate", "orders")) {
+                    assertNotEquals(first.physicalTopic("orders"), second.physicalTopic("orders"));
+                    assertNotEquals(first.consumerGroup(), second.consumerGroup());
+
+                    KafkaProducer<String, String> producer = producer(second.bootstrapServers(), false);
+                    try {
+                        producer.send(new ProducerRecord<>(second.physicalTopic("orders"), "duplicate-key", "second")).get(10, TimeUnit.SECONDS);
+                    } finally {
+                        producer.close(Duration.ofSeconds(10));
+                    }
+                    assertEquals("second", consumeOne(second, "orders", "duplicate-key"));
+                }
+
+                assertTrue(topicExists(first, first.physicalTopic("orders")));
             }
         }
     }
