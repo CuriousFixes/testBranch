@@ -59,7 +59,7 @@ Do not treat skipped tests as passed. Review Surefire/Failsafe XML reports acros
 |-----------|--------|---------|
 | PostgreSQL engine | Implemented | Docker-backed integration and stress tests |
 | JUnit Jupiter | Experimental | One runtime per root test plan, one database per class |
-| Spring Boot | Experimental | Pre-refresh datasource customization, JDBC sample only |
+| Spring Boot | Experimental | Pre-refresh datasource customization, JDBC sample qualified only |
 | Cross-JVM coordination | Not implemented | Forks start independent PostgreSQL containers |
 | Kafka and Redis | Not implemented | No adapters exist |
 

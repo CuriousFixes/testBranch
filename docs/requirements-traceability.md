@@ -1,0 +1,22 @@
+# Requirements Traceability Matrix
+
+| Requirement | Implementation | Verification | Status |
+|---|---|---|---|
+| PostgreSQL isolated databases | `testbranch-postgres` template cloning | Docker integration and stress suites | Implemented, same-JVM |
+| Worker-specific PostgreSQL roles | Dedicated role creation/grants | Role isolation and cleanup tests | Implemented |
+| Same-JVM concurrent provisioning | In-memory lifecycle lock and bounded pool | 2/4/8/16-worker stress suite | Implemented |
+| PostgreSQL cleanup ownership | Owned database/role registry | Collision and active-connection tests | Implemented |
+| JUnit class isolation | `testbranch-junit5` root/class stores | Parallel nested TestPlan launcher | Implemented, same-JVM |
+| Spring datasource pre-refresh | `ContextCustomizer` property sources | Parallel Spring JDBC test | Implemented, not JPA/migration-qualified |
+| JPA/Hibernate | Not implemented | None | Blocked |
+| Flyway/Liquibase | Not implemented | None | Blocked |
+| Cross-JVM coordination | Not implemented | None | Blocked |
+| Maven fork sharing | Not implemented | None | Blocked |
+| Kafka producers/consumers | Not implemented | No real broker suite | Blocked |
+| Redis isolation | Not implemented | No real Redis suite | Blocked |
+| Coordinated multi-provider runtime | Not implemented | None | Blocked |
+| Spring Kafka | Not implemented | None | Blocked |
+| Spring Data Redis | Not implemented | None | Blocked |
+| Maven Central artifacts | No publication configuration yet | None | Blocked by authorization |
+| Comparative benchmarks | Smoke benchmark only | Single trial | Needs hardening |
+| Dependency/security scanning | GitHub dependency review workflow only | No local vulnerability report | Incomplete |

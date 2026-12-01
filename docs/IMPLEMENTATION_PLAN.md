@@ -85,7 +85,7 @@ The remaining gate is cross-process reservation and failure-injection coverage. 
 
 ## Phase 2 Remaining Acceptance
 
-- [ ] Re-run `mvn clean verify` with PostgreSQL, JUnit, and Spring modules.
+- [x] Re-run `mvn clean verify` with PostgreSQL, JUnit, and Spring modules.
 - [ ] Verify datasource shutdown occurs after Spring-managed connections and consumers stop.
 - [ ] Qualify JPA and Flyway/Liquibase migration behavior with real tests.
 - [ ] Execute the JUnit and Spring suites repeatedly under parallel class execution.
