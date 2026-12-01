@@ -4,7 +4,7 @@
 
 **Phase 1 - PostgreSQL Isolation Engine**
 
-Status: Implementation and Docker verification complete; clean Maven verification passed.
+Status: Independent adversarial review complete; Phase 1 verdict is NEEDS HARDENING.
 
 Verified on: December 1, 2026
 
@@ -66,7 +66,8 @@ Toolchain verified:
 Docker-backed Failsafe suite:
 
 - Test class: `PostgreSqlTestBranchIT`
-- Test count: 12
+- Integration test count: 14
+- Stress test count: 3
 - Failures: 0
 - Errors: 0
 - Skipped: 0

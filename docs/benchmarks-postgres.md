@@ -40,9 +40,12 @@ mvn -q -pl examples/postgres-java -am compile
 mvn -q -f examples/postgres-java/pom.xml exec:java '-Dexec.mainClass=io.curiousfixes.testbranch.example.PostgreSqlProvisioningBenchmark' '-Dapi.version=1.44'
 ```
 
-## Limits
+## Independent Audit Limits
 
-- These are single-run wall-clock measurements, not statistical benchmarks.
+- These are single-run wall-clock provisioning smoke measurements, not statistical benchmarks.
+- Separate PostgreSQL containers were not initialized with the same schema and seed workload in this run.
+- Cold and warm starts were not separated.
+- No repeated trials or confidence intervals were collected.
 - Docker/container memory and CPU usage were not sampled in this run.
 - The JVM max heap is reported but is not peak resident memory.
 - Container startup and image-cache state affect all reported values.

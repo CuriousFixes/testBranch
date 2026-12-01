@@ -62,6 +62,15 @@ Create the smallest Maven library surface that allocates an owned PostgreSQL dat
 6. Run unit tests and real PostgreSQL tests.
 7. Document exact guarantees and unsupported configurations.
 
-### Phase 1 Exit Gate
+### Phase 1 Independent Exit Gate
 
-Phase 1 is complete only after Maven reports the real PostgreSQL tests passing, concurrency tests pass without weakening assertions, and any failed infrastructure assumptions are documented.
+Phase 1 remains **NEEDS HARDENING** until these evidence items are complete:
+
+- Concurrent baseline initialization is regression-tested and lifecycle state is explicit.
+- Cleanup ownership is verified under active connections and partial cleanup failures.
+- Docker-backed integration and 2/4/8/16-worker stress suites pass repeatedly.
+- Benchmark smoke numbers are separated from statistical performance claims.
+- Generated build artifacts are excluded from Git.
+- Cross-JVM identity and resource ownership are not claimed without forked-process verification.
+
+Framework integration is intentionally blocked until this gate passes.

@@ -32,11 +32,22 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
     private final Condition provisioningFinished = lifecycleLock.newCondition();
     private final Map<String, PostgreSqlWorkerLease> ownedLeases = new LinkedHashMap<>();
 
+    private enum LifecycleState {
+        NEW,
+        INITIALIZING,
+        READY,
+        CLOSING,
+        CLOSED,
+        FAILED
+    }
+
+    private LifecycleState lifecycleState = LifecycleState.NEW;
     private boolean baselineResourceCreated;
     private boolean baselineInitialized;
     private boolean shutdown;
     private boolean containerStopped;
     private int activeProvisioning;
+    private int activeInitialization;
 
     private PostgreSqlTestBranch(Builder builder) {
         this.runId = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
@@ -64,12 +75,20 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
 
         lifecycleLock.lock();
         try {
-            if (shutdown) {
-                throw new PostgreSqlTestBranchException("Cannot initialize the baseline after shutdown has started.");
+            if (lifecycleState == LifecycleState.CLOSING
+                    || lifecycleState == LifecycleState.CLOSED
+                    || lifecycleState == LifecycleState.FAILED) {
+                throw new PostgreSqlTestBranchException("Cannot initialize the baseline in lifecycle state "
+                        + lifecycleState + ".");
             }
-            if (baselineInitialized) {
+            if (lifecycleState == LifecycleState.READY && baselineInitialized) {
                 throw new PostgreSqlTestBranchException("The baseline has already been initialized. It cannot be initialized twice.");
             }
+            if (lifecycleState == LifecycleState.INITIALIZING) {
+                throw new PostgreSqlTestBranchException("Baseline initialization is already in progress.");
+            }
+            lifecycleState = LifecycleState.INITIALIZING;
+            activeInitialization++;
         } finally {
             lifecycleLock.unlock();
         }
@@ -95,14 +114,18 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
             } catch (SQLException exception) {
                 try {
                     dropDatabaseAndRole(baselineDatabaseName, null, false);
-                    lifecycleLock.lock();
-                    try {
-                        baselineResourceCreated = false;
-                    } finally {
-                        lifecycleLock.unlock();
-                    }
                 } catch (SQLException cleanupException) {
                     exception.addSuppressed(cleanupException);
+                }
+                lifecycleLock.lock();
+                try {
+                    activeInitialization--;
+                    baselineResourceCreated = false;
+                    baselineInitialized = false;
+                    lifecycleState = LifecycleState.FAILED;
+                    provisioningFinished.signalAll();
+                } finally {
+                    lifecycleLock.unlock();
                 }
                 throw new PostgreSqlTestBranchException(
                         "Failed to initialize baseline database '" + baselineDatabaseName
@@ -112,16 +135,27 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
             lifecycleLock.lock();
             try {
                 baselineInitialized = true;
+                activeInitialization--;
+                lifecycleState = shutdown ? LifecycleState.CLOSING : LifecycleState.READY;
+                provisioningFinished.signalAll();
             } finally {
                 lifecycleLock.unlock();
             }
         } catch (SQLException exception) {
-            if (databaseCreated) {
-                try {
-                    dropDatabaseAndRole(baselineDatabaseName, null, false);
-                } catch (Exception cleanupException) {
-                    exception.addSuppressed(cleanupException);
-                }
+            try {
+                dropDatabaseAndRole(baselineDatabaseName, null, false);
+            } catch (Exception cleanupException) {
+                exception.addSuppressed(cleanupException);
+            }
+            lifecycleLock.lock();
+            try {
+                activeInitialization--;
+                baselineResourceCreated = false;
+                baselineInitialized = false;
+                lifecycleState = LifecycleState.FAILED;
+                provisioningFinished.signalAll();
+            } finally {
+                lifecycleLock.unlock();
             }
             throw new PostgreSqlTestBranchException(
                     "Failed to create or initialize baseline database '" + baselineDatabaseName
@@ -156,14 +190,21 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
         if (workerName.isBlank()) {
             throw new PostgreSqlTestBranchException("Worker name must not be blank.");
         }
+        if (Thread.currentThread().isInterrupted()) {
+            throw new PostgreSqlTestBranchException("Cannot acquire worker resource '" + workerName
+                    + "' because the calling thread is interrupted.");
+        }
 
         lifecycleLock.lock();
         try {
-            if (shutdown) {
+            if (lifecycleState == LifecycleState.CLOSING
+                    || lifecycleState == LifecycleState.CLOSED
+                    || lifecycleState == LifecycleState.FAILED
+                    || shutdown) {
                 throw new PostgreSqlTestBranchException("Cannot acquire worker resource '" + workerName
-                        + "' after shutdown has started.");
+                        + "' in lifecycle state " + lifecycleState + ".");
             }
-            if (!baselineInitialized) {
+            if (lifecycleState != LifecycleState.READY || !baselineInitialized) {
                 throw new PostgreSqlTestBranchException("Baseline database '" + baselineDatabaseName
                         + "' is not initialized. Call initializeBaseline(...) before acquire(...).");
             }
@@ -184,7 +225,21 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
             try {
                 activeProvisioning--;
                 if (result != null) {
-                    if (shutdown) {
+                    if (Thread.currentThread().isInterrupted()) {
+                        try {
+                            releaseProvisioned(result.lease());
+                        } catch (Exception cleanupException) {
+                            result.lease().dataSource().close();
+                            failure = new PostgreSqlTestBranchException(
+                                    "A worker was provisioned by an interrupted thread and cleanup failed.",
+                                    cleanupException);
+                        }
+                        result = null;
+                        if (failure == null) {
+                            failure = new PostgreSqlTestBranchException("Worker '" + workerName
+                                    + "' was provisioned by an interrupted thread and was released.");
+                        }
+                    } else if (shutdown) {
                         try {
                             releaseProvisioned(result.lease());
                         } catch (Exception cleanupException) {
@@ -258,7 +313,23 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                 return;
             }
             shutdown = true;
+            if (lifecycleState != LifecycleState.CLOSED) {
+                lifecycleState = LifecycleState.CLOSING;
+            }
             long deadline = System.nanoTime() + shutdownTimeout.toNanos();
+            while (activeInitialization > 0) {
+                long remaining = deadline - System.nanoTime();
+                if (remaining <= 0) {
+                    throw new PostgreSqlTestBranchException("Shutdown timed out after " + shutdownTimeout
+                            + " because baseline initialization is still active.");
+                }
+                try {
+                    provisioningFinished.await(remaining, TimeUnit.NANOSECONDS);
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                    throw new PostgreSqlTestBranchException("Shutdown was interrupted while waiting for baseline initialization.", exception);
+                }
+            }
             while (activeProvisioning > 0) {
                 long remaining = deadline - System.nanoTime();
                 if (remaining <= 0) {
@@ -311,8 +382,21 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                 }
             }
 
-            container.stop();
+            try {
+                container.stop();
+            } catch (RuntimeException stopException) {
+                if (firstFailure == null) {
+                    firstFailure = new PostgreSqlTestBranchException("PostgreSQL container shutdown failed.", stopException);
+                } else {
+                    firstFailure.addSuppressed(stopException);
+                }
+                throw firstFailure;
+            }
             containerStopped = true;
+            lifecycleState = LifecycleState.CLOSED;
+            ownedLeases.clear();
+            baselineResourceCreated = false;
+            baselineInitialized = false;
             if (firstFailure != null) {
                 throw firstFailure;
             }
@@ -323,6 +407,10 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
 
     private ProvisionResult provision(String workerName) {
         for (int attempt = 1; attempt <= 3; attempt++) {
+            if (Thread.currentThread().isInterrupted()) {
+                throw new PostgreSqlTestBranchException("Worker provisioning for '" + workerName
+                        + "' was interrupted before resource creation.");
+            }
             String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 10);
             String databaseName = makeDatabaseName(workerName, suffix);
             String roleName = makeRoleName(workerName, suffix);
@@ -358,6 +446,9 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                 config.setMinimumIdle(0);
                 config.setInitializationFailTimeout(operationTimeout.toMillis());
                 config.setConnectionTimeout(operationTimeout.toMillis());
+                config.addDataSourceProperty("loginTimeout", String.valueOf(Math.max(1, operationTimeout.toSeconds())));
+                config.addDataSourceProperty("connectTimeout", String.valueOf(Math.max(1, operationTimeout.toSeconds())));
+                config.addDataSourceProperty("socketTimeout", String.valueOf(Math.max(1, operationTimeout.toSeconds())));
                 pool = new HikariDataSource(config);
 
                 try (Connection connection = pool.getConnection()) {
@@ -403,8 +494,8 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
         String url = "jdbc:postgresql://" + container.getHost() + ":"
                 + container.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT)
                 + "/" + databaseName;
-        try (Connection connection = DriverManager.getConnection(url,
-                     container.getUsername(), container.getPassword());
+        try (Connection connection = DriverManager.getConnection(appendJdbcParameters(url),
+                     jdbcProperties(container.getUsername(), container.getPassword()));
              Statement statement = connection.createStatement()) {
             statement.execute("GRANT USAGE ON SCHEMA public TO " + quoteIdentifier(roleName));
             statement.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO "
@@ -421,23 +512,13 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
 
     private void tryCleanupPartial(String databaseName, String roleName,
                                    boolean databaseCreated, boolean roleCreated) {
-        SQLException firstCleanupFailure = null;
-        if (databaseCreated) {
-            try {
-                dropDatabaseAndRole(databaseName, roleName, true);
-            } catch (SQLException exception) {
-                firstCleanupFailure = exception;
-            }
-        }
-        if (roleCreated && !databaseCreated) {
+        try {
+            dropDatabaseAndRole(databaseName, roleName, true);
+        } catch (SQLException exception) {
             try {
                 executeAdmin("DROP ROLE IF EXISTS " + quoteIdentifier(roleName));
-            } catch (SQLException exception) {
-                if (firstCleanupFailure == null) {
-                    firstCleanupFailure = exception;
-                } else {
-                    firstCleanupFailure.addSuppressed(exception);
-                }
+            } catch (SQLException roleException) {
+                exception.addSuppressed(roleException);
             }
         }
     }
@@ -455,25 +536,47 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
     }
 
     private Connection openAdminConnection() throws SQLException {
-        Connection connection = DriverManager.getConnection(container.getJdbcUrl(),
-                container.getUsername(), container.getPassword());
+        java.util.Properties adminProperties = jdbcProperties(container.getUsername(), container.getPassword());
+        Connection connection = DriverManager.getConnection(
+                appendJdbcParameters(container.getJdbcUrl()), adminProperties);
         configureConnection(connection);
         return connection;
     }
 
     private Connection openBaselineConnection() throws SQLException {
+        java.util.Properties baselineProperties = jdbcProperties(container.getUsername(), container.getPassword());
         Connection connection = DriverManager.getConnection(
                 "jdbc:postgresql://" + container.getHost() + ":"
                         + container.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT)
-                        + "/" + baselineDatabaseName,
-                container.getUsername(), container.getPassword());
+                        + "/" + baselineDatabaseName + jdbcSocketParameters(),
+                baselineProperties);
         configureConnection(connection);
         return connection;
     }
 
     private void configureConnection(Connection connection) {
-        // Hikari and container operations have explicit duration limits; JDBC connections
-        // are short-lived and closed in try-with-resources.
+        // PostgreSQL URLs add socket limits in openAdminConnection/openBaselineConnection.
+    }
+
+    private java.util.Properties jdbcProperties(String username, String password) {
+        java.util.Properties properties = new java.util.Properties();
+        properties.setProperty("user", username);
+        properties.setProperty("password", password);
+        properties.setProperty("loginTimeout", String.valueOf(Math.max(1, operationTimeout.toSeconds())));
+        properties.setProperty("connectTimeout", String.valueOf(Math.max(1, operationTimeout.toSeconds())));
+        properties.setProperty("socketTimeout", String.valueOf(Math.max(1, operationTimeout.toSeconds())));
+        return properties;
+    }
+
+    private String appendJdbcParameters(String url) {
+        return url + (url.contains("?") ? "&" : "?")
+                + "connectTimeout=" + Math.max(1, operationTimeout.toSeconds())
+                + "&socketTimeout=" + Math.max(1, operationTimeout.toSeconds());
+    }
+
+    private String jdbcSocketParameters() {
+        long seconds = Math.max(1, operationTimeout.toSeconds());
+        return "?connectTimeout=" + seconds + "&socketTimeout=" + seconds;
     }
 
     private void executeAdmin(String sql) throws SQLException {

@@ -207,12 +207,72 @@ class PostgreSqlTestBranchIT {
     }
 
     @Test
+    void concurrentBaselineInitializationRejectsDuplicateInitialization() throws Exception {
+        PostgreSqlTestBranch isolated = PostgreSqlTestBranch.builder()
+                .operationTimeout(Duration.ofSeconds(20))
+                .shutdownTimeout(Duration.ofSeconds(20))
+                .start();
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            Future<?> first = executor.submit(() -> {
+                ready.countDown();
+                start.await(5, TimeUnit.SECONDS);
+                isolated.initializeBaseline(BASELINE_SQL);
+                return null;
+            });
+            Future<?> second = executor.submit(() -> {
+                ready.countDown();
+                start.await(5, TimeUnit.SECONDS);
+                isolated.initializeBaseline(BASELINE_SQL);
+                return null;
+            });
+            assertTrue(ready.await(5, TimeUnit.SECONDS));
+            start.countDown();
+
+            int successes = 0;
+            int rejections = 0;
+            for (Future<?> future : List.of(first, second)) {
+                try {
+                    future.get(20, TimeUnit.SECONDS);
+                    successes++;
+                } catch (java.util.concurrent.ExecutionException exception) {
+                    assertTrue(exception.getCause() instanceof PostgreSqlTestBranchException);
+                    rejections++;
+                }
+            }
+            assertEquals(1, successes);
+            assertEquals(1, rejections);
+            try (PostgreSqlWorkerLease lease = isolated.acquire("after-concurrent-baseline")) {
+                assertEquals("baseline", readValue(lease, 1));
+            }
+        } finally {
+            isolated.close();
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(5, TimeUnit.SECONDS));
+        }
+    }
+
+    @Test
     void repeatedCleanupIsIdempotentAndForeignLeaseCannotDeleteOwnedResource() throws Exception {
         PostgreSqlWorkerLease owned = branch.acquire("repeat-cleanup");
         PostgreSqlWorkerLease other = branch.acquire("repeat-cleanup-other");
 
         owned.close();
         owned.close();
+
+        try (PostgreSqlTestBranch foreignOwner = PostgreSqlTestBranch.builder()
+                .operationTimeout(Duration.ofSeconds(20))
+                .shutdownTimeout(Duration.ofSeconds(20))
+                .start()) {
+            foreignOwner.initializeBaseline(BASELINE_SQL);
+            try (PostgreSqlWorkerLease foreign = foreignOwner.acquire("foreign-owner-lease")) {
+                branch.closeLease(foreign);
+                assertTrue(foreignOwner.databaseExistsForTest(foreign.databaseName()));
+                assertTrue(foreign.dataSource().getConnection().isValid(2));
+            }
+        }
 
         assertEquals("baseline", readValue(other, 1));
         other.close();
@@ -236,6 +296,22 @@ class PostgreSqlTestBranchIT {
     }
 
     @Test
+    void closingLeaseTerminatesItsActiveConnectionsWithoutClosingSurvivor() throws Exception {
+        PostgreSqlWorkerLease target = branch.acquire("active-close-target");
+        PostgreSqlWorkerLease survivor = branch.acquire("active-close-survivor");
+        Connection active = target.dataSource().getConnection();
+        try {
+            target.close();
+            assertFalse(active.isValid(2));
+            assertEquals("baseline", readValue(survivor, 1));
+            assertFalse(branch.databaseExistsForTest(target.databaseName()));
+        } finally {
+            active.close();
+            survivor.close();
+        }
+    }
+
+    @Test
     void workerRoleCannotUseAnotherWorkerDatabase() throws Exception {
         try (PostgreSqlWorkerLease first = branch.acquire("role-a");
              PostgreSqlWorkerLease second = branch.acquire("role-b")) {
@@ -249,6 +325,11 @@ class PostgreSqlTestBranchIT {
             assertThrows(Exception.class, () -> java.sql.DriverManager.getConnection(
                     second.jdbcUrl().replace(second.databaseName(), branch.baselineDatabaseName()),
                     properties));
+
+            String actualPassword = first.dataSource().getPassword();
+            properties.setProperty("password", actualPassword);
+            assertThrows(java.sql.SQLException.class, () -> java.sql.DriverManager.getConnection(
+                    second.jdbcUrl(), properties));
         }
     }
 
