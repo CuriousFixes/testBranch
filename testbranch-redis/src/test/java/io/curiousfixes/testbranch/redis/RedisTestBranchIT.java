@@ -12,6 +12,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -41,6 +42,28 @@ class RedisTestBranchIT {
                 one.connection().sync().set("expiring", "one", SetArgs.Builder.ex(1));
                 assertEquals("one", one.connection().sync().get("expiring"));
                 assertFalse(two.connection().sync().exists("expiring") == 1);
+            }
+        }
+    }
+
+    @Test
+    void duplicateNamesAndRequestIdsRemainIsolated() throws Exception {
+        try (RedisTestBranch branch = RedisTestBranch.builder()
+                .operationTimeout(Duration.ofSeconds(10))
+                .start()) {
+            String request = "req-" + UUID.randomUUID();
+            try (RedisWorkerLease first = branch.acquireByRequestId(request, "duplicate")) {
+                assertEquals(first, branch.acquireByRequestId(request, "duplicate"));
+                assertThrows(RedisTestBranchException.class,
+                        () -> branch.acquireByRequestId(request, "other-worker"));
+
+                try (RedisWorkerLease second = branch.acquire("duplicate")) {
+                    first.connection().sync().set("identity", "one");
+                    second.connection().sync().set("identity", "two");
+                    assertEquals("one", first.connection().sync().get("identity"));
+                    assertEquals("two", second.connection().sync().get("identity"));
+                }
+                assertTrue(first.connection().isOpen());
             }
         }
     }

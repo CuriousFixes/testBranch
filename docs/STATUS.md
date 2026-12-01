@@ -21,7 +21,7 @@ Verified on: December 1, 2026
 - Provisioning wait during shutdown.
 - Failed baseline initialization cleanup.
 - Runnable Java example and reproducible benchmark.
-- Redis dedicated-container isolation with real Lettuce integration tests.
+- Redis dedicated-container isolation with opaque request IDs, Lettuce operation timeouts, and real-container ownership tests.
 - Kafka broker isolation with physical topic/group mappings and real Confluent broker tests.
 - Coherent same-JVM provider orchestration with reverse-order partial-failure compensation and real PostgreSQL/Redis cleanup verification.
 - JUnit Jupiter extension with one PostgreSQL runtime per root TestPlan and one database per annotated test class.

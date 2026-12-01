@@ -9,6 +9,7 @@ import org.testcontainers.containers.GenericContainer;
 
 public final class RedisWorkerLease implements AutoCloseable {
     private final RedisTestBranch owner;
+    private final String requestId;
     private final String workerName;
     private final String leaseName;
     private final String host;
@@ -18,11 +19,12 @@ public final class RedisWorkerLease implements AutoCloseable {
     private final StatefulRedisConnection<String, String> connection;
     private final AtomicBoolean closed = new AtomicBoolean();
 
-    RedisWorkerLease(RedisTestBranch owner, String workerName, String leaseName,
+    RedisWorkerLease(RedisTestBranch owner, String requestId, String workerName, String leaseName,
                      GenericContainer<?> container, String host, int port,
                      RedisClient client,
                      StatefulRedisConnection<String, String> connection) {
         this.owner = Objects.requireNonNull(owner);
+        this.requestId = Objects.requireNonNull(requestId);
         this.workerName = Objects.requireNonNull(workerName);
         this.leaseName = Objects.requireNonNull(leaseName);
         this.host = Objects.requireNonNull(host);
@@ -30,6 +32,10 @@ public final class RedisWorkerLease implements AutoCloseable {
         this.container = Objects.requireNonNull(container);
         this.client = Objects.requireNonNull(client);
         this.connection = Objects.requireNonNull(connection);
+    }
+
+    public String requestId() {
+        return requestId;
     }
 
     public String workerName() {
@@ -57,14 +63,31 @@ public final class RedisWorkerLease implements AutoCloseable {
     }
 
     public boolean isClosed() {
-        return closed.get() || !connection.isOpen();
+        return closed.get();
+    }
+
+    public boolean isCleanupPending() {
+        return !closed.get() && connection.isOpen();
+    }
+
+    void markCleanupStarted() {
+        closed.set(false);
+    }
+
+    void markCleaned() {
+        closed.set(true);
+    }
+
+    void markCleanupFailed() {
+        closed.set(false);
     }
 
     @Override
     public void close() {
-        if (closed.compareAndSet(false, true)) {
-            owner.closeLease(this);
+        if (isClosed()) {
+            return;
         }
+        owner.closeLease(this);
     }
 
     RedisClient client() {
