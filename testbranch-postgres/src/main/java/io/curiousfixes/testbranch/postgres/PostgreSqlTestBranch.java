@@ -1,0 +1,585 @@
+package io.curiousfixes.testbranch.postgres;
+
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+import org.testcontainers.containers.PostgreSQLContainer;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.Condition;
+import java.util.concurrent.locks.ReentrantLock;
+
+public final class PostgreSqlTestBranch implements AutoCloseable {
+    private final PostgreSQLContainer<?> container;
+    private final String runId;
+    private final String baselineDatabaseName;
+    private final Duration shutdownTimeout;
+    private final Duration operationTimeout;
+    private final int maximumPoolSize;
+
+    private final ReentrantLock lifecycleLock = new ReentrantLock();
+    private final Condition provisioningFinished = lifecycleLock.newCondition();
+    private final Map<String, PostgreSqlWorkerLease> ownedLeases = new LinkedHashMap<>();
+
+    private boolean baselineResourceCreated;
+    private boolean baselineInitialized;
+    private boolean shutdown;
+    private boolean containerStopped;
+    private int activeProvisioning;
+
+    private PostgreSqlTestBranch(Builder builder) {
+        this.runId = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+        this.baselineDatabaseName = validateName(builder.baselineDatabaseName, "baselineDatabaseName");
+        this.shutdownTimeout = builder.shutdownTimeout;
+        this.operationTimeout = builder.operationTimeout;
+        this.maximumPoolSize = builder.maximumPoolSize;
+
+        this.container = new PostgreSQLContainer<>(builder.image)
+                .withDatabaseName("postgres")
+                .withUsername("postgres")
+                .withPassword(builder.adminPassword);
+        this.container.start();
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public void initializeBaseline(String schemaAndSeedSql) {
+        Objects.requireNonNull(schemaAndSeedSql, "schemaAndSeedSql");
+        if (schemaAndSeedSql.isBlank()) {
+            throw new PostgreSqlTestBranchException("Baseline initialization SQL is empty.");
+        }
+
+        lifecycleLock.lock();
+        try {
+            if (shutdown) {
+                throw new PostgreSqlTestBranchException("Cannot initialize the baseline after shutdown has started.");
+            }
+            if (baselineInitialized) {
+                throw new PostgreSqlTestBranchException("The baseline has already been initialized. It cannot be initialized twice.");
+            }
+        } finally {
+            lifecycleLock.unlock();
+        }
+
+        boolean databaseCreated = false;
+        try {
+            executeAdmin("CREATE DATABASE " + quoteIdentifier(baselineDatabaseName) + " OWNER postgres");
+            databaseCreated = true;
+            lifecycleLock.lock();
+            try {
+                baselineResourceCreated = true;
+            } finally {
+                lifecycleLock.unlock();
+            }
+            executeAdmin("REVOKE ALL ON DATABASE " + quoteIdentifier(baselineDatabaseName) + " FROM PUBLIC");
+            executeAdmin("GRANT CONNECT ON DATABASE " + quoteIdentifier(baselineDatabaseName) + " TO postgres");
+
+            try (Connection connection = openBaselineConnection();
+                 Statement statement = connection.createStatement()) {
+                connection.setAutoCommit(false);
+                statement.execute(schemaAndSeedSql);
+                connection.commit();
+            } catch (SQLException exception) {
+                try {
+                    dropDatabaseAndRole(baselineDatabaseName, null, false);
+                    lifecycleLock.lock();
+                    try {
+                        baselineResourceCreated = false;
+                    } finally {
+                        lifecycleLock.unlock();
+                    }
+                } catch (SQLException cleanupException) {
+                    exception.addSuppressed(cleanupException);
+                }
+                throw new PostgreSqlTestBranchException(
+                        "Failed to initialize baseline database '" + baselineDatabaseName
+                                + "'. Partial baseline resources were cleaned when possible; no worker can clone this baseline.", exception);
+            }
+
+            lifecycleLock.lock();
+            try {
+                baselineInitialized = true;
+            } finally {
+                lifecycleLock.unlock();
+            }
+        } catch (SQLException exception) {
+            if (databaseCreated) {
+                try {
+                    dropDatabaseAndRole(baselineDatabaseName, null, false);
+                } catch (Exception cleanupException) {
+                    exception.addSuppressed(cleanupException);
+                }
+            }
+            throw new PostgreSqlTestBranchException(
+                    "Failed to create or initialize baseline database '" + baselineDatabaseName
+                            + "'. No worker databases were created.", exception);
+        }
+    }
+
+    boolean awaitActiveProvisioning(Duration timeout) {
+        lifecycleLock.lock();
+        try {
+            long deadline = System.nanoTime() + timeout.toNanos();
+            while (activeProvisioning == 0) {
+                long remaining = deadline - System.nanoTime();
+                if (remaining <= 0) {
+                    return false;
+                }
+                try {
+                    provisioningFinished.await(remaining, TimeUnit.NANOSECONDS);
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                    return false;
+                }
+            }
+            return true;
+        } finally {
+            lifecycleLock.unlock();
+        }
+    }
+
+    public PostgreSqlWorkerLease acquire(String workerName) {
+        Objects.requireNonNull(workerName, "workerName");
+        if (workerName.isBlank()) {
+            throw new PostgreSqlTestBranchException("Worker name must not be blank.");
+        }
+
+        lifecycleLock.lock();
+        try {
+            if (shutdown) {
+                throw new PostgreSqlTestBranchException("Cannot acquire worker resource '" + workerName
+                        + "' after shutdown has started.");
+            }
+            if (!baselineInitialized) {
+                throw new PostgreSqlTestBranchException("Baseline database '" + baselineDatabaseName
+                        + "' is not initialized. Call initializeBaseline(...) before acquire(...).");
+            }
+            activeProvisioning++;
+            provisioningFinished.signalAll();
+        } finally {
+            lifecycleLock.unlock();
+        }
+
+        ProvisionResult result = null;
+        PostgreSqlTestBranchException failure = null;
+        try {
+            result = provision(workerName);
+        } catch (PostgreSqlTestBranchException exception) {
+            failure = exception;
+        } finally {
+            lifecycleLock.lock();
+            try {
+                activeProvisioning--;
+                if (result != null) {
+                    if (shutdown) {
+                        try {
+                            releaseProvisioned(result.lease());
+                        } catch (Exception cleanupException) {
+                            result.lease().dataSource().close();
+                            failure = new PostgreSqlTestBranchException(
+                                    "A worker was provisioned while shutdown was in progress and cleanup failed.",
+                                    cleanupException);
+                        }
+                        result = null;
+                        failure = new PostgreSqlTestBranchException("Worker '" + workerName
+                                + "' was provisioned while shutdown was in progress. The new resource was released.");
+                    } else {
+                        ownedLeases.put(result.databaseName(), result.lease());
+                    }
+                }
+                provisioningFinished.signalAll();
+            } finally {
+                lifecycleLock.unlock();
+            }
+        }
+
+        if (failure != null) {
+            throw failure;
+        }
+        return result == null ? null : result.lease();
+    }
+
+    public String baselineDatabaseName() {
+        return baselineDatabaseName;
+    }
+
+    boolean databaseExistsForTest(String databaseName) {
+        try (Connection connection = openAdminConnection();
+             Statement statement = connection.createStatement();
+             java.sql.ResultSet resultSet = statement.executeQuery(
+                     "SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname = "
+                             + quoteLiteral(databaseName) + ")")) {
+            return resultSet.next() && resultSet.getBoolean(1);
+        } catch (SQLException exception) {
+            throw new PostgreSqlTestBranchException(
+                    "Could not verify cleanup state for database '" + databaseName + "'.", exception);
+        }
+    }
+
+    void closeLease(PostgreSqlWorkerLease lease) {
+        lifecycleLock.lock();
+        try {
+            PostgreSqlWorkerLease owned = ownedLeases.get(lease.databaseName());
+            if (owned != lease) {
+                return;
+            }
+            owned.dataSource().close();
+            try {
+                dropDatabaseAndRole(owned.databaseName(), owned.roleName(), true);
+                ownedLeases.remove(owned.databaseName());
+            } catch (SQLException exception) {
+                throw new PostgreSqlTestBranchException(
+                        "Cleanup failed for worker database '" + owned.databaseName()
+                                + "'. The resource remains tracked and close() can be retried.", exception);
+            }
+        } finally {
+            lifecycleLock.unlock();
+        }
+    }
+
+    @Override
+    public void close() {
+        lifecycleLock.lock();
+        try {
+            if (containerStopped) {
+                return;
+            }
+            shutdown = true;
+            long deadline = System.nanoTime() + shutdownTimeout.toNanos();
+            while (activeProvisioning > 0) {
+                long remaining = deadline - System.nanoTime();
+                if (remaining <= 0) {
+                    throw new PostgreSqlTestBranchException("Shutdown timed out after " + shutdownTimeout
+                            + " because " + activeProvisioning + " worker provisioning operation(s) are still active.");
+                }
+                try {
+                    provisioningFinished.await(remaining, TimeUnit.NANOSECONDS);
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                    throw new PostgreSqlTestBranchException("Shutdown was interrupted while waiting for worker provisioning.", exception);
+                }
+            }
+
+            PostgreSqlTestBranchException firstFailure = null;
+            List<Map.Entry<String, PostgreSqlWorkerLease>> snapshot =
+                    new ArrayList<>(ownedLeases.entrySet());
+            for (Map.Entry<String, PostgreSqlWorkerLease> entry : snapshot) {
+                PostgreSqlWorkerLease lease = entry.getValue();
+                lease.dataSource().close();
+                try {
+                    dropDatabaseAndRole(lease.databaseName(), lease.roleName(), true);
+                    ownedLeases.remove(entry.getKey());
+                } catch (SQLException exception) {
+                    PostgreSqlTestBranchException failure = new PostgreSqlTestBranchException(
+                            "Cleanup failed for worker database '" + lease.databaseName()
+                                    + "'. Container shutdown was continued and close() can be retried.", exception);
+                    if (firstFailure == null) {
+                        firstFailure = failure;
+                    } else {
+                        firstFailure.addSuppressed(failure);
+                    }
+                }
+            }
+
+            try {
+                if (baselineResourceCreated) {
+                    dropDatabaseAndRole(baselineDatabaseName, null, false);
+                    baselineResourceCreated = false;
+                    baselineInitialized = false;
+                }
+            } catch (SQLException exception) {
+                PostgreSqlTestBranchException failure = new PostgreSqlTestBranchException(
+                        "Cleanup failed for baseline database '" + baselineDatabaseName
+                                + "'. Container shutdown was continued and close() can be retried.", exception);
+                if (firstFailure == null) {
+                    firstFailure = failure;
+                } else {
+                    firstFailure.addSuppressed(failure);
+                }
+            }
+
+            container.stop();
+            containerStopped = true;
+            if (firstFailure != null) {
+                throw firstFailure;
+            }
+        } finally {
+            lifecycleLock.unlock();
+        }
+    }
+
+    private ProvisionResult provision(String workerName) {
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 10);
+            String databaseName = makeDatabaseName(workerName, suffix);
+            String roleName = makeRoleName(workerName, suffix);
+            String password = UUID.randomUUID().toString().replace("-", "")
+                    + UUID.randomUUID().toString().replace("-", "");
+
+            boolean roleCreated = false;
+            boolean databaseCreated = false;
+            HikariDataSource pool = null;
+            try {
+                executeAdmin("CREATE ROLE " + quoteIdentifier(roleName)
+                        + " LOGIN PASSWORD " + quoteLiteral(password));
+                roleCreated = true;
+
+                executeAdmin("CREATE DATABASE " + quoteIdentifier(databaseName)
+                        + " WITH TEMPLATE " + quoteIdentifier(baselineDatabaseName)
+                        + " OWNER " + quoteIdentifier(roleName));
+                databaseCreated = true;
+
+                executeAdmin("REVOKE ALL ON DATABASE " + quoteIdentifier(databaseName) + " FROM PUBLIC");
+                executeAdmin("GRANT CONNECT ON DATABASE " + quoteIdentifier(databaseName)
+                        + " TO " + quoteIdentifier(roleName));
+                grantWorkerPrivileges(databaseName, roleName);
+
+                HikariConfig config = new HikariConfig();
+                config.setPoolName("testbranch-" + suffix);
+                config.setJdbcUrl("jdbc:postgresql://" + container.getHost() + ":"
+                        + container.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT)
+                        + "/" + databaseName);
+                config.setUsername(roleName);
+                config.setPassword(password);
+                config.setMaximumPoolSize(maximumPoolSize);
+                config.setMinimumIdle(0);
+                config.setInitializationFailTimeout(operationTimeout.toMillis());
+                config.setConnectionTimeout(operationTimeout.toMillis());
+                pool = new HikariDataSource(config);
+
+                try (Connection connection = pool.getConnection()) {
+                    // Hikari's connectionTimeout and initializationFailTimeout bound pool setup.
+                } catch (SQLException exception) {
+                    throw new PostgreSqlTestBranchException(
+                            "Worker database '" + databaseName + "' was cloned but its dedicated pool could not connect.",
+                            exception);
+                }
+
+                PostgreSqlWorkerLease lease = new PostgreSqlWorkerLease(
+                        this, workerName, databaseName, roleName, pool);
+                return new ProvisionResult(databaseName, roleName, lease);
+            } catch (SQLException exception) {
+                if (pool != null) {
+                    pool.close();
+                }
+                String sqlState = exception.getSQLState();
+                if (("42P04".equals(sqlState) || "42710".equals(sqlState)) && attempt < 3) {
+                    tryCleanupPartial(databaseName, roleName, databaseCreated, roleCreated);
+                    continue;
+                }
+                tryCleanupPartial(databaseName, roleName, databaseCreated, roleCreated);
+                throw new PostgreSqlTestBranchException(
+                        "Failed to provision worker '" + workerName
+                                + "' on attempt " + attempt + " of 3. SQL state="
+                                + sqlState + ". Resource database=" + databaseName
+                                + ", role=" + roleName + ".", exception);
+            } catch (RuntimeException exception) {
+                if (pool != null) {
+                    pool.close();
+                }
+                tryCleanupPartial(databaseName, roleName, databaseCreated, roleCreated);
+                throw new PostgreSqlTestBranchException(
+                        "Failed to provision worker '" + workerName + "' at resource database='"
+                                + databaseName + "' and role='" + roleName + "'.", exception);
+            }
+        }
+        throw new PostgreSqlTestBranchException("Worker resource names collided three times for worker '" + workerName + "'.");
+    }
+
+    private void grantWorkerPrivileges(String databaseName, String roleName) throws SQLException {
+        String url = "jdbc:postgresql://" + container.getHost() + ":"
+                + container.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT)
+                + "/" + databaseName;
+        try (Connection connection = DriverManager.getConnection(url,
+                     container.getUsername(), container.getPassword());
+             Statement statement = connection.createStatement()) {
+            statement.execute("GRANT USAGE ON SCHEMA public TO " + quoteIdentifier(roleName));
+            statement.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO "
+                    + quoteIdentifier(roleName));
+            statement.execute("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO "
+                    + quoteIdentifier(roleName));
+        }
+    }
+
+    private void releaseProvisioned(PostgreSqlWorkerLease lease) throws SQLException {
+        lease.dataSource().close();
+        dropDatabaseAndRole(lease.databaseName(), lease.roleName(), true);
+    }
+
+    private void tryCleanupPartial(String databaseName, String roleName,
+                                   boolean databaseCreated, boolean roleCreated) {
+        SQLException firstCleanupFailure = null;
+        if (databaseCreated) {
+            try {
+                dropDatabaseAndRole(databaseName, roleName, true);
+            } catch (SQLException exception) {
+                firstCleanupFailure = exception;
+            }
+        }
+        if (roleCreated && !databaseCreated) {
+            try {
+                executeAdmin("DROP ROLE IF EXISTS " + quoteIdentifier(roleName));
+            } catch (SQLException exception) {
+                if (firstCleanupFailure == null) {
+                    firstCleanupFailure = exception;
+                } else {
+                    firstCleanupFailure.addSuppressed(exception);
+                }
+            }
+        }
+    }
+
+    private void dropDatabaseAndRole(String databaseName, String roleName, boolean dropRole) throws SQLException {
+        try (Connection connection = openAdminConnection(); Statement statement = connection.createStatement()) {
+            connection.setAutoCommit(true);
+            statement.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+                    + "WHERE datname = " + quoteLiteral(databaseName) + " AND pid <> pg_backend_pid()");
+            statement.execute("DROP DATABASE IF EXISTS " + quoteIdentifier(databaseName));
+        }
+        if (dropRole && roleName != null) {
+            executeAdmin("DROP ROLE IF EXISTS " + quoteIdentifier(roleName));
+        }
+    }
+
+    private Connection openAdminConnection() throws SQLException {
+        Connection connection = DriverManager.getConnection(container.getJdbcUrl(),
+                container.getUsername(), container.getPassword());
+        configureConnection(connection);
+        return connection;
+    }
+
+    private Connection openBaselineConnection() throws SQLException {
+        Connection connection = DriverManager.getConnection(
+                "jdbc:postgresql://" + container.getHost() + ":"
+                        + container.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT)
+                        + "/" + baselineDatabaseName,
+                container.getUsername(), container.getPassword());
+        configureConnection(connection);
+        return connection;
+    }
+
+    private void configureConnection(Connection connection) {
+        // Hikari and container operations have explicit duration limits; JDBC connections
+        // are short-lived and closed in try-with-resources.
+    }
+
+    private void executeAdmin(String sql) throws SQLException {
+        try (Connection connection = openAdminConnection(); Statement statement = connection.createStatement()) {
+            statement.execute(sql);
+        }
+    }
+
+    private String makeDatabaseName(String workerName, String suffix) {
+        String label = sanitizeName(workerName, 18);
+        return ("tb_" + runId + "_" + label + "_" + suffix).toLowerCase(Locale.ROOT);
+    }
+
+    private String makeRoleName(String workerName, String suffix) {
+        String label = sanitizeName(workerName, 18);
+        return ("tbr_" + runId + "_" + label + "_" + suffix).toLowerCase(Locale.ROOT);
+    }
+
+    private static String sanitizeName(String value, int maximumLength) {
+        String sanitized = value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "_");
+        if (sanitized.isBlank()) {
+            sanitized = "worker";
+        }
+        if (sanitized.length() > maximumLength) {
+            sanitized = sanitized.substring(0, maximumLength);
+        }
+        return sanitized;
+    }
+
+    private static String validateName(String value, String fieldName) {
+        Objects.requireNonNull(value, fieldName);
+        if (!value.matches("[A-Za-z_][A-Za-z0-9_$]*")) {
+            throw new IllegalArgumentException(fieldName + " must contain only PostgreSQL identifier characters.");
+        }
+        if (value.length() > 63) {
+            throw new IllegalArgumentException(fieldName + " must not exceed 63 characters.");
+        }
+        return value;
+    }
+
+    private static String quoteIdentifier(String identifier) {
+        return "\"" + identifier.replace("\"", "\"\"") + "\"";
+    }
+
+    private static String quoteLiteral(String value) {
+        return "'" + value.replace("'", "''") + "'";
+    }
+
+    public static final class Builder {
+        private String image = "postgres:16-alpine";
+        private String baselineDatabaseName = "testbranch_baseline";
+        private String adminPassword = "testbranch_admin";
+        private Duration shutdownTimeout = Duration.ofSeconds(30);
+        private Duration operationTimeout = Duration.ofSeconds(30);
+        private int maximumPoolSize = 10;
+
+        private Builder() {
+        }
+
+        public Builder image(String image) {
+            this.image = Objects.requireNonNull(image);
+            return this;
+        }
+
+        public Builder baselineDatabaseName(String baselineDatabaseName) {
+            this.baselineDatabaseName = Objects.requireNonNull(baselineDatabaseName);
+            return this;
+        }
+
+        public Builder adminPassword(String adminPassword) {
+            this.adminPassword = Objects.requireNonNull(adminPassword);
+            if (adminPassword.isBlank()) {
+                throw new IllegalArgumentException("adminPassword must not be blank.");
+            }
+            return this;
+        }
+
+        public Builder shutdownTimeout(Duration shutdownTimeout) {
+            this.shutdownTimeout = Objects.requireNonNull(shutdownTimeout);
+            if (shutdownTimeout.isNegative() || shutdownTimeout.isZero()) {
+                throw new IllegalArgumentException("shutdownTimeout must be positive.");
+            }
+            return this;
+        }
+
+        public Builder operationTimeout(Duration operationTimeout) {
+            this.operationTimeout = Objects.requireNonNull(operationTimeout);
+            if (operationTimeout.isNegative() || operationTimeout.isZero()) {
+                throw new IllegalArgumentException("operationTimeout must be positive.");
+            }
+            return this;
+        }
+
+        public Builder maximumPoolSize(int maximumPoolSize) {
+            if (maximumPoolSize < 1) {
+                throw new IllegalArgumentException("maximumPoolSize must be at least 1.");
+            }
+            this.maximumPoolSize = maximumPoolSize;
+            return this;
+        }
+
+        public PostgreSqlTestBranch start() {
+            return new PostgreSqlTestBranch(this);
+        }
+    }
+
+    private record ProvisionResult(String databaseName, String roleName, PostgreSqlWorkerLease lease) {
+    }
+}

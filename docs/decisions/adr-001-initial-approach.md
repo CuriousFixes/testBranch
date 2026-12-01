@@ -11,7 +11,7 @@ Integration tests share mutable PostgreSQL, Kafka, Redis, Spring contexts, and a
 
 TestBranch will initially provide worker-level isolation. A worker is a Maven Surefire or Failsafe fork or an explicitly configured JUnit worker process. Resources are leased to that worker for the worker's lifetime. Per-method isolation is not claimed.
 
-PostgreSQL isolation will be implemented first. Database-level isolation is the default because it provides stronger separation than schema-only isolation, especially for pooled connections and database-specific objects.
+PostgreSQL isolation will be implemented first. Database-level isolation is the default because it provides stronger separation than schema-only isolation, especially for pooled connections and database-specific objects. Each worker database will receive a dedicated PostgreSQL login role, because a database name in a JDBC URL alone does not prevent application code or a misconfigured pool from choosing a shared role and connecting to another database. The worker role is granted access only to its owned database and is not granted access to the baseline or administrative database.
 
 The core module will contain worker identity, lease ownership, and lifecycle coordination only. It will not depend on Spring Boot. PostgreSQL, Kafka, Redis, JUnit 5, Spring Boot, Testcontainers, and Maven integration remain separate adapters.
 
@@ -23,6 +23,7 @@ Infrastructure ownership is explicit: cleanup may mutate only names and resource
 - Application contexts must receive resource configuration before dependent beans are created.
 - Infrastructure reuse reduces provisioning cost but does not isolate tests within one worker.
 - PostgreSQL cloning is bounded by server limits and active connection restrictions.
+- Worker-role passwords are generated per resource and are held only by the associated Hikari pool. The admin role is used only for baseline setup and ownership-scoped provisioning/cleanup.
 - Kafka and Redis receive isolated implementations only after correctness mechanisms are verified; key-prefix or logical-database strategies do not imply complete isolation.
 
 ## Rejected Alternatives
