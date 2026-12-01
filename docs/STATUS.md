@@ -22,6 +22,7 @@ Verified on: December 1, 2026
 - Failed baseline initialization cleanup.
 - Runnable Java example and reproducible benchmark.
 - Redis dedicated-container isolation with real Lettuce integration tests.
+- Kafka broker isolation with physical topic/group mappings and real Confluent broker tests.
 - JUnit Jupiter extension with one PostgreSQL runtime per root TestPlan and one database per annotated test class.
 - Spring Boot TestContext customizer that supplies worker datasource properties before context refresh.
 - Same-JVM runtime sharing and lease lifecycle for Spring test contexts.

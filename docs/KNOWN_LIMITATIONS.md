@@ -10,7 +10,7 @@
 
 ## Providers and Product Scope
 
-- Kafka isolation is not implemented. Redis uses dedicated containers per worker and no shared Redis cluster/logical-database mode is currently supported.
+- Kafka uses one broker per runtime and verified physical topic/group mappings; Spring Kafka, ACLs, retry/DLQ application automation, and cross-JVM broker sharing are not implemented. Redis uses dedicated containers per worker and no shared Redis cluster/logical-database mode is currently supported.
 - No coordinated multi-resource transaction/compensation runtime exists.
 - No CLI, Maven lifecycle plugin, cross-JVM identity integration, stale-resource cleanup command, or distributed leases exist.
 - No public Maven repository artifact has been published.

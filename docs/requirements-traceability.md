@@ -13,7 +13,7 @@
 | Liquibase | Not implemented | None | Blocked |
 | Cross-JVM coordination | Not implemented | None | Blocked |
 | Maven fork sharing | Not implemented | None | Blocked |
-| Kafka producers/consumers | Not implemented | No real broker suite | Blocked |
+| Kafka producers/consumers | One broker per runtime, physical topics/groups per lease | 5 real Kafka broker tests plus 3 concurrency repeats | Implemented, same-JVM |
 | Redis isolation | Dedicated Redis container per worker | 5 real Redis Docker tests for key/lock/TTL/shutdown isolation | Implemented, same-JVM |
 | Coordinated multi-provider runtime | Not implemented | None | Blocked |
 | Spring Kafka | Not implemented | None | Blocked |
