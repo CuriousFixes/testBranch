@@ -11,8 +11,8 @@
 | JPA/Hibernate | Spring JPA repository/entity support in the Spring module | Two parallel worker contexts with identical primary-key commits | Experimental, verified |
 | Flyway | Per-worker datasource migration; baseline-on-migrate for prepared databases | Parallel JPA/Flyway nested contexts, 3 repeated module runs | Experimental, verified |
 | Liquibase | Not implemented | None | Blocked |
-| Cross-JVM coordination | Not implemented | None | Blocked |
-| Maven fork sharing | Not implemented | None | Blocked |
+| Cross-JVM coordination | Loopback authenticated HTTP owner with idempotent PostgreSQL leases and atomic manifests | 2 independent Java-process tests, including forced termination | Implemented for PostgreSQL, local JVM coordination only |
+| Maven fork sharing | Not implemented | No Surefire/Failsafe forked-process consumer fixture | Blocked |
 | Kafka producers/consumers | One broker per runtime, physical topics/groups per lease | 5 real Kafka broker tests plus 3 concurrency repeats | Implemented, same-JVM |
 | Redis isolation | Dedicated Redis container per worker | 5 real Redis Docker tests for key/lock/TTL/shutdown isolation | Implemented, same-JVM |
 | Coordinated multi-provider runtime | Not implemented | None | Blocked |

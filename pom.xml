@@ -15,6 +15,7 @@
     <module>testbranch-spring-boot</module>
     <module>testbranch-redis</module>
     <module>testbranch-kafka</module>
+    <module>testbranch-coordinator</module>
     <module>examples/postgres-java</module>
   </modules>
 
