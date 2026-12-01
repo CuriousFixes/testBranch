@@ -1,0 +1,67 @@
+# Implementation Plan
+
+## Current Phase
+
+**Phase 0 - Research and Architecture**
+
+Status: In progress until the Phase 0 acceptance checks below pass.
+
+## Phase 0 Acceptance Criteria
+
+- [ ] `docs/research/landscape.md` contains source-verified research and records unavailable evidence explicitly.
+- [ ] `docs/decisions/adr-001-initial-approach.md` defines ownership, isolation scope, lifecycle, and limitations.
+- [ ] `docs/STATUS.md` distinguishes verified work from pending implementation.
+- [ ] Repository contains no claim that a library, test suite, or benchmark exists when it does not.
+
+### Phase 0 Verification
+
+```powershell
+Test-Path docs/research/landscape.md
+(Get-Content docs/research/landscape.md | Measure-Object -Line).Lines -gt 50
+Test-Path docs/decisions/adr-001-initial-approach.md
+Test-Path docs/IMPLEMENTATION_PLAN.md
+```
+
+## Phase 1: PostgreSQL Worker Isolation
+
+### Scope
+
+Create the smallest Maven library surface that allocates an owned PostgreSQL database or schema to each JUnit worker. The initial implementation must be core-only and contain no Spring Boot dependency.
+
+### Acceptance Criteria
+
+1. A worker run has a unique, collision-resistant identity.
+2. No database or schema outside the allocated resource can be dropped or altered.
+3. Concurrent leases in the same JVM are allocated exactly once.
+4. Concurrent leases in separate processes cannot select the same worker database where the configured pool has no duplicate capacity.
+5. A lease cleanup is idempotent and repeatable.
+6. Cleanup is scoped to resources owned by the current test run.
+7. PostgreSQL active connections are terminated only for resources owned by the current test run.
+8. A failed migration leaves no lease marked successfully provisioned.
+9. Interrupted cleanup can be retried safely.
+10. Real PostgreSQL verification proves isolation and concurrent allocation behavior.
+11. Unit tests use focused deterministic assertions; mocks do not replace infrastructure verification.
+
+### Out of Scope for Phase 1
+
+- Per-method isolation
+- Kafka isolation
+- Redis isolation
+- Spring application-context integration
+- Maven plugin integration
+- Benchmarks
+- Per-test snapshots
+
+### Phase 1 Implementation Steps
+
+1. Add a root Maven reactor and Java 21 toolchain.
+2. Add `testbranch-core` with worker identity and lease ownership primitives.
+3. Add `testbranch-postgres` with PostgreSQL template provisioning and cleanup.
+4. Add Testcontainers-based integration tests.
+5. Add concurrent allocation and cleanup-failure tests.
+6. Run unit tests and real PostgreSQL tests.
+7. Document exact guarantees and unsupported configurations.
+
+### Phase 1 Exit Gate
+
+Phase 1 is complete only after Maven reports the real PostgreSQL tests passing, concurrency tests pass without weakening assertions, and any failed infrastructure assumptions are documented.
