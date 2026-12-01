@@ -28,6 +28,7 @@ Verified on: December 1, 2026
 - Same-JVM runtime sharing and lease lifecycle for Spring test contexts.
 - Deterministic regressions for generated-role collisions and attempts to reuse/drop the existing `postgres` database.
 - Loopback-authenticated cross-JVM PostgreSQL coordinator with independent Java-process and forced-worker retention tests.
+- Independent Java-process PID verification repeated three times; Maven fork infrastructure sharing remains unimplemented.
 
 ## Public API
 

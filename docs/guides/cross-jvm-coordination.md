@@ -25,12 +25,13 @@ Coordinator shutdown does not silently discard unresolved leases. Owned active m
 - Two processes commit different values for the same primary key in separate databases.
 - A process held with an active lease remains visible after `destroyForcibly()`.
 - The coordinator remains in one owner JVM and never exposes the admin role to workers.
+- Two real independent Java child PIDs were observed three times; this proves process separation, not shared-fork infrastructure.
 
 ## Remaining Limitations
 
 - No heartbeat lease-expiration proof of worker death.
 - No automatic stale-worker detection or recovery daemon.
-- No simultaneous independent Maven-build isolation.
+- No simultaneous independent Maven-build isolation or shared PostgreSQL resource allocation across Surefire/Failsafe forks.
 - No authenticated remote/cluster transport.
 - No cross-coordinator high availability or distributed consensus.
 - No Kafka or Redis cross-JVM coordinator support yet.
