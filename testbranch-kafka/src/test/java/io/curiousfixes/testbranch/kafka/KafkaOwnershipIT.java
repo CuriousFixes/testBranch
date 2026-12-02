@@ -1,0 +1,187 @@
+package io.curiousfixes.testbranch.kafka;
+
+import org.apache.kafka.clients.admin.*;
+import org.apache.kafka.clients.producer.*;
+import org.apache.kafka.common.TopicCollection;
+import org.apache.kafka.common.Uuid;
+import org.apache.kafka.common.serialization.StringSerializer;
+import org.junit.jupiter.api.Test;
+import java.lang.reflect.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class KafkaOwnershipIT {
+    @Test void workerAndLogicalSanitizationAndTruncationCollisionsAreIndependent() throws Exception {
+        try (var branch = KafkaTestBranch.builder().start()) {
+            String longName = "a".repeat(300);
+            List<KafkaWorkerLease> leases = new ArrayList<>();
+            for (String worker : List.of("Same", "Same", "a.b", "a-b", longName + "1", longName + "2"))
+                leases.add(branch.acquire(worker, "a.b", "a-b", longName + "1", longName + "2"));
+            assertEquals(24, leases.stream().flatMap(l -> l.topicMappings().values().stream()).distinct().count());
+            assertEquals(6, leases.stream().map(KafkaWorkerLease::transactionalIdPrefix).distinct().count());
+            for (var lease : leases) { send(lease); lease.close(); assertTrue(lease.isClosed()); }
+            assertTrue(branch.unresolvedRequestIds().isEmpty());
+        }
+    }
+
+    @Test void concurrentDuplicateRequestsHaveOneAllocationAndReleasedIdsAreStale() throws Exception {
+        try (var branch = KafkaTestBranch.builder().start(); var executor = Executors.newFixedThreadPool(8)) {
+            List<Future<KafkaWorkerLease>> futures = new ArrayList<>();
+            CountDownLatch start = new CountDownLatch(1);
+            for (int n = 0; n < 8; n++) futures.add(executor.submit(() -> {
+                start.await(); return branch.acquireByRequestId("same-request", "worker", "a.b");
+            }));
+            start.countDown();
+            var lease = futures.getFirst().get(60, TimeUnit.SECONDS);
+            for (var future : futures) assertSame(lease, future.get(60, TimeUnit.SECONDS));
+            assertThrows(KafkaTestBranchException.class, () -> branch.acquireByRequestId("same-request", "other", "a.b"));
+            send(lease);
+            lease.close();
+            assertThrows(KafkaTestBranchException.class, () -> branch.acquireByRequestId("same-request", "worker", "a.b"));
+        }
+    }
+
+    @Test void partialCreationAndTopicExistsNeverDeleteOtherWorkers() throws Exception {
+        String foreign = "tb-existing-" + UUID.randomUUID();
+        String partial = "tb-partial-" + UUID.randomUUID();
+        Queue<String> names = new ArrayDeque<>(List.of(foreign, partial, foreign));
+        try (var branch = KafkaTestBranch.builder().topicNames(names::remove).start();
+             var first = branch.acquire("first", "a.b")) {
+            Uuid firstId = topicId(first, foreign);
+            assertThrows(KafkaTestBranchException.class, () -> branch.acquire("competitor", "one", "two"));
+            assertEquals(firstId, topicId(first, foreign));
+            try (Admin admin = admin(first)) {
+                assertFalse(admin.listTopics().names().get(20, TimeUnit.SECONDS).contains(partial));
+            }
+            send(first);
+            assertEquals(Set.of(first.requestId()), branch.unresolvedRequestIds());
+        }
+    }
+
+    @Test void cleanupFailureRetainsOwnershipAndCanBeRetried() throws Exception {
+        AtomicBoolean failDelete = new AtomicBoolean(true);
+        try (var branch = KafkaTestBranch.builder().adminFactory(props -> intercept(Admin.create(props), (method, args, delegate) -> {
+            if (method.getName().equals("deleteTopics") && failDelete.getAndSet(false))
+                throw new IllegalStateException("injected delete failure");
+            return invoke(method, delegate, args);
+        })).start()) {
+            var lease = branch.acquire("retry", "a.b");
+            assertThrows(KafkaTestBranchException.class, lease::close);
+            assertFalse(lease.isClosed());
+            assertTrue(lease.isCleanupPending());
+            assertEquals(Set.of(lease.requestId()), branch.unresolvedRequestIds());
+            lease.close();
+            assertTrue(lease.isClosed());
+            assertTrue(branch.unresolvedRequestIds().isEmpty());
+        }
+    }
+
+    @Test void lostDeleteResponseCannotDeleteSameNameReplacement() throws Exception {
+        AtomicBoolean loseResponse = new AtomicBoolean(true);
+        try (var branch = KafkaTestBranch.builder().adminFactory(props -> intercept(Admin.create(props), (method, args, delegate) -> {
+            Object result = invoke(method, delegate, args);
+            if (method.getName().equals("deleteTopics") && loseResponse.getAndSet(false)) {
+                ((DeleteTopicsResult) result).all().get(20, TimeUnit.SECONDS);
+                throw new IllegalStateException("delete response lost");
+            }
+            return result;
+        })).start()) {
+            var lease = branch.acquire("replacement", "a.b");
+            String physical = lease.physicalTopic("a.b");
+            Uuid original = topicId(lease, physical);
+            assertThrows(KafkaTestBranchException.class, lease::close);
+            try (Admin admin = admin(lease)) {
+                admin.createTopics(List.of(new NewTopic(physical, 1, (short) 1))).all().get(20, TimeUnit.SECONDS);
+                Uuid replacement = topicId(lease, physical);
+                assertNotEquals(original, replacement);
+                lease.close();
+                assertTrue(lease.isClosed());
+                assertEquals(replacement, topicId(lease, physical));
+            }
+        }
+    }
+
+    @Test void lostCreateResponseRemainsAmbiguousUntilPrivateBrokerDestruction() throws Exception {
+        AtomicBoolean loseResponse = new AtomicBoolean(false);
+        KafkaTestBranch branch = KafkaTestBranch.builder().adminFactory(props -> intercept(Admin.create(props), (method, args, delegate) -> {
+            Object result = invoke(method, delegate, args);
+            if (method.getName().equals("createTopics") && loseResponse.get()) {
+                ((CreateTopicsResult) result).all().get(20, TimeUnit.SECONDS);
+                throw new IllegalStateException("create response lost");
+            }
+            return result;
+        })).start();
+        try {
+            var active = branch.acquire("active", "a.b");
+            loseResponse.set(true);
+            assertThrows(KafkaTestBranchException.class, () -> branch.acquireByRequestId("ambiguous", "failed", "a.b"));
+            assertTrue(branch.unresolvedRequestIds().contains("ambiguous"));
+            send(active);
+            active.close();
+        } finally { branch.close(); }
+        assertTrue(branch.unresolvedRequestIds().isEmpty());
+    }
+
+    @Test void acquisitionRacingShutdownCannotEscapeCleanup() throws Exception {
+        CountDownLatch entered = new CountDownLatch(1), resume = new CountDownLatch(1);
+        var branch = KafkaTestBranch.builder().adminFactory(props -> intercept(Admin.create(props), (method, args, delegate) -> {
+            if (method.getName().equals("createTopics")) { entered.countDown(); assertTrue(resume.await(20, TimeUnit.SECONDS)); }
+            return invoke(method, delegate, args);
+        })).start();
+        try (var executor = Executors.newFixedThreadPool(2)) {
+            var acquisition = executor.submit(() -> branch.acquire("racing", "a.b"));
+            assertTrue(entered.await(20, TimeUnit.SECONDS));
+            var shutdown = executor.submit(branch::close);
+            resume.countDown();
+            KafkaWorkerLease lease = null;
+            try { lease = acquisition.get(40, TimeUnit.SECONDS); }
+            catch (ExecutionException failure) { assertInstanceOf(KafkaTestBranchException.class, failure.getCause()); }
+            shutdown.get(40, TimeUnit.SECONDS);
+            if (lease != null) assertTrue(lease.isClosed());
+            assertTrue(branch.unresolvedRequestIds().isEmpty());
+            assertThrows(KafkaTestBranchException.class, () -> branch.acquire("late", "a.b"));
+        } finally { resume.countDown(); branch.close(); }
+    }
+
+    @Test void failedBrokerStopRetainsLedgerAndShutdownCanBeRetried() {
+        AtomicBoolean fail = new AtomicBoolean(true);
+        var branch = KafkaTestBranch.builder().stop(container -> {
+            if (fail.getAndSet(false)) throw new IllegalStateException("injected Docker stop failure");
+            container.stop();
+        }).start();
+        try {
+            var lease = branch.acquire("retained", "a.b");
+            assertThrows(KafkaTestBranchException.class, branch::close);
+            assertFalse(lease.isClosed());
+            assertEquals(Set.of(lease.requestId()), branch.unresolvedRequestIds());
+            assertThrows(KafkaTestBranchException.class, () -> branch.acquire("late", "a.b"));
+            branch.close();
+            assertTrue(lease.isClosed());
+            assertTrue(branch.unresolvedRequestIds().isEmpty());
+        } finally { branch.close(); }
+    }
+
+    private interface Interceptor { Object call(Method method, Object[] args, Admin delegate) throws Throwable; }
+    private static Admin intercept(Admin delegate, Interceptor interceptor) {
+        return (Admin) Proxy.newProxyInstance(Admin.class.getClassLoader(), new Class<?>[]{Admin.class},
+                (proxy, method, args) -> interceptor.call(method, args, delegate));
+    }
+    private static Object invoke(Method method, Admin delegate, Object[] args) throws Throwable {
+        try { return method.invoke(delegate, args); } catch (InvocationTargetException e) { throw e.getCause(); }
+    }
+    private static Admin admin(KafkaWorkerLease lease) { return Admin.create(Map.of(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, lease.bootstrapServers())); }
+    private static Uuid topicId(KafkaWorkerLease lease, String topic) throws Exception {
+        try (Admin admin = admin(lease)) { return admin.describeTopics(List.of(topic)).allTopicNames().get(20, TimeUnit.SECONDS).get(topic).topicId(); }
+    }
+    private static void send(KafkaWorkerLease lease) throws Exception {
+        Properties props = new Properties();
+        props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, lease.bootstrapServers());
+        props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+        props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+        try (var producer = new KafkaProducer<String, String>(props)) {
+            producer.send(new ProducerRecord<>(lease.physicalTopic("a.b"), "key", "still-operational")).get(20, TimeUnit.SECONDS);
+        }
+    }
+}

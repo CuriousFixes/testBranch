@@ -2,298 +2,233 @@ package io.curiousfixes.testbranch.kafka;
 
 import org.apache.kafka.clients.admin.Admin;
 import org.apache.kafka.clients.admin.AdminClientConfig;
-import org.apache.kafka.clients.admin.DeleteTopicsResult;
 import org.apache.kafka.clients.admin.NewTopic;
+import org.apache.kafka.common.TopicCollection;
+import org.apache.kafka.common.Uuid;
+import org.apache.kafka.common.errors.TopicExistsException;
+import org.apache.kafka.common.errors.UnknownTopicIdException;
 import org.testcontainers.kafka.ConfluentKafkaContainer;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Properties;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
+import java.util.*;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.function.Consumer;
 
+/** Owns a private broker. Namespaces isolate cooperating tests, not hostile broker clients. */
 public final class KafkaTestBranch implements AutoCloseable {
     private final ConfluentKafkaContainer container;
-    private final String runId;
-    private final Duration operationTimeout;
-    private final ReentrantLock lifecycleLock = new ReentrantLock();
-    private final Map<String, KafkaWorkerLease> ownedLeases = new LinkedHashMap<>();
-    private final ConcurrentMap<String, KafkaWorkerLease> acquiredByRequest = new ConcurrentHashMap<>();
-    private final ConcurrentMap<String, KafkaReservation> reservations = new ConcurrentHashMap<>();
-    private boolean closed;
+    private final Duration timeout;
+    private final Function<Properties, Admin> adminFactory;
+    private final Supplier<String> topicNames;
+    private final Consumer<ConfluentKafkaContainer> stop;
+    // Provisioning and cleanup serialize on the manager, giving shutdown a single linearization point.
+    private final Map<String, Request> requests = new LinkedHashMap<>();
+    private final Map<String, KafkaWorkerLease> owned = new LinkedHashMap<>();
+    private volatile boolean closing;
+    private boolean destroyed;
 
     private KafkaTestBranch(Builder builder) {
-        this.runId = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
-        this.operationTimeout = builder.operationTimeout;
-        this.container = new ConfluentKafkaContainer(builder.image);
-        this.container.start();
+        timeout = builder.operationTimeout;
+        adminFactory = builder.adminFactory;
+        topicNames = builder.topicNames;
+        stop = builder.stop;
+        container = new ConfluentKafkaContainer(builder.image);
+        try { container.start(); }
+        catch (RuntimeException failure) {
+            try { container.stop(); } catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
+            throw failure;
+        }
     }
 
-    public static Builder builder() {
-        return new Builder();
+    public static Builder builder() { return new Builder(); }
+    public KafkaWorkerLease acquire(String worker, String... topics) {
+        return acquireByRequestId(UUID.randomUUID().toString(), worker, topics);
     }
 
-    public KafkaWorkerLease acquire(String workerName, String... logicalTopics) {
-        return acquireByRequestId(UUID.randomUUID().toString(), workerName, logicalTopics);
-    }
-
-    public KafkaWorkerLease acquireByRequestId(String requestId, String workerName, String... logicalTopics) {
-        if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,128}")) {
-            throw new KafkaTestBranchException("Kafka request ID must contain 1-128 letters, digits, '_' or '-'.");
+    public synchronized KafkaWorkerLease acquireByRequestId(String id, String worker, String... topics) {
+        validate(id, worker, topics);
+        if (closing) throw new KafkaTestBranchException("Cannot acquire Kafka resources after shutdown starts.");
+        Set<String> logical = new LinkedHashSet<>(Arrays.asList(topics));
+        Request previous = requests.get(id);
+        if (previous != null) {
+            if (!previous.worker.equals(worker) || !previous.topics.equals(logical))
+                throw new KafkaTestBranchException("Request ID was already used with different arguments.");
+            if (previous.lease == null || previous.failed || previous.lease.isClosed() || previous.lease.isCleanupPending())
+                throw new KafkaTestBranchException("Stale acquisition request; use a new request ID.");
+            return previous.lease;
         }
-        KafkaWorkerLease existing = acquiredByRequest.get(requestId);
-        if (existing != null) {
-            if (!existing.workerName().equals(workerName)
-                    || !existing.topicMappings().keySet().equals(java.util.Set.of(logicalTopics))) {
-                throw new KafkaTestBranchException("Kafka request ID '" + requestId
-                        + "' was already used with a different worker or logical topic set.");
-            }
-            return existing;
-        }
-        Objects.requireNonNull(workerName, "workerName");
-        if (workerName.isBlank()) {
-            throw new KafkaTestBranchException("Worker name must not be blank.");
-        }
-        if (logicalTopics == null || logicalTopics.length == 0) {
-            throw new KafkaTestBranchException("At least one logical Kafka topic is required for worker '"
-                    + workerName + "'.");
-        }
-
-        lifecycleLock.lock();
-        try {
-            if (closed) {
-                throw new KafkaTestBranchException("Cannot acquire Kafka worker '" + workerName
-                        + "' after shutdown has started.");
-            }
-            if (reservations.putIfAbsent(requestId, new KafkaReservation(requestId, workerName,
-                    java.util.Set.of(logicalTopics))) != null) {
-                throw new KafkaTestBranchException("Kafka acquisition request '" + requestId
-                        + "' is already reserved.");
-            }
-        } finally {
-            lifecycleLock.unlock();
-        }
-
-        String opaqueLease = UUID.randomUUID().toString().replace("-", "");
-        String leaseName = "tb-lease-" + opaqueLease;
-        String consumerGroup = "tb-group-" + leaseName;
+        if (requests.size() >= 4096) throw new KafkaTestBranchException("Run request capacity exhausted.");
+        Request request = new Request(worker, logical);
+        requests.put(id, request); // Atomic reservation precedes every administrative operation.
         Map<String, String> mappings = new LinkedHashMap<>();
-        List<String> topics = new ArrayList<>();
-        for (String logicalTopic : logicalTopics) {
-            if (logicalTopic == null || logicalTopic.isBlank()) {
-                throw new KafkaTestBranchException("Logical Kafka topic names must not be blank.");
+        for (String topic : logical) {
+            String name = topicNames.get();
+            if (mappings.containsValue(name)) {
+                request.failed = true;
+                throw new KafkaTestBranchException("Physical topic identity collision before provisioning.");
             }
-            String physicalTopic = "tb-topic-" + opaqueLease + "-" + sanitize(logicalTopic, 36);
-            String previous = mappings.putIfAbsent(logicalTopic, physicalTopic);
-            if (previous != null) {
-                throw new KafkaTestBranchException("Duplicate logical Kafka topic '" + logicalTopic
-                        + "' for worker '" + workerName + "'.");
-            }
-            topics.add(physicalTopic);
+            mappings.put(topic, name);
         }
-
-        try (Admin admin = admin()) {
-            List<NewTopic> newTopics = topics.stream()
-                    .map(topic -> new NewTopic(topic, 1, (short) 1))
-                    .toList();
-            var createResult = admin.createTopics(newTopics);
-            createResult.all().get(operationTimeout.toMillis(), TimeUnit.MILLISECONDS);
-
-            long deadline = System.nanoTime() + operationTimeout.toNanos();
-            List<String> missing = new ArrayList<>(topics);
-            while (!missing.isEmpty()) {
-                if (System.nanoTime() >= deadline) {
-                    throw new KafkaTestBranchException("Kafka topic metadata did not propagate before timeout. "
-                            + "Unverified topics=" + missing + ".");
-                }
+        KafkaWorkerLease lease = new KafkaWorkerLease(this, id, worker, "tb-lease-" + opaque(),
+                container.getBootstrapServers(), mappings, "tb-group-" + opaque(), "tb-tx-" + opaque());
+        request.lease = lease;
+        owned.put(lease.leaseName(), lease); // Includes partially provisioned and ambiguous resources.
+        long deadline = System.nanoTime() + timeout.toNanos();
+        try (AdminScope scope = admin()) {
+            Admin admin = scope.client;
+            for (String name : mappings.values()) {
+                lease.ambiguousTopics.add(name);
                 try {
-                    var described = admin.describeTopics(missing).allTopicNames().get(
-                            operationTimeout.toMillis(), TimeUnit.MILLISECONDS);
-                    missing.removeIf(described::containsKey);
-                } catch (java.util.concurrent.ExecutionException exception) {
-                    if (!(exception.getCause() instanceof org.apache.kafka.common.errors.UnknownTopicOrPartitionException)) {
-                        throw exception;
-                    }
-                }
-                if (!missing.isEmpty()) {
-                    Thread.sleep(50);
+                    var result = admin.createTopics(List.of(new NewTopic(name, 1, (short) 1)));
+                    Uuid topicId = result.topicId(name).get(remaining(deadline), TimeUnit.NANOSECONDS);
+                    if (topicId == null || Uuid.ZERO_UUID.equals(topicId))
+                        throw new KafkaTestBranchException("Broker returned no topic ID; ownership is ambiguous.");
+                    lease.topicIds.put(name, topicId);
+                    lease.ambiguousTopics.remove(name);
+                } catch (ExecutionException failure) {
+                    if (failure.getCause() instanceof TopicExistsException) lease.ambiguousTopics.remove(name);
+                    throw failure;
                 }
             }
-
-            KafkaWorkerLease lease = new KafkaWorkerLease(
-                    this, requestId, workerName, leaseName, container.getBootstrapServers(), mappings,
-                    consumerGroup, java.util.Set.copyOf(topics));
-
-            lifecycleLock.lock();
-            try {
-                if (closed) {
-                    lease.close();
-                    throw new KafkaTestBranchException("Kafka worker '" + workerName
-                            + "' was provisioned during shutdown and was released.");
-                }
-                ownedLeases.put(leaseName, lease);
-                acquiredByRequest.put(requestId, lease);
-                reservations.remove(requestId);
-            } finally {
-                lifecycleLock.unlock();
-            }
+            if (closing) throw new KafkaTestBranchException("Kafka provisioning raced with shutdown.");
             return lease;
-        } catch (RuntimeException | java.util.concurrent.TimeoutException |
-                 java.util.concurrent.ExecutionException |
-                 InterruptedException exception) {
-            if (exception instanceof InterruptedException) {
-                Thread.currentThread().interrupt();
-            }
-            try {
-                java.util.Set<String> confirmedOwned = new java.util.LinkedHashSet<>();
-                try (Admin verify = admin()) {
-                    var described = verify.describeTopics(topics).allTopicNames().get(
-                            operationTimeout.toMillis(), TimeUnit.MILLISECONDS);
-                    confirmedOwned.addAll(described.keySet());
-                } catch (java.util.concurrent.ExecutionException unknown) {
-                    // An ambiguous outcome contributes no confirmed ownership; do not delete anything.
-                }
-                if (!confirmedOwned.isEmpty()) {
-                    try (Admin cleanup = admin()) {
-                        cleanup.deleteTopics(new ArrayList<>(confirmedOwned)).all().get(
-                                operationTimeout.toMillis(), TimeUnit.MILLISECONDS);
-                    } catch (Exception cleanupException) {
-                        if (exception instanceof Exception original) {
-                            original.addSuppressed(cleanupException);
-                        }
-                    }
-                }
-            } catch (Exception cleanupException) {
-                if (exception instanceof Exception original) {
-                    original.addSuppressed(cleanupException);
-                }
-            }
-            reservations.remove(requestId);
-            if (exception instanceof KafkaTestBranchException kafkaException) {
-                throw kafkaException;
-            }
-            throw new KafkaTestBranchException("Failed to provision Kafka worker '" + workerName
-                    + "'. Topics=" + topics + ".", exception);
+        } catch (Exception failure) {
+            request.failed = true;
+            if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
+            try { closeLease(lease); } catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
+            throw new KafkaTestBranchException("Kafka acquisition failed; unresolved resources remain tracked. requestId=" + id, failure);
         }
     }
 
-    void closeLease(KafkaWorkerLease lease) {
-        lifecycleLock.lock();
-        try {
-            KafkaWorkerLease owned = ownedLeases.get(lease.leaseName());
-            if (owned != lease) {
-                return;
-            }
-            List<String> topics = new ArrayList<>(owned.topicMappings().values());
-            try (Admin admin = admin()) {
-                DeleteTopicsResult result = admin.deleteTopics(topics);
-                result.all().get(operationTimeout.toMillis(), TimeUnit.MILLISECONDS);
-                ownedLeases.remove(owned.leaseName());
-                acquiredByRequest.remove(owned.requestId(), owned);
-                owned.markCleaned();
-            } catch (RuntimeException | InterruptedException |
-                     java.util.concurrent.TimeoutException |
-                     java.util.concurrent.ExecutionException exception) {
-                if (exception instanceof InterruptedException) {
-                    Thread.currentThread().interrupt();
-                }
-                owned.markCleanupFailed();
-                throw new KafkaTestBranchException("Cleanup failed for Kafka worker '"
-                        + owned.workerName() + "'. Resource remains tracked and close() can be retried.", exception);
-            }
-        } finally {
-            lifecycleLock.unlock();
-        }
-    }
-
-    @Override
-    public void close() {
-        lifecycleLock.lock();
-        try {
-            if (closed) {
-                return;
-            }
-            closed = true;
-            KafkaTestBranchException firstFailure = null;
-            List<KafkaWorkerLease> snapshot;
-            lifecycleLock.lock();
-            try {
-                snapshot = new ArrayList<>(ownedLeases.values());
-            } finally {
-                lifecycleLock.unlock();
-            }
-            for (KafkaWorkerLease lease : snapshot) {
+    synchronized void closeLease(KafkaWorkerLease lease) {
+        if (lease.isClosed()) return;
+        if (owned.get(lease.leaseName()) != lease) throw new KafkaTestBranchException("Lease is not owned by this manager.");
+        lease.markCleanupStarted();
+        Exception first = null;
+        long deadline = System.nanoTime() + timeout.toNanos();
+        try (AdminScope scope = admin()) {
+            Admin admin = scope.client;
+            for (var topic : new ArrayList<>(lease.topicIds.entrySet())) {
                 try {
-                    closeLease(lease);
-                } catch (KafkaTestBranchException exception) {
-                    if (firstFailure == null) {
-                        firstFailure = exception;
-                    } else {
-                        firstFailure.addSuppressed(exception);
-                    }
+                    // Immutable IDs prevent deleting same-name replacements, including delete-response loss races.
+                    admin.deleteTopics(TopicCollection.ofTopicIds(List.of(topic.getValue())))
+                            .topicIdValues().get(topic.getValue()).get(remaining(deadline), TimeUnit.NANOSECONDS);
+                    verifyDeleted(admin, topic.getValue(), deadline);
+                    lease.topicIds.remove(topic.getKey());
+                } catch (ExecutionException failure) {
+                    if (failure.getCause() instanceof UnknownTopicIdException) lease.topicIds.remove(topic.getKey());
+                    else { if (first == null) first = failure; else first.addSuppressed(failure); }
+                } catch (Exception failure) {
+                    if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
+                    if (first == null) first = failure; else first.addSuppressed(failure);
                 }
             }
-            container.stop();
-            if (firstFailure != null) {
-                throw firstFailure;
+        } catch (RuntimeException failure) { first = failure; }
+        if (first != null || !lease.ambiguousTopics.isEmpty()) {
+            lease.markCleanupFailed();
+            throw new KafkaTestBranchException("Kafka cleanup pending; retry close() or destroy the owned broker. requestId="
+                    + lease.requestId() + ", ambiguous=" + lease.ambiguousTopics.size(), first);
+        }
+        owned.remove(lease.leaseName());
+        lease.markCleaned();
+    }
+
+    /** Requests whose resource cleanup is unverified. Does not expose credentials. */
+    public synchronized Set<String> unresolvedRequestIds() {
+        Set<String> result = new LinkedHashSet<>();
+        owned.values().forEach(lease -> result.add(lease.requestId()));
+        return Set.copyOf(result);
+    }
+
+    @Override public void close() {
+        closing = true;
+        synchronized (this) {
+        if (destroyed) return;
+        // Destroying our entire private broker also resolves uncertain administrative outcomes.
+        try {
+            String brokerId = container.getContainerId();
+            stop.accept(container);
+            if (brokerId != null) {
+                try {
+                    container.getDockerClient().inspectContainerCmd(brokerId).exec();
+                    throw new KafkaTestBranchException("Owned broker still exists after stop.");
+                } catch (com.github.dockerjava.api.exception.NotFoundException verifiedDestroyed) { }
             }
-        } finally {
-            lifecycleLock.unlock();
+            destroyed = true;
+            owned.values().forEach(KafkaWorkerLease::markCleaned);
+            owned.clear();
+        } catch (RuntimeException failure) {
+            owned.values().forEach(KafkaWorkerLease::markCleanupFailed);
+            throw new KafkaTestBranchException("Broker destruction failed; ownership retained for retry.", failure);
+        }
         }
     }
 
-    private Admin admin() {
+    private long remaining(long deadline) throws java.util.concurrent.TimeoutException {
+        long nanos = deadline - System.nanoTime();
+        if (nanos <= 0) throw new java.util.concurrent.TimeoutException("Kafka operation deadline expired.");
+        return nanos;
+    }
+    private void verifyDeleted(Admin admin, Uuid id, long deadline) throws Exception {
+        while (true) {
+            try {
+                admin.describeTopics(TopicCollection.ofTopicIds(List.of(id))).topicIdValues().get(id)
+                        .get(remaining(deadline), TimeUnit.NANOSECONDS);
+                TimeUnit.MILLISECONDS.sleep(Math.min(25, Math.max(1, TimeUnit.NANOSECONDS.toMillis(remaining(deadline)))));
+            } catch (ExecutionException failure) {
+                if (failure.getCause() instanceof UnknownTopicIdException) return;
+                throw failure;
+            }
+        }
+    }
+    private final class AdminScope implements AutoCloseable {
+        final Admin client;
+        AdminScope(Admin client) { this.client = client; }
+        @Override public void close() { client.close(timeout); }
+    }
+    private AdminScope admin() {
         Properties properties = new Properties();
         properties.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, container.getBootstrapServers());
-        properties.put(AdminClientConfig.REQUEST_TIMEOUT_MS_CONFIG,
-                Math.max(1_000, (int) operationTimeout.toMillis()));
-        properties.put(AdminClientConfig.DEFAULT_API_TIMEOUT_MS_CONFIG,
-                (int) operationTimeout.toMillis());
-        return Admin.create(properties);
+        properties.put(AdminClientConfig.REQUEST_TIMEOUT_MS_CONFIG, (int) timeout.toMillis());
+        properties.put(AdminClientConfig.DEFAULT_API_TIMEOUT_MS_CONFIG, (int) timeout.toMillis());
+        return new AdminScope(adminFactory.apply(properties));
     }
-
-    private static String sanitize(String value, int maximumLength) {
-        String sanitized = value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]", "-");
-        if (sanitized.isBlank()) {
-            sanitized = "worker";
-        }
-        if (sanitized.length() > maximumLength) {
-            sanitized = sanitized.substring(0, maximumLength);
-        }
-        return sanitized;
+    private static void validate(String id, String worker, String[] topics) {
+        if (id == null || !id.matches("[A-Za-z0-9_-]{1,128}")) throw new KafkaTestBranchException("Invalid Kafka request ID.");
+        if (worker == null || worker.isBlank()) throw new KafkaTestBranchException("Worker name is required.");
+        if (topics == null || topics.length == 0 || topics.length > 256) throw new KafkaTestBranchException("Supply 1-256 logical topics.");
+        Set<String> seen = new HashSet<>();
+        for (String topic : topics)
+            if (topic == null || topic.isBlank() || !seen.add(topic)) throw new KafkaTestBranchException("Logical topics must be nonblank and distinct.");
     }
-
-    private record KafkaReservation(String requestId, String workerName,
-                                    java.util.Set<String> logicalTopics) {
+    private static String opaque() { return UUID.randomUUID().toString().replace("-", ""); }
+    private static final class Request {
+        final String worker;
+        final Set<String> topics;
+        KafkaWorkerLease lease;
+        boolean failed;
+        Request(String worker, Set<String> topics) { this.worker = worker; this.topics = Set.copyOf(topics); }
     }
-
     public static final class Builder {
         private String image = "confluentinc/cp-kafka:7.7.1";
         private Duration operationTimeout = Duration.ofSeconds(30);
-
-        public Builder image(String image) {
-            this.image = Objects.requireNonNull(image);
+        private Function<Properties, Admin> adminFactory = Admin::create;
+        private Supplier<String> topicNames = () -> "tb-topic-" + opaque();
+        private Consumer<ConfluentKafkaContainer> stop = ConfluentKafkaContainer::stop;
+        public Builder image(String image) { this.image = Objects.requireNonNull(image); return this; }
+        public Builder operationTimeout(Duration timeout) {
+            Objects.requireNonNull(timeout);
+            if (timeout.toMillis() < 1 || timeout.toMillis() > Integer.MAX_VALUE) throw new IllegalArgumentException("operationTimeout must be 1..2147483647 milliseconds.");
+            operationTimeout = timeout;
             return this;
         }
-
-        public Builder operationTimeout(Duration operationTimeout) {
-            this.operationTimeout = Objects.requireNonNull(operationTimeout);
-            if (operationTimeout.isNegative() || operationTimeout.isZero()) {
-                throw new IllegalArgumentException("operationTimeout must be positive.");
-            }
-            return this;
-        }
-
-        public KafkaTestBranch start() {
-            return new KafkaTestBranch(this);
-        }
+        // Package-private fault seams; never a public arbitrary-resource management API.
+        Builder adminFactory(Function<Properties, Admin> factory) { adminFactory = factory; return this; }
+        Builder topicNames(Supplier<String> names) { topicNames = names; return this; }
+        Builder stop(Consumer<ConfluentKafkaContainer> action) { stop = action; return this; }
+        public KafkaTestBranch start() { return new KafkaTestBranch(this); }
     }
 }

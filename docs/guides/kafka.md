@@ -47,3 +47,13 @@ Applications must configure producers and consumers with the returned physical t
 - No cross-JVM broker sharing.
 - No retry/DLQ application workflow automation.
 - Hardcoded application topic names are unsupported unless their code is changed to use the returned mapping.
+# Ownership corrections (December 2, 2026)
+
+Every acquisition, physical topic, consumer group and transactional producer prefix uses an independent opaque identity. Display names and logical topic names never determine ownership. `acquireByRequestId` atomically reserves a request and returns the same live lease for identical arguments; released or failed requests are rejected as stale. A run retains up to 4096 request tombstones.
+
+The private broker must support topic IDs (the qualified image is `confluentinc/cp-kafka:7.7.1`). Cleanup deletes only immutable IDs returned by successful topic creation and verifies their disappearance. `TopicExistsException` confers no ownership. Lost creation responses remain ambiguous and visible through `unresolvedRequestIds()` until the manager destroys its private broker. Cleanup and broker-stop failures retain ownership for retry. `isClosed()` reports verified cleanup, not merely a close attempt.
+
+Provisioning is serialized with lifecycle transitions, uses an overall administrative deadline, and bounds admin-client closure. This favors correctness over provisioning throughput. Kafka namespaces are cooperative isolation; this API does not configure ACLs or authenticate worker principals.
+
+Local verification: `mvn -pl testbranch-kafka -am verify` passed 14 Failsafe tests, zero failures/errors/skips. `KafkaOwnershipIT` covers name collisions, concurrent duplicate requests, partial creation with existing topics, cleanup retry, topic replacement after a lost delete response, ambiguous creation, shutdown races and failed broker destruction. Response-loss and stop-failure tests inject faults around real broker operations; these are not network-proxy qualification.
+

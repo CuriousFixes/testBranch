@@ -72,7 +72,7 @@ class KafkaTestBranchIT {
                     futures.add(executor.submit(() -> {
                         ready.countDown();
                         start.await(5, TimeUnit.SECONDS);
-                        return branch.acquire("concurrent-" + workerIndex, "events", "events.retry");
+                        return branch.acquire("concurrent-duplicate", "events", "events.retry");
                     }));
                 }
                 assertTrue(ready.await(5, TimeUnit.SECONDS));
