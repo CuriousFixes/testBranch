@@ -18,6 +18,7 @@ public final class RedisWorkerLease implements AutoCloseable {
     private final GenericContainer<?> container;
     private final StatefulRedisConnection<String, String> connection;
     private final AtomicBoolean closed = new AtomicBoolean();
+    private volatile boolean cleanupPending;
 
     RedisWorkerLease(RedisTestBranch owner, String requestId, String workerName, String leaseName,
                      GenericContainer<?> container, String host, int port,
@@ -67,18 +68,21 @@ public final class RedisWorkerLease implements AutoCloseable {
     }
 
     public boolean isCleanupPending() {
-        return !closed.get() && connection.isOpen();
+        return cleanupPending;
     }
 
     void markCleanupStarted() {
+        cleanupPending = true;
         closed.set(false);
     }
 
     void markCleaned() {
+        cleanupPending = false;
         closed.set(true);
     }
 
     void markCleanupFailed() {
+        cleanupPending = true;
         closed.set(false);
     }
 

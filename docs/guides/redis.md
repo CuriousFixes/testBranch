@@ -30,3 +30,13 @@ Redis logical DBs and key prefixes are not exposed as complete isolation modes.
 - Shared logical DB isolation is not claimed.
 - Key namespace isolation is not claimed as security isolation.
 - Global operations cannot affect other workers because workers use separate containers.
+# Ownership corrections (December 2, 2026)
+
+Requests reserve opaque identities before container creation, and duplicate display names never replace owned resources. Identical live request IDs are idempotent; failed and released IDs are stale. Acquisition, cleanup and shutdown transitions serialize. A shutdown request prevents a provisioning operation from publishing a new lease.
+
+Each resource ledger separately records connection closure, client shutdown and verified container removal. One cleanup failure does not prevent the other steps from running. Failed steps remain visible through `unresolvedRequestIds()` and can be retried by lease or manager `close()`. Successful steps are not repeated. `isCleanupPending()` remains true even after the client connection closes.
+
+`operationTimeout` configures Lettuce URI, connection, command, socket-connect and asynchronous command timeouts. It does not alter Redis `CONFIG SET timeout`. `startupTimeout` bounds the Testcontainers readiness wait (default 30 seconds); Docker image pulls and Docker daemon transport are not given a hard end-to-end deadline by this API. Provisioning is serialized for lifecycle correctness.
+
+Local `mvn -pl testbranch-core,testbranch-redis -am verify` passed 12 Redis Failsafe tests and 15 core Surefire tests, zero failures/errors/skips. `RedisOwnershipIT` covers duplicate requests/names, retry after lease/manager stop failure, partial startup failure, shutdown races and a real blocked `BLPOP` command timeout. Container stop failures are injected faults around real containers.
+

@@ -1,225 +1,158 @@
 package io.curiousfixes.testbranch.redis;
 
-import io.lettuce.core.RedisClient;
-import io.lettuce.core.RedisURI;
-import io.lettuce.core.ClientOptions;
-import io.lettuce.core.protocol.ProtocolVersion;
-import io.lettuce.core.SocketOptions;
+import com.github.dockerjava.api.exception.NotFoundException;
+import io.lettuce.core.*;
 import io.lettuce.core.api.StatefulRedisConnection;
-import io.lettuce.core.api.sync.RedisCommands;
 import org.testcontainers.containers.GenericContainer;
-
 import java.time.Duration;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.locks.ReentrantLock;
+import java.util.*;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
+/** Dedicated-container isolation. All lifecycle transitions serialize on this manager. */
 public final class RedisTestBranch implements AutoCloseable {
-    private final String runId;
     private final String image;
-    private final Duration operationTimeout;
-    private final ReentrantLock lifecycleLock = new ReentrantLock();
-    private final Map<String, RedisWorkerLease> ownedLeases = new LinkedHashMap<>();
-    private final ConcurrentMap<String, RedisWorkerLease> acquiredByRequest = new ConcurrentHashMap<>();
-    private final ConcurrentMap<String, RedisReservation> reservations = new ConcurrentHashMap<>();
-    private boolean closed;
+    private final Duration timeout;
+    private final Duration startupTimeout;
+    private final Function<String, GenericContainer<?>> containers;
+    private final Consumer<GenericContainer<?>> stop;
+    private final Map<String, Resource> requests = new LinkedHashMap<>();
+    private volatile boolean closing;
 
     private RedisTestBranch(Builder builder) {
-        this.runId = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
-        this.operationTimeout = builder.operationTimeout;
-        this.image = builder.image;
+        image = builder.image; timeout = builder.operationTimeout;
+        startupTimeout = builder.startupTimeout;
+        containers = builder.containers; stop = builder.stop;
     }
+    public static Builder builder() { return new Builder(); }
+    public RedisWorkerLease acquire(String worker) { return acquireByRequestId(UUID.randomUUID().toString(), worker); }
 
-    public static Builder builder() {
-        return new Builder();
-    }
-
-    public RedisWorkerLease acquire(String workerName) {
-        return acquireByRequestId(UUID.randomUUID().toString(), workerName);
-    }
-
-    public RedisWorkerLease acquireByRequestId(String requestId, String workerName) {
-        if (requestId == null || !requestId.matches("[A-Za-z0-9_-]{1,128}")) {
-            throw new RedisTestBranchException("Redis request ID must contain 1-128 letters, digits, '_' or '-'.");
+    public synchronized RedisWorkerLease acquireByRequestId(String id, String worker) {
+        if (id == null || !id.matches("[A-Za-z0-9_-]{1,128}")) throw new RedisTestBranchException("Invalid Redis request ID.");
+        if (worker == null || worker.isBlank()) throw new RedisTestBranchException("Worker name is required.");
+        if (closing) throw new RedisTestBranchException("Cannot acquire Redis resources after shutdown starts.");
+        Resource previous = requests.get(id);
+        if (previous != null) {
+            if (!previous.worker.equals(worker)) throw new RedisTestBranchException("Request ID belongs to another worker.");
+            if (previous.failed || previous.cleaned || previous.lease == null || previous.lease.isCleanupPending())
+                throw new RedisTestBranchException("Stale Redis acquisition request; use a new request ID.");
+            return previous.lease;
         }
-        RedisWorkerLease existing = acquiredByRequest.get(requestId);
-        if (existing != null) {
-            if (!existing.workerName().equals(workerName)) {
-                throw new RedisTestBranchException("Redis request ID '" + requestId
-                        + "' was already used for another worker.");
-            }
-            return existing;
-        }
-        Objects.requireNonNull(workerName, "workerName");
-        if (workerName.isBlank()) {
-            throw new RedisTestBranchException("Worker name must not be blank.");
-        }
-
-        lifecycleLock.lock();
+        if (requests.size() >= 4096) throw new RedisTestBranchException("Run request capacity exhausted.");
+        Resource resource = new Resource(worker);
+        requests.put(id, resource); // Reservation precedes container/client creation.
         try {
-            if (closed) {
-                throw new RedisTestBranchException("Cannot acquire Redis worker '" + workerName
-                        + "' after shutdown has started.");
-            }
-            if (reservations.putIfAbsent(requestId, new RedisReservation(requestId, workerName)) != null) {
-                throw new RedisTestBranchException("Redis acquisition request '" + requestId
-                        + "' is already reserved.");
-            }
-        } finally {
-            lifecycleLock.unlock();
+            resource.container = containers.apply(image).withExposedPorts(6379)
+                    .withStartupAttempts(1).withStartupTimeout(startupTimeout);
+            resource.container.start();
+            resource.containerId = resource.container.getContainerId();
+            RedisURI uri = RedisURI.builder().withHost(resource.container.getHost())
+                    .withPort(resource.container.getMappedPort(6379)).withTimeout(timeout).build();
+            resource.client = RedisClient.create(uri);
+            resource.client.setDefaultTimeout(timeout);
+            resource.client.setOptions(ClientOptions.builder()
+                    .socketOptions(SocketOptions.builder().connectTimeout(timeout).build())
+                    .timeoutOptions(TimeoutOptions.enabled(timeout)).build());
+            resource.connection = resource.client.connect();
+            resource.connection.setTimeout(timeout);
+            if (!"PONG".equals(resource.connection.sync().ping())) throw new RedisTestBranchException("Redis ping failed.");
+            resource.lease = new RedisWorkerLease(this, id, worker, "tb-lease-" + UUID.randomUUID(),
+                    resource.container, resource.container.getHost(), resource.container.getMappedPort(6379),
+                    resource.client, resource.connection);
+            if (closing) throw new RedisTestBranchException("Redis provisioning raced with shutdown.");
+            return resource.lease;
+        } catch (RuntimeException failure) {
+            resource.failed = true;
+            try { cleanup(resource); } catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
+            throw new RedisTestBranchException("Redis acquisition failed; unresolved resources remain tracked. requestId=" + id, failure);
         }
+    }
 
-        GenericContainer<?> container = new GenericContainer<>(image)
-                .withExposedPorts(6379);
-        container.start();
-        SocketOptions socketOptions = SocketOptions.builder()
-                .connectTimeout(operationTimeout)
-                .keepAlive(true)
-                .build();
-        RedisURI uri = RedisURI.builder()
-                .withHost(container.getHost())
-                .withPort(container.getMappedPort(6379))
-                .build();
-        RedisClient client = RedisClient.create(uri);
-        client.setOptions(ClientOptions.builder()
-                .socketOptions(socketOptions)
-                .protocolVersion(ProtocolVersion.RESP2)
-                .build());
-        StatefulRedisConnection<String, String> connection = null;
-        try {
-            connection = client.connect();
-            RedisCommands<String, String> commands = connection.sync();
-            String pong = commands.ping();
-            if (!"PONG".equalsIgnoreCase(pong)) {
-                throw new RedisTestBranchException("Redis worker '" + workerName
-                        + "' failed verification: ping returned '" + pong + "'.");
-            }
+    synchronized void closeLease(RedisWorkerLease lease) {
+        Resource resource = requests.get(lease.requestId());
+        if (resource == null || resource.lease != lease) throw new RedisTestBranchException("Lease is not owned by this manager.");
+        cleanup(resource);
+    }
 
-            String opaqueLease = UUID.randomUUID().toString().replace("-", "");
-            String leaseName = "tb-lease-" + opaqueLease;
-            RedisWorkerLease lease = new RedisWorkerLease(
-                    this, requestId, workerName, leaseName,
-                    container, container.getHost(), container.getMappedPort(6379), client, connection);
-
-            lifecycleLock.lock();
+    private void cleanup(Resource resource) {
+        if (resource.cleaned) return;
+        if (resource.lease != null) resource.lease.markCleanupStarted();
+        RuntimeException failure = null;
+        if (!resource.connectionClosed) {
+            try { if (resource.connection != null) resource.connection.close(); resource.connectionClosed = true; }
+            catch (RuntimeException e) { failure = e; }
+        }
+        if (!resource.clientClosed) {
+            try { if (resource.client != null) resource.client.shutdown(Duration.ZERO, timeout); resource.clientClosed = true; }
+            catch (RuntimeException e) { if (failure == null) failure = e; else failure.addSuppressed(e); }
+        }
+        if (!resource.containerDestroyed) {
             try {
-                if (closed) {
-                    connection.close();
-                    client.shutdown();
-                    throw new RedisTestBranchException("Redis worker '" + workerName
-                            + "' was provisioned during shutdown and was released.");
-                }
-                ownedLeases.put(leaseName, lease);
-                acquiredByRequest.put(requestId, lease);
-                reservations.remove(requestId);
-            } finally {
-                lifecycleLock.unlock();
-            }
-            return lease;
-        } catch (RuntimeException exception) {
-            reservations.remove(requestId);
-            if (connection != null) {
-                connection.close();
-            }
-            client.shutdown();
-            container.stop();
-            if (exception instanceof RedisTestBranchException redisException) {
-                throw redisException;
-            }
-            throw new RedisTestBranchException("Failed to provision Redis worker '" + workerName
-                    + "'.", exception);
-        }
-    }
-
-    void closeLease(RedisWorkerLease lease) {
-        lifecycleLock.lock();
-        try {
-            RedisWorkerLease owned = ownedLeases.get(lease.leaseName());
-            if (owned != lease) {
-                return;
-            }
-            owned.markCleanupStarted();
-            try {
-                owned.connection().close();
-                owned.client().shutdown();
-                owned.container().stop();
-                ownedLeases.remove(owned.leaseName());
-                acquiredByRequest.remove(owned.requestId(), owned);
-                owned.markCleaned();
-            } catch (RuntimeException exception) {
-                owned.markCleanupFailed();
-                throw new RedisTestBranchException("Redis cleanup failed for worker '"
-                        + owned.workerName() + "'. Resource remains tracked and close() can be retried.", exception);
-            }
-        } finally {
-            lifecycleLock.unlock();
-        }
-    }
-
-    @Override
-    public void close() {
-        RedisTestBranchException firstFailure = null;
-        lifecycleLock.lock();
-        try {
-            if (closed) {
-                return;
-            }
-            closed = true;
-            for (RedisWorkerLease lease : ownedLeases.values()) {
-                try {
-                    lease.connection().close();
-                    lease.client().shutdown();
-                    lease.container().stop();
-                } catch (RuntimeException exception) {
-                    RedisTestBranchException failure = new RedisTestBranchException(
-                            "Redis cleanup failed for worker '" + lease.workerName() + "'.",
-                            exception);
-                    if (firstFailure == null) {
-                        firstFailure = failure;
-                    } else {
-                        firstFailure.addSuppressed(failure);
+                if (resource.container != null) {
+                    if (resource.containerId == null) resource.containerId = resource.container.getContainerId();
+                    stop.accept(resource.container);
+                    if (resource.containerId != null) {
+                        try {
+                            resource.container.getDockerClient().inspectContainerCmd(resource.containerId).exec();
+                            throw new RedisTestBranchException("Redis container still exists after stop.");
+                        } catch (NotFoundException verifiedRemoved) { /* Verified destruction. */ }
                     }
-                } finally {
-                    if (lease.connection().isOpen()) {
-                        lease.connection().close();
-                    }
-                    lease.client().shutdown();
                 }
+                resource.containerDestroyed = true;
+            } catch (RuntimeException e) { if (failure == null) failure = e; else failure.addSuppressed(e); }
+        }
+        if (failure != null) {
+            if (resource.lease != null) resource.lease.markCleanupFailed();
+            throw new RedisTestBranchException("Redis cleanup pending; ownership retained for retry.", failure);
+        }
+        resource.cleaned = true;
+        if (resource.lease != null) resource.lease.markCleaned();
+    }
+
+    public synchronized Set<String> unresolvedRequestIds() {
+        Set<String> ids = new LinkedHashSet<>();
+        requests.forEach((id, resource) -> { if (!resource.cleaned) ids.add(id); });
+        return Set.copyOf(ids);
+    }
+    @Override public void close() {
+        closing = true;
+        synchronized (this) {
+            RuntimeException first = null;
+            for (Resource resource : requests.values()) {
+                try { cleanup(resource); }
+                catch (RuntimeException failure) { if (first == null) first = failure; else first.addSuppressed(failure); }
             }
-            if (firstFailure != null) {
-                throw firstFailure;
-            }
-        } finally {
-            lifecycleLock.unlock();
+            if (first != null) throw first;
         }
     }
-
-    private record RedisReservation(String requestId, String workerName) {
+    private static final class Resource {
+        final String worker;
+        GenericContainer<?> container;
+        String containerId;
+        RedisClient client;
+        StatefulRedisConnection<String, String> connection;
+        RedisWorkerLease lease;
+        boolean failed, cleaned, connectionClosed, clientClosed, containerDestroyed;
+        Resource(String worker) { this.worker = worker; }
     }
-
     public static final class Builder {
         private String image = "redis:7.4-alpine";
         private Duration operationTimeout = Duration.ofSeconds(10);
-
-        public Builder image(String image) {
-            this.image = Objects.requireNonNull(image);
-            return this;
+        private Duration startupTimeout = Duration.ofSeconds(30);
+        private Function<String, GenericContainer<?>> containers = GenericContainer::new;
+        private Consumer<GenericContainer<?>> stop = GenericContainer::stop;
+        public Builder image(String image) { this.image = Objects.requireNonNull(image); return this; }
+        public Builder operationTimeout(Duration timeout) {
+            Objects.requireNonNull(timeout);
+            if (timeout.toMillis() < 1 || timeout.toMillis() > Integer.MAX_VALUE) throw new IllegalArgumentException("Timeout out of range.");
+            operationTimeout = timeout; return this;
         }
-
-        public Builder operationTimeout(Duration operationTimeout) {
-            this.operationTimeout = Objects.requireNonNull(operationTimeout);
-            if (operationTimeout.isNegative() || operationTimeout.isZero()) {
-                throw new IllegalArgumentException("operationTimeout must be positive.");
-            }
-            return this;
+        Builder containers(Function<String, GenericContainer<?>> factory) { containers = factory; return this; }
+        public Builder startupTimeout(Duration timeout) {
+            if (Objects.requireNonNull(timeout).toMillis() < 1) throw new IllegalArgumentException("Startup timeout must be positive.");
+            startupTimeout = timeout; return this;
         }
-
-        public RedisTestBranch start() {
-            return new RedisTestBranch(this);
-        }
+        Builder stop(Consumer<GenericContainer<?>> action) { stop = action; return this; }
+        public RedisTestBranch start() { return new RedisTestBranch(this); }
     }
 }
