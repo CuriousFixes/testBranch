@@ -154,7 +154,16 @@ public final class EquivalentWorkloadBenchmark {
             String role="bm_role_"+UUID.randomUUID().toString().replace("-","");
             String password=UUID.randomUUID().toString();
             try(var connection=DriverManager.getConnection(provider.getJdbcUrl(),provider.getUsername(),provider.getPassword());var statement=connection.createStatement()) {
-                statement.execute("CREATE ROLE "+role+" LOGIN PASSWORD '"+password.replace("'", "''")+"' NOSUPERUSER NOCREATEDB NOCREATEROLE");
+                // PostgreSQL DDL does not accept a password bind parameter directly.
+                // Its format function quotes the bound identifier/literal before execution.
+                try (var format = connection.prepareStatement(
+                        "SELECT format('CREATE ROLE %I LOGIN PASSWORD %L NOSUPERUSER NOCREATEDB NOCREATEROLE', CAST(? AS text), CAST(? AS text))")) {
+                    format.setString(1, role); format.setString(2, password);
+                    try (var sql = format.executeQuery()) {
+                        if (!sql.next()) throw new SQLException("Missing role DDL");
+                        statement.execute(sql.getString(1));
+                    }
+                }
                 statement.execute("CREATE DATABASE "+name+" OWNER "+role);
                 statement.execute("REVOKE CONNECT ON DATABASE "+name+" FROM PUBLIC");
             }
