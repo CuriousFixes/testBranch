@@ -1,144 +1,81 @@
 # TestBranch
 
-TestBranch is an **experimental Java 21 test library** for giving parallel integration-test classes independent PostgreSQL databases while reusing one PostgreSQL container within a JVM.
+**EXPERIMENTAL — Java 21 integration-test infrastructure with explicit resource ownership.**
 
-## Phase 1: PostgreSQL worker isolation
+Parallel backend tests need independent database state, Kafka topics/groups and Redis state. Database rollback cannot undo Kafka messages or Redis writes. TestBranch allocates class/context-scoped resources and retains ownership when provisioning or cleanup fails.
 
-The `testbranch-postgres` module provides a dedicated Testcontainers-managed PostgreSQL server, baseline database initialization, worker database cloning, dedicated worker roles, and independent HikariCP pools.
+Providers: PostgreSQL database clones with dedicated roles; Kafka topic-ID ownership and independent group/transaction identities; dedicated standalone Redis containers. A loopback coordinator and Maven core extension share PostgreSQL/Kafka across actual Surefire/Failsafe forks. Independent Maven builds own independent infrastructure.
 
-Implemented guarantees:
+## Install locally
 
-- Worker-level isolation only; tests in the same worker are not individually isolated.
-- Each worker database is cloned from an initialized baseline using `CREATE DATABASE ... WITH TEMPLATE ...`.
-- Each worker receives a dedicated PostgreSQL login role with access restricted to its owned database and explicit table/sequence privileges.
-- Cleanup terminates connections only to owned databases and drops only tracked owned databases and roles.
-- Provisioning and cleanup are concurrency-aware, repeatable cleanup retries are supported, and new acquisitions reject after shutdown starts.
-
-Current scope limits:
-
-- Test methods in one class share that class's database.
-- JUnit and Spring runtime sharing is within one JVM/TestPlan only. Separate Maven forks start separate containers.
-- Kafka or Redis isolation
-- Spring Data JPA compatibility qualification
-- Maven fork coordination or plugin integration
-- Distributed coordination or stale-resource recovery
-- CLI or dashboards
-
-## Public API
-
-```java
-try (PostgreSqlTestBranch branch = PostgreSqlTestBranch.builder().start()) {
-    branch.initializeBaseline("CREATE TABLE account (id integer PRIMARY KEY, value text NOT NULL);");
-
-    try (PostgreSqlWorkerLease worker = branch.acquire("order-service-1")) {
-        try (var connection = worker.dataSource().getConnection()) {
-            connection.setAutoCommit(false);
-            try (var statement = connection.createStatement()) {
-                statement.executeUpdate("UPDATE account SET value = 'committed' WHERE id = 1");
-            }
-            connection.commit();
-        }
-    }
-}
-```
-
-## Build
-
-Requirements:
-
-- Java 21
-- Maven 3.9+
-- Docker Desktop with the Linux engine running
-
-Windows Docker named-pipe verification:
+These snapshot coordinates are **not published to Maven Central**. Install the repository first:
 
 ```powershell
 $env:DOCKER_HOST='npipe:////./pipe/docker_engine_linux'
-$env:TESTCONTAINERS_HOST_OVERRIDE='localhost'
+$env:TESTCONTAINERS_RYUK_DISABLED='true'
+mvn -Partifacts install -DskipTests -Dinvoker.skip=true
+```
+
+This prepares local binary, source and Javadoc artifacts; it is not test evidence. Java 21, Maven 3.9.16 and a Linux Docker engine are required. On Linux, omit the Windows pipe override.
+
+Default images build locally from packaged Dockerfiles with pinned upstream bases and updated packages. PostgreSQL uses a qualified native privilege-drop helper; Kafka uses Apache Kafka 4.3.2 on the JVM. First use requires network access and Docker build support. Built images remain cached. Custom images require separate qualification.
+
+## Run the Spring Boot example
+
+After local installation:
+
+```powershell
+Set-Location examples/full-stack-spring
 mvn clean verify
 ```
 
-The Docker API compatibility setting is enforced by Failsafe as `-Dapi.version=1.44`.
-
-## JUnit Jupiter
-
-Add the JUnit adapter as a test dependency, then put schema/seed SQL on the test classpath:
-
-The `0.1.0-SNAPSHOT` artifacts are not published to Maven Central. These coordinates work in the reactor or after a local Maven install; external installation is not available yet.
-
-```xml
-<dependency>
-    <groupId>io.curiousfixes</groupId>
-    <artifactId>testbranch-junit5</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
-    <scope>test</scope>
-</dependency>
-```
-
-```java
-@TestBranchPostgreSql(baselineScript = "/baseline.sql")
-class RepositoryIT {
-    @Test
-    void writesToAnIsolatedDatabase(PostgreSqlWorkerLease database) throws Exception {
-        try (var connection = database.dataSource().getConnection()) {
-            // This class receives its own worker database.
-        }
-    }
-}
-```
-
-`DataSource` may be injected instead of `PostgreSqlWorkerLease`. One runtime/server is created per JUnit test plan, with one database and pool per annotated class.
-
-## Spring Boot
-
-Use the Spring adapter instead when the test loads a Spring context:
-
-```xml
-<dependency>
-    <groupId>io.curiousfixes</groupId>
-    <artifactId>testbranch-spring-boot</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
-    <scope>test</scope>
-</dependency>
-```
+The [independent consumer](examples/full-stack-spring) exercises Spring Data JPA/Flyway, transactional Spring Kafka producers/listeners and Spring Data Redis in two Surefire forks and two Failsafe forks. Its core extension starts one Maven-session owner and releases infrastructure at session end, including test failures.
 
 ```java
 @SpringBootTest
-@TestBranchSpringPostgreSql(baselineScript = "/baseline.sql")
-class RepositoryIT {
-    @Autowired JdbcTemplate jdbcTemplate;
+@TestBranchSpringEnvironment(
+    baselineScript = "/testbranch-baseline.sql",
+    kafkaTopics = {"orders", "orders.retry", "orders.dlq"},
+    redis = true)
+class OrderIntegrationTest {
+    // Use the testbranch.kafka.topics.orders property for the physical topic.
+    // KafkaTemplate operations use executeInTransaction(...).
 }
 ```
 
-The Spring `ContextCustomizer` installs worker datasource properties before context refresh. Each annotated class/context receives its own database. The example is verified with Spring Boot JDBC auto-configuration; JPA, migration frameworks, and custom datasource configurations are not yet qualified.
+The adapter is a local test dependency: `io.curiousfixes:testbranch-spring-boot:0.1.0-SNAPSHOT`. See the example POM for compatible Spring dependencies and dependency management. Plain JUnit uses `@TestBranchEnvironment` and injects `RemoteWorkerLease`. Without Maven discovery, compatible overlapping contexts/classes share a local owner. Older PostgreSQL-only annotations retain same-JVM behavior.
 
-See [JUnit and Spring guide](docs/guides/junit-spring-postgresql.md), [known limitations](docs/KNOWN_LIMITATIONS.md), and [ADR-003](docs/decisions/adr-003-junit-spring-lifecycle.md).
+## Architecture
 
-## Verification
-
-The Docker-backed suite is named `PostgreSqlTestBranchIT` and is executed by Maven Failsafe. Maven reports are written under:
-
-- `testbranch-postgres/target/surefire-reports/`
-- `testbranch-postgres/target/failsafe-reports/`
-- `testbranch-junit5/target/failsafe-reports/`
-- `testbranch-spring-boot/target/failsafe-reports/`
-
-## Example
-
-```powershell
-$env:DOCKER_HOST='npipe:////./pipe/docker_engine_linux'
-mvn -pl examples/postgres-java -am compile
-mvn -pl examples/postgres-java exec:java '-Dexec.mainClass=io.curiousfixes.testbranch.example.PostgresExample'
+```mermaid
+flowchart LR
+    Maven[Maven session owner] --> Coordinator[Loopback coordinator]
+    ForkA[Surefire / Failsafe fork A] --> Coordinator
+    ForkB[Surefire / Failsafe fork B] --> Coordinator
+    Coordinator --> PG[Shared PostgreSQL server]
+    Coordinator --> Kafka[Shared Kafka broker]
+    Coordinator --> Redis[Redis container per worker]
+    PG --> Databases[Independent databases and roles]
+    Kafka --> Topics[Independent topic IDs and client identities]
 ```
 
-## Benchmark
+Reservation precedes provisioning. Names do not prove ownership. Topic cleanup uses immutable broker IDs. Failures retain actual handles and retry state. Private run manifests contain redacted diagnostics; the bootstrap descriptor alone contains the run bearer token.
 
-The benchmark compares sequential clones, separate PostgreSQL containers per worker, and parallel database cloning at 1, 2, 4, and 8 workers:
+## Verification and measurements
 
 ```powershell
-$env:DOCKER_HOST='npipe:////./pipe/docker_engine_linux'
-mvn -pl examples/postgres-java -am compile
-mvn -pl examples/postgres-java exec:java '-Dexec.mainClass=io.curiousfixes.testbranch.example.PostgreSqlProvisioningBenchmark'
+mvn clean verify
+python scripts/summarize-test-reports.py
 ```
 
-Memory totals are JVM max-heap values; Docker container memory is not claimed unless separately measured.
+Checks cover providers, independent JVMs, actual Maven consumers at fork counts 2/4, deliberate test/process failures, combined Spring contexts, generated lifecycle cases and real Redis Toxiproxy disruption. Expected failing consumer builds are separate from root reactor reports.
+
+[Qualification](docs/PRODUCT_QUALIFICATION.md) records counts/CI. [Security](docs/security-qualification.md) records scanner scope and image identities. [Benchmarks](docs/benchmarks-full-stack.md) include raw results and uncertainty; no general speedup is claimed.
+
+## Limits
+
+Kafka namespaces are cooperative; authentication/ACL enforcement is not implemented. Redis Cluster is rejected. Caller-supplied process metadata is not independently authenticated.
+
+SIGKILL cannot run shutdown hooks. The forced-owner fixture proves retained diagnostics and external-guardian recovery, not automatic orphan deletion. Full PostgreSQL/Kafka network-failure matrices, Maven 4/mvnd, arbitrary custom datasources and external adoption remain unqualified. Maven Central publication remains unauthorized.
+
+See [limitations](docs/KNOWN_LIMITATIONS.md), [traceability](docs/requirements-traceability.md), [Maven guide](docs/guides/maven-environments.md) and [release preparation](docs/guides/release-preparation.md).

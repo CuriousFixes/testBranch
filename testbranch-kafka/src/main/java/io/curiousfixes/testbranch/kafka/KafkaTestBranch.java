@@ -8,6 +8,9 @@ import org.apache.kafka.common.Uuid;
 import org.apache.kafka.common.errors.TopicExistsException;
 import org.apache.kafka.common.errors.UnknownTopicIdException;
 import org.testcontainers.kafka.ConfluentKafkaContainer;
+import org.testcontainers.kafka.KafkaContainer;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.utility.DockerImageName;
 
 import java.time.Duration;
 import java.util.*;
@@ -19,11 +22,13 @@ import java.util.function.Consumer;
 
 /** Owns a private broker. Namespaces isolate cooperating tests, not hostile broker clients. */
 public final class KafkaTestBranch implements AutoCloseable {
-    private final ConfluentKafkaContainer container;
+    private final GenericContainer<?> container;
+    private final String bootstrapServers;
+    private final String containerId;
     private final Duration timeout;
     private final Function<Properties, Admin> adminFactory;
     private final Supplier<String> topicNames;
-    private final Consumer<ConfluentKafkaContainer> stop;
+    private final Consumer<GenericContainer<?>> stop;
     // Provisioning and cleanup serialize on the manager, giving shutdown a single linearization point.
     private final Map<String, Request> requests = new LinkedHashMap<>();
     private final Map<String, KafkaWorkerLease> owned = new LinkedHashMap<>();
@@ -35,15 +40,42 @@ public final class KafkaTestBranch implements AutoCloseable {
         adminFactory = builder.adminFactory;
         topicNames = builder.topicNames;
         stop = builder.stop;
-        container = new ConfluentKafkaContainer(builder.image);
-        try { container.start(); }
-        catch (RuntimeException failure) {
-            try { container.stop(); } catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
-            throw failure;
+        String clusterId = Uuid.randomUuid().toString();
+        DockerImageName image = builder.image == null
+                ? DockerImageName.parse(DefaultImage.name()).asCompatibleSubstituteFor("apache/kafka")
+                : DockerImageName.parse(builder.image);
+        container = image.isCompatibleWith(DockerImageName.parse("confluentinc/cp-kafka"))
+                ? new ConfluentKafkaContainer(image) : new KafkaContainer(image);
+        container.withEnv("CLUSTER_ID", clusterId);
+        container.withCreateContainerCmdModifier(command -> command.getHostConfig().withPortBindings(
+                Arrays.stream(command.getExposedPorts()).map(port -> new com.github.dockerjava.api.model.PortBinding(
+                        com.github.dockerjava.api.model.Ports.Binding.bindIp("127.0.0.1"), port)).toList()));
+        try {
+            container.start();
+            bootstrapServers = container instanceof KafkaContainer apache ? apache.getBootstrapServers()
+                    : ((ConfluentKafkaContainer) container).getBootstrapServers();
+            try (AdminScope scope = admin()) {
+                String actual = scope.client.describeCluster().clusterId().get(timeout.toMillis(), TimeUnit.MILLISECONDS);
+                if (!clusterId.equals(actual)) throw new KafkaTestBranchException("Broker identity does not match this manager.");
+            }
         }
+        catch (Exception failure) {
+            if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
+            try { container.stop(); } catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
+            throw new KafkaTestBranchException("Owned Kafka broker did not become ready.", failure);
+        }
+        containerId = container.getContainerId();
     }
 
     public static Builder builder() { return new Builder(); }
+    public String containerId() { return containerId; }
+    private static final class DefaultImage {
+        private static String cached;
+        static synchronized String name() {
+        if (cached == null) cached = PackagedImage.build();
+        return cached;
+        }
+    }
     public KafkaWorkerLease acquire(String worker, String... topics) {
         return acquireByRequestId(UUID.randomUUID().toString(), worker, topics);
     }
@@ -73,7 +105,7 @@ public final class KafkaTestBranch implements AutoCloseable {
             mappings.put(topic, name);
         }
         KafkaWorkerLease lease = new KafkaWorkerLease(this, id, worker, "tb-lease-" + opaque(),
-                container.getBootstrapServers(), mappings, "tb-group-" + opaque(), "tb-tx-" + opaque());
+                bootstrapServers, mappings, "tb-group-" + opaque(), "tb-tx-" + opaque());
         request.lease = lease;
         owned.put(lease.leaseName(), lease); // Includes partially provisioned and ambiguous resources.
         long deadline = System.nanoTime() + timeout.toNanos();
@@ -91,6 +123,21 @@ public final class KafkaTestBranch implements AutoCloseable {
                 } catch (ExecutionException failure) {
                     if (failure.getCause() instanceof TopicExistsException) lease.ambiguousTopics.remove(name);
                     throw failure;
+                }
+            }
+            for (var topic : lease.topicIds.entrySet()) {
+                boolean ready = false;
+                while (!ready) {
+                    try {
+                        var metadata = admin.describeTopics(TopicCollection.ofTopicIds(List.of(topic.getValue())))
+                                .topicIdValues().get(topic.getValue()).get(remaining(deadline), TimeUnit.NANOSECONDS);
+                        if (!metadata.name().equals(topic.getKey())) throw new KafkaTestBranchException("Owned topic identity mismatch.");
+                        ready = true;
+                    } catch (ExecutionException failure) {
+                        if (!(failure.getCause() instanceof UnknownTopicIdException)
+                                && !(failure.getCause() instanceof org.apache.kafka.common.errors.UnknownTopicOrPartitionException)) throw failure;
+                        TimeUnit.MILLISECONDS.sleep(25);
+                    }
                 }
             }
             if (closing) throw new KafkaTestBranchException("Kafka provisioning raced with shutdown.");
@@ -149,7 +196,11 @@ public final class KafkaTestBranch implements AutoCloseable {
         if (destroyed) return;
         // Destroying our entire private broker also resolves uncertain administrative outcomes.
         try {
-            String brokerId = container.getContainerId();
+            String brokerId = containerId;
+            if (container.getContainerId() == null) {
+                try { container.getDockerClient().removeContainerCmd(containerId).withForce(true).exec(); }
+                catch (com.github.dockerjava.api.exception.NotFoundException alreadyRemoved) { }
+            }
             stop.accept(container);
             if (brokerId != null) {
                 try {
@@ -191,7 +242,7 @@ public final class KafkaTestBranch implements AutoCloseable {
     }
     private AdminScope admin() {
         Properties properties = new Properties();
-        properties.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, container.getBootstrapServers());
+        properties.put(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         properties.put(AdminClientConfig.REQUEST_TIMEOUT_MS_CONFIG, (int) timeout.toMillis());
         properties.put(AdminClientConfig.DEFAULT_API_TIMEOUT_MS_CONFIG, (int) timeout.toMillis());
         return new AdminScope(adminFactory.apply(properties));
@@ -213,11 +264,11 @@ public final class KafkaTestBranch implements AutoCloseable {
         Request(String worker, Set<String> topics) { this.worker = worker; this.topics = Set.copyOf(topics); }
     }
     public static final class Builder {
-        private String image = "confluentinc/cp-kafka:7.7.1";
+        private String image;
         private Duration operationTimeout = Duration.ofSeconds(30);
         private Function<Properties, Admin> adminFactory = Admin::create;
         private Supplier<String> topicNames = () -> "tb-topic-" + opaque();
-        private Consumer<ConfluentKafkaContainer> stop = ConfluentKafkaContainer::stop;
+        private Consumer<GenericContainer<?>> stop = GenericContainer::stop;
         public Builder image(String image) { this.image = Objects.requireNonNull(image); return this; }
         public Builder operationTimeout(Duration timeout) {
             Objects.requireNonNull(timeout);
@@ -228,7 +279,7 @@ public final class KafkaTestBranch implements AutoCloseable {
         // Package-private fault seams; never a public arbitrary-resource management API.
         Builder adminFactory(Function<Properties, Admin> factory) { adminFactory = factory; return this; }
         Builder topicNames(Supplier<String> names) { topicNames = names; return this; }
-        Builder stop(Consumer<ConfluentKafkaContainer> action) { stop = action; return this; }
+        Builder stop(Consumer<GenericContainer<?>> action) { stop = action; return this; }
         public KafkaTestBranch start() { return new KafkaTestBranch(this); }
     }
 }

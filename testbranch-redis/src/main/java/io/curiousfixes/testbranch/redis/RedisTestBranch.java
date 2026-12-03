@@ -20,11 +20,18 @@ public final class RedisTestBranch implements AutoCloseable {
     private volatile boolean closing;
 
     private RedisTestBranch(Builder builder) {
-        image = builder.image; timeout = builder.operationTimeout;
+        image = builder.image == null ? DefaultImage.name() : builder.image; timeout = builder.operationTimeout;
         startupTimeout = builder.startupTimeout;
         containers = builder.containers; stop = builder.stop;
     }
     public static Builder builder() { return new Builder(); }
+    private static final class DefaultImage {
+        private static String cached;
+        static synchronized String name() {
+        if (cached == null) cached = PackagedImage.build();
+        return cached;
+        }
+    }
     public RedisWorkerLease acquire(String worker) { return acquireByRequestId(UUID.randomUUID().toString(), worker); }
 
     public synchronized RedisWorkerLease acquireByRequestId(String id, String worker) {
@@ -43,7 +50,10 @@ public final class RedisTestBranch implements AutoCloseable {
         requests.put(id, resource); // Reservation precedes container/client creation.
         try {
             resource.container = containers.apply(image).withExposedPorts(6379)
-                    .withStartupAttempts(1).withStartupTimeout(startupTimeout);
+                    .withStartupAttempts(1).withStartupTimeout(startupTimeout)
+                    .withCreateContainerCmdModifier(command -> command.getHostConfig().withPortBindings(
+                            Arrays.stream(command.getExposedPorts()).map(port -> new com.github.dockerjava.api.model.PortBinding(
+                                    com.github.dockerjava.api.model.Ports.Binding.bindIp("127.0.0.1"), port)).toList()));
             resource.container.start();
             resource.containerId = resource.container.getContainerId();
             RedisURI uri = RedisURI.builder().withHost(resource.container.getHost())
@@ -56,6 +66,8 @@ public final class RedisTestBranch implements AutoCloseable {
             resource.connection = resource.client.connect();
             resource.connection.setTimeout(timeout);
             if (!"PONG".equals(resource.connection.sync().ping())) throw new RedisTestBranchException("Redis ping failed.");
+            if (resource.connection.sync().info("cluster").contains("cluster_enabled:1"))
+                throw new RedisTestBranchException("Redis Cluster is unsupported; dedicated standalone containers are required.");
             resource.lease = new RedisWorkerLease(this, id, worker, "tb-lease-" + UUID.randomUUID(),
                     resource.container, resource.container.getHost(), resource.container.getMappedPort(6379),
                     resource.client, resource.connection);
@@ -90,6 +102,10 @@ public final class RedisTestBranch implements AutoCloseable {
             try {
                 if (resource.container != null) {
                     if (resource.containerId == null) resource.containerId = resource.container.getContainerId();
+                    if (resource.container.getContainerId() == null && resource.containerId != null) {
+                        try { resource.container.getDockerClient().removeContainerCmd(resource.containerId).withForce(true).exec(); }
+                        catch (NotFoundException alreadyRemoved) { }
+                    }
                     stop.accept(resource.container);
                     if (resource.containerId != null) {
                         try {
@@ -114,6 +130,18 @@ public final class RedisTestBranch implements AutoCloseable {
         requests.forEach((id, resource) -> { if (!resource.cleaned) ids.add(id); });
         return Set.copyOf(ids);
     }
+    /** Owned container IDs for diagnostics/recovery; never inferred from display names. */
+    public synchronized Map<String,String> unresolvedContainers() {
+        Map<String,String> containers = new LinkedHashMap<>();
+        requests.forEach((id, resource) -> {
+            if (!resource.cleaned) {
+                String containerId = resource.containerId;
+                if (containerId == null && resource.container != null) containerId = resource.container.getContainerId();
+                containers.put(id, containerId == null ? "unknown" : containerId);
+            }
+        });
+        return Map.copyOf(containers);
+    }
     @Override public void close() {
         closing = true;
         synchronized (this) {
@@ -136,7 +164,7 @@ public final class RedisTestBranch implements AutoCloseable {
         Resource(String worker) { this.worker = worker; }
     }
     public static final class Builder {
-        private String image = "redis:7.4-alpine";
+        private String image;
         private Duration operationTimeout = Duration.ofSeconds(10);
         private Duration startupTimeout = Duration.ofSeconds(30);
         private Function<String, GenericContainer<?>> containers = GenericContainer::new;

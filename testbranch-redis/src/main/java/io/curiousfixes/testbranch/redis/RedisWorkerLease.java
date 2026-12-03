@@ -16,6 +16,7 @@ public final class RedisWorkerLease implements AutoCloseable {
     private final int port;
     private final RedisClient client;
     private final GenericContainer<?> container;
+    private final String containerId;
     private final StatefulRedisConnection<String, String> connection;
     private final AtomicBoolean closed = new AtomicBoolean();
     private volatile boolean cleanupPending;
@@ -31,6 +32,7 @@ public final class RedisWorkerLease implements AutoCloseable {
         this.host = Objects.requireNonNull(host);
         this.port = port;
         this.container = Objects.requireNonNull(container);
+        this.containerId = Objects.requireNonNull(container.getContainerId());
         this.client = Objects.requireNonNull(client);
         this.connection = Objects.requireNonNull(connection);
     }
@@ -46,6 +48,7 @@ public final class RedisWorkerLease implements AutoCloseable {
     public String host() {
         return host;
     }
+    public String containerId() { return containerId; }
 
     public int port() {
         return port;

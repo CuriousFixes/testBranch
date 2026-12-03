@@ -46,6 +46,6 @@ Flyway and Liquibase use the worker datasource if their normal Spring Boot confi
 - Each annotated test class gets one database and role.
 - Methods within the same class share mutable database state and must reset it themselves.
 - JUnit/Spring callbacks release class resources; the runtime closes when its plan/last context ends.
-- Separate Surefire/Failsafe forks create separate PostgreSQL containers. Shared infrastructure across forks is not implemented.
+- These older PostgreSQL-only annotations create separate runtimes across forks. Use the new environment annotations and Maven core extension for coordinated sharing across actual forks.
 - TestBranch does not make arbitrary application code safe if it uses administrator credentials or hardcoded external datasource settings.
 - This adapter is experimental and verified only with the repository's Docker-backed samples.

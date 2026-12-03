@@ -1,0 +1,22 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
+<groupId>fixture</groupId><artifactId>forks-2</artifactId><version>1</version>
+<properties><maven.compiler.release>21</maven.compiler.release><testbranch.enabled>true</testbranch.enabled>
+<testbranch.redis>true</testbranch.redis><testbranch.kafka.topics>orders,orders.retry,orders.dlq</testbranch.kafka.topics></properties>
+<dependencies>
+<dependency><groupId>io.curiousfixes</groupId><artifactId>testbranch-coordinator</artifactId><version>0.1.0-SNAPSHOT</version><scope>test</scope></dependency>
+<dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.13.4</version><scope>test</scope></dependency>
+<dependency><groupId>org.slf4j</groupId><artifactId>slf4j-simple</artifactId><version>1.7.36</version><scope>test</scope></dependency>
+</dependencies>
+<build>
+<plugins><plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.14.1</version></plugin>
+<plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.4</version>
+<configuration><forkCount>2</forkCount><reuseForks>true</reuseForks>
+<systemPropertyVariables><testbranch.discoveryFile>${testbranch.discoveryFile}</testbranch.discoveryFile><fixture.forks>2</fixture.forks>
+<fixture.fail>false</fixture.fail><fixture.failClass></fixture.failClass></systemPropertyVariables></configuration>
+</plugin>
+<plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-failsafe-plugin</artifactId><version>3.5.4</version>
+<configuration><forkCount>2</forkCount><reuseForks>true</reuseForks>
+<systemPropertyVariables><testbranch.discoveryFile>${testbranch.discoveryFile}</testbranch.discoveryFile><fixture.forks>2</fixture.forks>
+<fixture.fail>false</fixture.fail><fixture.failClass></fixture.failClass></systemPropertyVariables></configuration>
+<executions><execution><goals><goal>integration-test</goal><goal>verify</goal></goals></execution></executions></plugin>
+</plugins></build></project>

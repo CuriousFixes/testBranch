@@ -1,29 +1,13 @@
-# TestBranch 0.1.0-SNAPSHOT Release Notes
+# Experimental ownership and coordination increment
 
-## Experimental Capabilities
+Unpublished 0.1.0-SNAPSHOT; classification remains EXPERIMENTAL.
 
-- PostgreSQL worker isolation through baseline/template databases and dedicated roles.
-- JUnit per-class worker resources and Spring pre-refresh datasource integration.
-- JPA/Hibernate/Flyway and Liquibase isolated migration tests.
-- Dedicated Redis containers per worker with Lettuce.
-- Kafka broker isolation with physical topics and consumer groups.
-- Loopback authenticated PostgreSQL cross-JVM lease coordinator.
-- Independent process and repeated lifecycle verification.
-- Reverse-order same-JVM multi-provider compensation runtime.
+- Replaced name-derived Kafka ownership with opaque reservations and creation-confirmed immutable topic IDs; retained ambiguous outcomes and cleanup retries.
+- Retained Redis connection/client/container cleanup stages and core compensation handles after failures.
+- Hardened the loopback coordinator with strict maintained JSON, bounded input/work, private run storage, idempotent lifecycle and baseline fingerprints.
+- Added real Maven core-extension ownership across Surefire/Failsafe forks, independent concurrent consumers and expected failure/termination cases.
+- Added combined Spring/JUnit environments with JPA/Flyway/Liquibase, Kafka transactions/listeners, Redis and destruction ordering.
+- Remediated dependency/image findings; packaged patched defaults build to immutable image IDs and bind provider ports to loopback.
+- Added vulnerability gates, retained qualification reports, artifact profiles and repeated equivalent-workload measurement tooling.
 
-## Verification
-
-The latest complete local reactor passed across PostgreSQL, JUnit, Spring, Redis, Kafka, coordinator, core, and integration modules. Individual provider suites reported real Docker-backed tests with no report-listed skips.
-
-Source JAR and Javadoc/JAR generation completed locally. An independent temporary Maven consumer compiled and executed against locally installed snapshot coordinates.
-
-## Not Included
-
-- Cross-fork shared infrastructure.
-- Kafka Spring/Kafka ACL integration.
-- Redis Cluster support.
-- Maven Central publication.
-- Completed OSV/Trivy/OWASP/container vulnerability qualification.
-- Statistical benchmark suite.
-
-This snapshot remains EXPERIMENTAL.
+See PRODUCT_QUALIFICATION.md for executed evidence and KNOWN_LIMITATIONS.md for unsupported/unqualified scope. No Maven Central publication is authorized or performed.

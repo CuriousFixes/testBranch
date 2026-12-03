@@ -10,6 +10,14 @@ import java.util.concurrent.atomic.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RedisOwnershipIT {
+    @Test void clusterEnabledServerIsRejectedAndItsOwnedContainerIsRemoved() {
+        try (var branch = RedisTestBranch.builder().containers(image -> new GenericContainer<>(image)
+                .withCommand("redis-server", "--cluster-enabled", "yes")).start()) {
+            var failure = assertThrows(RedisTestBranchException.class, () -> branch.acquire("unsupported-cluster"));
+            assertTrue(failure.getCause().getMessage().contains("Redis Cluster is unsupported"));
+            assertTrue(branch.unresolvedRequestIds().isEmpty());
+        }
+    }
     private static class TestContainer extends GenericContainer<TestContainer> {
         TestContainer(String image) { super(image); }
     }

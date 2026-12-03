@@ -1,27 +1,35 @@
-# Known Limitations
+# Known limitations
 
-## Isolation and Lifecycle
+Classification: **EXPERIMENTAL**, not a production release candidate.
 
-- PostgreSQL worker databases are isolated at test-class scope in the JUnit and Spring adapters. Tests inside one class share state.
-- Runtime sharing is in-process for JUnit/Spring. PostgreSQL also has an experimental loopback HTTP coordinator for independent Java processes, but separate Maven forks and durable multi-build coordination remain unimplemented.
-- Spring integration supplies datasource properties before context refresh and has been verified with JDBC and JPA/Hibernate/Flyway samples. Liquibase, custom datasource beans, migration optimization, and arbitrary context initializers remain incomplete.
-- Failure injection for a lost network response after successful DDL, PostgreSQL restart, storage exhaustion, and container-stop failure is not implemented.
-- A dedicated PostgreSQL role limits ordinary worker access but is not a security boundary against a caller with administrator credentials.
+## Ownership and trust
 
-## Providers and Product Scope
+- Coordination is run-scoped on loopback for cooperating processes under one trusted OS account. Bearer tokens authorize a run; PID/start-time fields detect conflicting retries, not authenticated process identity.
+- Run directories enforce owner permissions/ACLs. Diagnostics omit passwords and lease tokens. The bootstrap descriptor contains the run token and is removed on graceful cleanup.
+- Docker control, administrator credentials, the run token or the same trusted account can bypass these boundaries.
+- Kafka topic/group/transaction identities are cooperative namespaces. Kafka authentication/ACL isolation is unimplemented. Group/transaction metadata may remain until broker destruction; topic deletion uses immutable IDs.
+- Ambiguous topic creation remains tracked until the private broker is destroyed. Topic-name existence cannot establish ownership.
+- Live managers retain handles for cleanup retry. Process death loses those handles; persisted identifiers support explicit recovery, not distributed ownership authentication.
+- SIGKILL cleanup is not automatic. The forced-owner Maven fixture uses an external guardian with explicitly recorded owned IDs. No unattended stale-resource deletion service exists.
+- Run request tombstones have a 4096-entry capacity. Provisioning deliberately serializes lifecycle transitions; throughput is not optimized.
 
-- Kafka uses one broker per runtime and verified physical topic/group mappings; Spring Kafka, ACLs, retry/DLQ application automation, and cross-JVM broker sharing are not implemented. Redis uses dedicated containers per worker and no shared Redis cluster/logical-database mode is currently supported.
-- No coordinated multi-resource transaction/compensation runtime exists.
-- No CLI, Maven lifecycle plugin, cross-JVM identity integration, stale-resource cleanup command, or distributed leases exist.
-- No public Maven repository artifact has been published.
+## Providers and frameworks
 
-## Evidence and Performance
+- Redis uses dedicated standalone containers. Cluster-enabled servers are rejected; there is no prefix/logical-database fallback.
+- PostgreSQL/Kafka sharing is within one coordinated run. Independent builds allocate independent servers/brokers.
+- New environment annotations consume Maven discovery. Older PostgreSQL annotations retain same-JVM behavior.
+- Classes have independent contexts/resources; methods within a class share state and context cache entries.
+- Repository fixtures qualify auto-configured JDBC/JPA/Flyway, the existing Liquibase PostgreSQL sample, Spring Kafka and Spring Data Redis. Arbitrary custom datasources, property overrides, migration configurations and context initializers remain unqualified.
+- Managed Spring components stop before environment release. Applications must stop unmanaged threads/resources.
+- Java 21/Maven 3.9.16 are targeted. Maven 4, mvnd, remote/cross-host coordinators and simultaneous builds writing the same checkout are unqualified.
+- Default patched images need Linux Docker, local builds and initial network access. Image pulls/builds and Docker transport lack a hard end-to-end library deadline. Redis readiness/client waits have separate bounds.
+- Custom image overrides bypass default security qualification. Kafka client 3.9.2 is an archived compatibility line; tested operations against Apache broker 4.3.2 do not qualify every newer feature.
 
-- Existing PostgreSQL timings are single-run provisioning smoke data, not a statistically valid workload benchmark.
-- CPU, resident memory, disk, Kafka, Redis, and end-to-end application throughput were not measured.
-- External adoption against independent open-source applications has not been evaluated.
-- Dependency vulnerability scanning has not been run as part of this increment.
+## Evidence boundaries
 
-## Supported Verification Environment
-
-The repository has been verified locally with Java 21, Maven 3.9.16, and Docker Desktop 29.9.3 on Windows 11 using its Linux engine. Other operating systems and Docker providers are not yet qualified.
+- Kafka response-loss/stop failures are injected around real broker operations. Redis Toxiproxy cuts a real connection. Complete PostgreSQL/Kafka disruption, restart, storage-exhaustion and lost-DDL-response matrices remain unqualified.
+- Generated lifecycle cases, stress and integration tests are not formal verification. TLA+, JCStress/Lincheck, PIT, JFR and async-profiler have not been executed.
+- Scans are point-in-time findings. The resolved BOM includes test/provided dependencies; it does not qualify the host OS, installed Maven runtime, every build plugin or arbitrary user images.
+- Benchmark scope, sampling/observer overhead and uncertainty are documented separately. No general performance improvement or production throughput claim is made.
+- Independent external-application adoption has not been evaluated.
+- Maven Central publication, namespace verification, signing credentials and explicit release authorization remain outstanding. These do not block local artifact installation/consumption.

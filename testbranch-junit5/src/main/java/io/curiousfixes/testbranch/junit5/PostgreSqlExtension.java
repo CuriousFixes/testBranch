@@ -111,10 +111,9 @@ final class PostgreSqlExtension implements BeforeAllCallback, AfterAllCallback, 
 
         private RuntimeHolder(Configuration configuration) {
             this.configuration = configuration;
-            PostgreSqlTestBranch createdManager = PostgreSqlTestBranch.builder()
-                    .image(configuration.image())
-                    .baselineDatabaseName(configuration.baselineDatabaseName())
-                    .start();
+            var builder = PostgreSqlTestBranch.builder().baselineDatabaseName(configuration.baselineDatabaseName());
+            if (!configuration.image().isBlank()) builder.image(configuration.image());
+            PostgreSqlTestBranch createdManager = builder.start();
             try {
                 createdManager.initializeBaseline(configuration.baselineSql());
                 this.manager = createdManager;

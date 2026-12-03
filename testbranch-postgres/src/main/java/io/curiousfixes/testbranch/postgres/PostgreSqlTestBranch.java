@@ -23,6 +23,7 @@ import java.util.concurrent.locks.ReentrantLock;
 
 public final class PostgreSqlTestBranch implements AutoCloseable {
     private final PostgreSQLContainer<?> container;
+    private final String containerId;
     private final String runId;
     private final String baselineDatabaseName;
     private final Duration shutdownTimeout;
@@ -59,15 +60,31 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
         this.maximumPoolSize = builder.maximumPoolSize;
         this.resourceSuffixSupplier = builder.resourceSuffixSupplier;
 
-        this.container = new PostgreSQLContainer<>(builder.image)
+        this.container = new PostgreSQLContainer<>(builder.image == null
+                ? org.testcontainers.utility.DockerImageName.parse(DefaultImage.name()).asCompatibleSubstituteFor("postgres")
+                : org.testcontainers.utility.DockerImageName.parse(builder.image))
                 .withDatabaseName("postgres")
                 .withUsername("postgres")
-                .withPassword(builder.adminPassword);
+                .withPassword(builder.adminPassword)
+                .withCreateContainerCmdModifier(command -> command.getHostConfig().withPortBindings(
+                        java.util.Arrays.stream(command.getExposedPorts()).map(port -> new com.github.dockerjava.api.model.PortBinding(
+                                com.github.dockerjava.api.model.Ports.Binding.bindIp("127.0.0.1"), port)).toList()));
         this.container.start();
+        this.containerId = container.getContainerId();
     }
 
     public static Builder builder() {
         return new Builder();
+    }
+
+    /** Opaque infrastructure identity for diagnostics and resource measurements; not a credential. */
+    public String containerId() { return containerId; }
+    private static final class DefaultImage {
+        private static String cached;
+        static synchronized String name() {
+        if (cached == null) cached = PackagedImage.build();
+        return cached;
+        }
     }
 
     public void initializeBaseline(String schemaAndSeedSql) {
@@ -388,7 +405,15 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
             }
 
             try {
+                if (container.getContainerId() == null) {
+                    try { container.getDockerClient().removeContainerCmd(containerId).withForce(true).exec(); }
+                    catch (com.github.dockerjava.api.exception.NotFoundException alreadyRemoved) { }
+                }
                 container.stop();
+                try {
+                    container.getDockerClient().inspectContainerCmd(containerId).exec();
+                    throw new PostgreSqlTestBranchException("Owned PostgreSQL container still exists after stop.");
+                } catch (com.github.dockerjava.api.exception.NotFoundException verifiedRemoved) { }
             } catch (RuntimeException stopException) {
                 if (firstFailure == null) {
                     firstFailure = new PostgreSqlTestBranchException("PostgreSQL container shutdown failed.", stopException);
@@ -647,7 +672,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
     }
 
     public static final class Builder {
-        private String image = "postgres:16-alpine";
+        private String image;
         private String baselineDatabaseName = "testbranch_baseline";
         private String adminPassword = UUID.randomUUID().toString()
             + UUID.randomUUID().toString().replace("-", "");

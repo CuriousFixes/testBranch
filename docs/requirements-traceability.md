@@ -1,23 +1,24 @@
-# Requirements Traceability Matrix
+# Requirements traceability
 
-| Requirement | Implementation | Verification | Status |
-|---|---|---|---|
-| PostgreSQL isolated databases | `testbranch-postgres` template cloning | Docker integration and stress suites | Implemented, same-JVM |
-| Worker-specific PostgreSQL roles | Dedicated role creation/grants | Role isolation and cleanup tests | Implemented |
-| Same-JVM concurrent provisioning | In-memory lifecycle lock and bounded pool | 2/4/8/16-worker stress suite | Implemented |
-| PostgreSQL cleanup ownership | Owned database/role registry | Collision and active-connection tests | Implemented |
-| JUnit class isolation | `testbranch-junit5` root/class stores | Parallel nested TestPlan launcher | Implemented, same-JVM |
-| Spring datasource pre-refresh | `ContextCustomizer` property sources | Parallel Spring JDBC test | Implemented, not JPA/migration-qualified |
-| JPA/Hibernate | Spring JPA repository/entity support in the Spring module | Two parallel worker contexts with identical primary-key commits | Experimental, verified |
-| Flyway | Per-worker datasource migration; baseline-on-migrate for prepared databases | Parallel JPA/Flyway nested contexts, 3 repeated module runs | Experimental, verified |
-| Liquibase | Not implemented | None | Blocked |
-| Cross-JVM coordination | Loopback authenticated HTTP owner with idempotent PostgreSQL leases and atomic manifests | 2 independent Java-process tests, including forced termination | Implemented for PostgreSQL, local JVM coordination only |
-| Maven fork sharing | Independent Java child PIDs verified | 3 repeated Maven process tests; no shared PostgreSQL broker/coordination in forks | Process separation verified, infrastructure sharing blocked |
-| Kafka producers/consumers | One broker per runtime, opaque request identities, confirmed-topic ownership, physical topics/groups per lease | 6 real Kafka broker tests, duplicate-name regression, 3 concurrency repeats | Implemented, same-JVM; ACL and Spring Kafka remain blocked |
-| Redis isolation | Dedicated Redis container per worker, opaque request IDs, Lettuce client timeouts | 6 real Redis Docker tests for key/lock/TTL/shutdown/duplicate identity isolation | Implemented, same-JVM |
-| Coordinated multi-provider runtime | Reverse-order compensation runtime with acquired-lease indexing | Real PostgreSQL/Redis plus simulated Kafka provider failure compensation test | Implemented for same-JVM leases; broker failure compensation requires real broker fault injection |
-| Spring Kafka | Not implemented | None | Blocked |
-| Spring Data Redis | Not implemented | None | Blocked |
-| Maven Central artifacts | Maven source/binary/Javadoc generation and local consumer compile | Independent temporary Maven consumer compiled and executed locally | Not published; publication authorization and central configuration remain blocked |
-| Comparative benchmarks | Smoke benchmark and one provider timing report | Single trial, no repeated distribution | Needs hardening |
-| Dependency/security scanning | GitHub dependency-review workflow and Maven dependency inventory | No OSV/Trivy/OWASP executable available locally; no vulnerability qualification result claimed | Incomplete |
+Classification: **EXPERIMENTAL**. December 3, 2026. Final test/CI totals belong in PRODUCT_QUALIFICATION.md; implementation alone does not establish qualification.
+
+| Audit requirement | Implementation / verification source | Remaining boundary |
+|---|---|---|
+| 1. Kafka ownership | KafkaTestBranch, KafkaWorkerLease, KafkaOwnershipIT and KafkaTestBranchIT; opaque reservations, IDs, partial creation, existing-topic preservation, lost-response replacement, retry and shutdown cases | Cooperative groups/transactions; no ACL enforcement |
+| 2. Redis ownership/timeouts | RedisTestBranch/RedisWorkerLease; RedisOwnershipIT, RedisTestBranchIT, RedisNetworkIT | Hard end-to-end Docker pull/build/transport deadline unavailable |
+| 3. Coordinator security/concurrency | PostgreSqlCoordinator, Protocol, PrivateFiles, CoordinatorClient, EnvironmentSession; protocol/ownership/session regressions and independent JVM/Maven consumers | Trusted-account bearer model; process metadata is not authentication |
+| 4. Compensation ledger | WorkerEnvironment deterministic tests, jqwik failure subsets and combined real-provider compensation | Generic AutoCloseable partial failure is explicitly ambiguous |
+| 5. Actual Maven sharing | Maven core lifecycle participant; Invoker forks-2/forks-4, concurrent builds, failure/termination fixtures and identity/cleanup verifiers | SIGKILL requires explicit external recovery; Maven 4/mvnd unqualified |
+| 6. Combined frameworks | New JUnit/Spring environment annotations, early customizers and lifecycle anchor; combined Spring harness, Spring/Flyway and Liquibase independent Maven consumers | Arbitrary custom datasource/initializer/thread behavior unqualified |
+| 7. Advanced providers | Dedicated Redis mode, live Cluster rejection, explicit unsupported Kafka ACL/Redis Cluster Maven modes; negative consumer fixtures | ACL and Cluster adapters not implemented |
+| 8. Advanced evidence | Deterministic lifecycle races, property cases, broker-backed faults, real Redis Toxiproxy, independent Maven/process termination | No TLA+/JCStress/Lincheck/PIT/formal verification claim; full fault matrix incomplete |
+| 9. Security | Test-inclusive CycloneDX BOM, actual OSV/Trivy results, patched packaged images, immutable build IDs; main/scheduled OSV/Trivy/CodeQL workflow | Point-in-time scope; host/build-plugin security not implied |
+| 10. Performance | EquivalentWorkloadBenchmark: four strategies, repeated fresh/warm trials, raw timings and separate resource sampling | Results/uncertainty must come from completed runs; no general speedup claim |
+| 11. Documentation | README, qualification, status, guides, limitations and this matrix | Historical dated reviews/benchmarks remain historical |
+| 12. Artifacts | artifacts profile, local install, independent consumer compilation; Central metadata/signing configuration with upload disabled | Central namespace/signing/release authorization outstanding |
+| 13. Delivery | Verified increments committed/pushed; GitHub Maven and security runs inspected | Final candidate commit/CI evidence pending completion |
+| 14. Acceptance | Fresh complete reactor reports, Invoker summaries, security/benchmark artifacts and traceability | EXPERIMENTAL classification retained |
+
+Liquibase is implemented and tested in the existing PostgreSQL sample; the new independent consumer additionally exercises it with Kafka/Redis. It is not classified as blocked by absence of a migration adapter.
+
+PostgreSQL/Kafka sharing across actual Maven forks is distinct from manually launched Java-process evidence. Root report counts exclude expected-failure Invoker builds and do not double-count harness-internal test executions.

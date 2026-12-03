@@ -21,8 +21,10 @@
     <dependency>
       <groupId>org.apache.kafka</groupId>
       <artifactId>kafka-clients</artifactId>
-      <version>3.9.1</version>
+      <version>3.9.2</version>
+      <exclusions><exclusion><groupId>org.lz4</groupId><artifactId>lz4-java</artifactId></exclusion></exclusions>
     </dependency>
+    <dependency><groupId>at.yawk.lz4</groupId><artifactId>lz4-java</artifactId></dependency>
 
     <dependency>
       <groupId>org.junit.jupiter</groupId>

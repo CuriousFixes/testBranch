@@ -64,7 +64,6 @@ class JpaFlywayIsolationIT {
     @EnableAutoConfiguration
     @EntityScan(basePackageClasses = MigrationRecord.class)
     @EnableJpaRepositories(basePackageClasses = MigrationRecordRepository.class)
-    @ComponentScan(basePackageClasses = MigrationRecord.class)
     static class JpaApplication {
     }
 

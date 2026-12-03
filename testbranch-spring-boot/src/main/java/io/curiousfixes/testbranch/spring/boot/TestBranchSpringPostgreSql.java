@@ -12,7 +12,8 @@ import java.lang.annotation.Target;
 public @interface TestBranchSpringPostgreSql {
     String baselineScript();
 
-    String image() default "postgres:16-alpine";
+    /** Blank selects the packaged, locally built patched image. */
+    String image() default "";
 
     String baselineDatabaseName() default "testbranch_baseline";
 }

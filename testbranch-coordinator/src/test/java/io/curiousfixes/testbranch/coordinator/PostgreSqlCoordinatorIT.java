@@ -38,7 +38,7 @@ class PostgreSqlCoordinatorIT {
                 .start()) {
             coordinator.writeDiscoveryFile();
 
-            Process first = startWorker(coordinator, "first-request", "worker-a", "value-a", false);
+            Process first = startWorker(coordinator, "first-request", "worker-a", "value-'a", false);
             Process second = startWorker(coordinator, "second-request", "worker-b", "value-b", false);
 
             boolean firstFinished = first.waitFor(30, TimeUnit.SECONDS);
@@ -55,7 +55,7 @@ class PostgreSqlCoordinatorIT {
             String inspect = new CoordinatorClient(coordinator.coordinatorUrl(), coordinator.testOnlyToken()).inspect();
             assertEquals("{\"leases\":[],\"closed\":false}", inspect);
 
-            Path manifest = manifestDirectory.resolve("coordinator.json");
+            Path manifest = coordinator.manifestDirectory().resolve("coordinator.json");
             assertTrue(Files.exists(manifest));
         }
     }
@@ -112,8 +112,9 @@ class PostgreSqlCoordinatorIT {
 
             String stillVisible = new CoordinatorClient(coordinator.coordinatorUrl(), coordinator.testOnlyToken()).inspect();
             assertTrue(stillVisible.contains("held-worker"), "Unexpected post-kill inspect state: " + stillVisible);
-            assertTrue(Files.list(manifestDirectory)
-                    .anyMatch(path -> path.getFileName().toString().startsWith("lease-held-request")));
+            try (var files = Files.list(coordinator.manifestDirectory())) {
+                assertTrue(files.anyMatch(path -> path.getFileName().toString().startsWith("lease-held-request")));
+            }
         }
     }
 

@@ -20,6 +20,11 @@ final class SpringPostgreSqlRuntime {
         RuntimeEntry entry;
         synchronized (LOCK) {
             entry = RUNTIMES.get(configuration);
+            if (entry != null && entry.closing && entry.contextCount == 0) {
+                entry.manager.close();
+                RUNTIMES.remove(configuration, entry);
+                entry = null;
+            }
             if (entry == null) {
                 entry = new RuntimeEntry(start(configuration));
                 RUNTIMES.put(configuration, entry);
@@ -37,10 +42,9 @@ final class SpringPostgreSqlRuntime {
     }
 
     private static PostgreSqlTestBranch start(Configuration configuration) {
-        PostgreSqlTestBranch manager = PostgreSqlTestBranch.builder()
-                .image(configuration.image())
-                .baselineDatabaseName(configuration.baselineDatabaseName())
-                .start();
+        var builder = PostgreSqlTestBranch.builder().baselineDatabaseName(configuration.baselineDatabaseName());
+        if (!configuration.image().isBlank()) builder.image(configuration.image());
+        PostgreSqlTestBranch manager = builder.start();
         try {
             manager.initializeBaseline(configuration.baselineSql());
             return manager;
@@ -56,32 +60,18 @@ final class SpringPostgreSqlRuntime {
 
     private static void releaseEntry(Configuration configuration, RuntimeEntry entry,
                                      RuntimeException originalFailure) {
-        boolean closeRuntime = false;
-        synchronized (LOCK) {
-            entry.contextCount--;
-            if (entry.contextCount == 0 && RUNTIMES.remove(configuration, entry)) {
-                closeRuntime = true;
-            }
-        }
-        if (closeRuntime) {
-            try {
-                entry.manager.close();
-            } catch (RuntimeException cleanupException) {
-                originalFailure.addSuppressed(cleanupException);
-            }
-        }
+        try { releaseEntry(configuration, entry, true); }
+        catch (RuntimeException cleanupException) { originalFailure.addSuppressed(cleanupException); }
     }
 
-    private static void releaseEntry(Configuration configuration, RuntimeEntry entry) {
-        boolean closeRuntime = false;
+    private static void releaseEntry(Configuration configuration, RuntimeEntry entry, boolean decrement) {
         synchronized (LOCK) {
-            entry.contextCount--;
-            if (entry.contextCount == 0 && RUNTIMES.remove(configuration, entry)) {
-                closeRuntime = true;
+            if (decrement) entry.contextCount--;
+            if (entry.contextCount == 0) {
+                entry.closing = true;
+                entry.manager.close();
+                RUNTIMES.remove(configuration, entry);
             }
-        }
-        if (closeRuntime) {
-            entry.manager.close();
         }
     }
 
@@ -96,6 +86,7 @@ final class SpringPostgreSqlRuntime {
     private static final class RuntimeEntry {
         private final PostgreSqlTestBranch manager;
         private int contextCount;
+        private boolean closing;
 
         private RuntimeEntry(PostgreSqlTestBranch manager) {
             this.manager = manager;
@@ -106,7 +97,7 @@ final class SpringPostgreSqlRuntime {
         private final Configuration configuration;
         private final RuntimeEntry entry;
         private final PostgreSqlWorkerLease lease;
-        private final AtomicBoolean closed = new AtomicBoolean();
+        private boolean closed, leaseReleased, referenceReleased;
 
         private ContextLease(Configuration configuration, RuntimeEntry entry, PostgreSqlWorkerLease lease) {
             this.configuration = configuration;
@@ -131,22 +122,13 @@ final class SpringPostgreSqlRuntime {
         }
 
         @Override
-        public void close() {
-            if (!closed.compareAndSet(false, true)) {
-                return;
-            }
-            RuntimeException failure = null;
-            try {
-                lease.close();
-            } catch (RuntimeException exception) {
-                failure = exception;
-            }
-            if (failure == null) {
-                releaseEntry(configuration, entry);
-            } else {
-                releaseEntry(configuration, entry, failure);
-                throw failure;
-            }
+        public synchronized void close() {
+            if (closed) return;
+            if (!leaseReleased) { lease.close(); leaseReleased = true; }
+            boolean decrement = !referenceReleased;
+            referenceReleased = true;
+            releaseEntry(configuration, entry, decrement);
+            closed = true;
         }
     }
 }

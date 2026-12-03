@@ -19,6 +19,21 @@ jobs:
           cache: maven
       - name: Verify build and Docker-backed integration tests
         run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Require complete reactor reports without skipped tests
+        run: python3 scripts/summarize-test-reports.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualification-reports
+          path: |
+            */target/surefire-reports/
+            */target/failsafe-reports/
+            testbranch-maven-extension/target/invoker-reports/
+            testbranch-maven-extension/target/it/*/build.log
+            testbranch-maven-extension/target/it/*/target/evidence/
+            testbranch-maven-extension/target/it/*/target/testbranch-results/
+            testbranch-maven-extension/target/it/*/target/guardian-cleanup.txt
+          if-no-files-found: error
 
   dependency-review:
     if: github.event_name == 'pull_request'

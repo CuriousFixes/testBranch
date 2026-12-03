@@ -18,6 +18,33 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CombinedInfrastructureCompensationIT {
+    @Test
+    void threeProviderCompensationRetainsFailedKafkaCleanupForRetry() throws Exception {
+        try (var postgres = PostgreSqlTestBranch.builder().start();
+             var kafka = io.curiousfixes.testbranch.kafka.KafkaTestBranch.builder().start();
+             var redis = RedisTestBranch.builder().start()) {
+            postgres.initializeBaseline(BASELINE_SQL);
+            var database = new java.util.concurrent.atomic.AtomicReference<PostgreSqlWorkerLease>();
+            var topics = new java.util.concurrent.atomic.AtomicReference<io.curiousfixes.testbranch.kafka.KafkaWorkerLease>();
+            var cache = new java.util.concurrent.atomic.AtomicReference<RedisWorkerLease>();
+            var attempts = new java.util.concurrent.atomic.AtomicInteger();
+            var order = new java.util.ArrayList<String>();
+            var failure = assertThrows(WorkerEnvironment.WorkerEnvironmentException.class, () -> WorkerEnvironment.acquire(List.of(
+                    () -> { database.set(postgres.acquire("combined")); return () -> { order.add("postgres"); database.get().close(); }; },
+                    () -> { topics.set(kafka.acquire("combined", "orders")); return () -> {
+                        order.add("kafka"); if (attempts.incrementAndGet() == 1) throw new IllegalStateException("injected cleanup failure");
+                        topics.get().close();
+                    }; },
+                    () -> { cache.set(redis.acquire("combined")); return () -> { order.add("redis"); cache.get().close(); }; },
+                    () -> { throw new IllegalStateException("final provider failed"); })));
+            assertEquals(List.of("redis", "kafka", "postgres"), order);
+            assertTrue(database.get().isClosed()); assertTrue(cache.get().isClosed()); assertFalse(topics.get().isClosed());
+            assertFalse(failure.environment().isClosed());
+            order.clear(); failure.environment().close();
+            assertEquals(List.of("kafka"), order); assertTrue(topics.get().isClosed());
+            assertTrue(failure.environment().isClosed());
+        }
+    }
     private static final String BASELINE_SQL = """
             CREATE TABLE compensation_record (
                 id integer PRIMARY KEY,

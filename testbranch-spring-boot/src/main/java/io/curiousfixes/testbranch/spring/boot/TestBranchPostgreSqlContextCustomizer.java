@@ -45,9 +45,11 @@ final class TestBranchPostgreSqlContextCustomizer implements ContextCustomizer {
             if (!(context.getBeanFactory() instanceof DefaultSingletonBeanRegistry registry)) {
                 throw new IllegalStateException("TestBranch requires a Spring bean factory that supports disposable bean registration.");
             }
-            registry.registerDisposableBean(
-                    "testBranchPostgreSqlLease-" + Integer.toUnsignedString(testClass.getName().hashCode()),
-                    lease::close);
+            String anchor = "testBranchPostgreSqlLease-" + Integer.toUnsignedString(testClass.getName().hashCode());
+            registry.registerDisposableBean(anchor, lease::close);
+            context.addBeanFactoryPostProcessor(factory -> {
+                for (String name : factory.getBeanDefinitionNames()) if (!name.equals(anchor)) factory.registerDependentBean(anchor, name);
+            });
             installed = true;
         } finally {
             if (!installed) {

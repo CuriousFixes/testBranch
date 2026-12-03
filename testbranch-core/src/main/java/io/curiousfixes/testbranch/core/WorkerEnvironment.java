@@ -72,7 +72,7 @@ public final class WorkerEnvironment implements AutoCloseable {
                     entry.state = ResourceState.AMBIGUOUS;
                     entry.failure = failure;
                     unresolved.add("provider-" + i);
-                    if (first == null) first = failure; else first.addSuppressed(failure);
+                    if (first == null) first = failure; else if (first != failure) first.addSuppressed(failure);
                 }
             }
             closed = unresolved.isEmpty();

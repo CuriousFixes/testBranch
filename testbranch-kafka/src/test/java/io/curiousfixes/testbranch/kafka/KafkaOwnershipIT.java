@@ -93,12 +93,12 @@ class KafkaOwnershipIT {
             Uuid original = topicId(lease, physical);
             assertThrows(KafkaTestBranchException.class, lease::close);
             try (Admin admin = admin(lease)) {
-                admin.createTopics(List.of(new NewTopic(physical, 1, (short) 1))).all().get(20, TimeUnit.SECONDS);
-                Uuid replacement = topicId(lease, physical);
+                Uuid replacement = admin.createTopics(List.of(new NewTopic(physical, 1, (short) 1)))
+                        .topicId(physical).get(20, TimeUnit.SECONDS);
                 assertNotEquals(original, replacement);
                 lease.close();
                 assertTrue(lease.isClosed());
-                assertEquals(replacement, topicId(lease, physical));
+                assertEquals(replacement, topicId(lease, physical, replacement));
             }
         }
     }
@@ -173,7 +173,22 @@ class KafkaOwnershipIT {
     }
     private static Admin admin(KafkaWorkerLease lease) { return Admin.create(Map.of(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, lease.bootstrapServers())); }
     private static Uuid topicId(KafkaWorkerLease lease, String topic) throws Exception {
-        try (Admin admin = admin(lease)) { return admin.describeTopics(List.of(topic)).allTopicNames().get(20, TimeUnit.SECONDS).get(topic).topicId(); }
+        return topicId(lease, topic, null);
+    }
+    private static Uuid topicId(KafkaWorkerLease lease, String topic, Uuid expected) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
+        try (Admin admin = admin(lease)) {
+            while (System.nanoTime() < deadline) {
+                try {
+                    Uuid id = admin.describeTopics(List.of(topic)).allTopicNames().get(2, TimeUnit.SECONDS).get(topic).topicId();
+                    if (expected == null || expected.equals(id)) return id;
+                } catch (ExecutionException failure) {
+                    if (!(failure.getCause() instanceof org.apache.kafka.common.errors.UnknownTopicOrPartitionException)) throw failure;
+                }
+                Thread.sleep(25);
+            }
+        }
+        throw new AssertionError("Topic metadata did not propagate before deadline.");
     }
     private static void send(KafkaWorkerLease lease) throws Exception {
         Properties props = new Properties();

@@ -13,6 +13,7 @@
   <artifactId>testbranch-junit5</artifactId>
 
   <dependencies>
+    <dependency><groupId>io.curiousfixes</groupId><artifactId>testbranch-coordinator</artifactId><version>${project.version}</version></dependency>
     <dependency>
       <groupId>io.curiousfixes</groupId>
       <artifactId>testbranch-postgres</artifactId>

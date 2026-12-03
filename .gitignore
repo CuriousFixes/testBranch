@@ -2,3 +2,5 @@ target/
 **/target/
 *.log
 *.tmp
+/.audit/
+.jqwik-database

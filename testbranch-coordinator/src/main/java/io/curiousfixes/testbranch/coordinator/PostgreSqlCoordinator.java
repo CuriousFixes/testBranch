@@ -1,453 +1,349 @@
 package io.curiousfixes.testbranch.coordinator;
 
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
-import io.curiousfixes.testbranch.postgres.PostgreSqlTestBranch;
-import io.curiousfixes.testbranch.postgres.PostgreSqlWorkerLease;
-
+import com.sun.net.httpserver.*;
+import io.curiousfixes.testbranch.postgres.*;
+import io.curiousfixes.testbranch.kafka.*;
+import io.curiousfixes.testbranch.redis.*;
+import io.curiousfixes.testbranch.core.*;
 import java.io.IOException;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
+import java.net.*;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
+import java.nio.file.*;
+import java.security.MessageDigest;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.locks.ReentrantLock;
+import java.util.*;
+import java.util.concurrent.*;
 
+/** Loopback bearer capability for cooperating processes under one trusted local OS account. */
 public final class PostgreSqlCoordinator implements AutoCloseable {
     private final PostgreSqlTestBranch manager;
-    private final String coordinatorToken;
-    private final Path manifestDirectory;
+    private final String token;
+    private final Path directory;
     private final HttpServer server;
-    private final ReentrantLock lifecycleLock = new ReentrantLock();
-    private final Map<String, ActiveLease> leasesByRequest = new ConcurrentHashMap<>();
-    private final Map<String, ActiveLease> leasesByToken = new ConcurrentHashMap<>();
-    private final AtomicLong generation = new AtomicLong();
-    private final AtomicBoolean closed = new AtomicBoolean();
+    private final ExecutorService executor;
+    private final ScheduledThreadPoolExecutor bodyDeadlines = new ScheduledThreadPoolExecutor(1, runnable -> {
+        Thread thread = new Thread(runnable, "testbranch-http-deadline"); thread.setDaemon(true); return thread;
+    });
+    private final ManifestWriter writer;
+    private final Duration requestBodyTimeout;
+    private final String baselineHash;
+    private final KafkaTestBranch kafka;
+    private final RedisTestBranch redis;
+    private final List<String> kafkaTopics;
+    private final Map<String, Request> requests = new LinkedHashMap<>();
+    private final Object lifecycle = new Object();
+    private volatile boolean stopping;
+    private boolean destroyed;
+    private long generation;
 
     private PostgreSqlCoordinator(Builder builder) throws IOException {
-        this.coordinatorToken = builder.coordinatorToken;
-        this.manifestDirectory = builder.manifestDirectory;
-        Files.createDirectories(manifestDirectory);
-
-        manager = PostgreSqlTestBranch.builder()
-                .baselineDatabaseName(builder.baselineDatabaseName)
-                .operationTimeout(builder.operationTimeout)
-                .shutdownTimeout(builder.shutdownTimeout)
-                .maximumPoolSize(builder.maximumPoolSize)
-                .start();
+        token = builder.coordinatorToken;
+        directory = PrivateFiles.runDirectory(builder.manifestDirectory);
+        writer = builder.writer;
+        requestBodyTimeout = builder.requestBodyTimeout;
+        baselineHash = Protocol.baselineHash(builder.baselineSql);
+        bodyDeadlines.setRemoveOnCancelPolicy(true);
+        kafkaTopics = List.copyOf(builder.kafkaTopics);
+        manager = PostgreSqlTestBranch.builder().baselineDatabaseName(builder.baselineDatabaseName)
+                .operationTimeout(builder.operationTimeout).shutdownTimeout(builder.shutdownTimeout)
+                .maximumPoolSize(builder.maximumPoolSize).start();
+        HttpServer created = null;
+        ExecutorService workers = null;
+        KafkaTestBranch startedKafka = null;
+        RedisTestBranch startedRedis = null;
         try {
             manager.initializeBaseline(builder.baselineSql);
-        } catch (RuntimeException exception) {
-            try {
-                manager.close();
-            } catch (RuntimeException cleanupException) {
-                exception.addSuppressed(cleanupException);
-            }
-            throw exception;
+            if (!kafkaTopics.isEmpty()) startedKafka = KafkaTestBranch.builder().operationTimeout(builder.operationTimeout).start();
+            if (builder.redis) startedRedis = RedisTestBranch.builder().operationTimeout(builder.operationTimeout).start();
+            kafka = startedKafka;
+            redis = startedRedis;
+            // Bind the same explicit IPv4 loopback address advertised to clients.
+            created = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 32);
+            workers = new ThreadPoolExecutor(builder.requestThreads, builder.requestThreads, 30,
+                    TimeUnit.SECONDS, new ArrayBlockingQueue<>(builder.requestQueueCapacity), r -> {
+                Thread thread = new Thread(r, "testbranch-coordinator-http"); thread.setDaemon(true); return thread;
+            }, new ThreadPoolExecutor.CallerRunsPolicy()); // Bounded backpressure on the HTTP dispatcher.
+            server = created; executor = workers;
+            server.setExecutor(executor);
+            server.createContext("/acquire", this::acquire);
+            server.createContext("/release", this::release);
+            server.createContext("/inspect", this::inspect);
+            Map<String,Object> ownership = new LinkedHashMap<>();
+            ownership.put("coordinatorPid", ProcessHandle.current().pid());
+            ownership.put("postgresContainerId", manager.containerId());
+            if (kafka != null) ownership.put("kafkaContainerId", kafka.containerId());
+            writer.write(PrivateFiles.contained(directory, "owner.json"), Protocol.encode(ownership));
+            server.start();
+        } catch (IOException | RuntimeException failure) {
+            if (created != null) created.stop(0);
+            if (workers != null) workers.shutdownNow();
+            bodyDeadlines.shutdownNow();
+            if (startedRedis != null) try { startedRedis.close(); } catch (RuntimeException e) { failure.addSuppressed(e); }
+            if (startedKafka != null) try { startedKafka.close(); } catch (RuntimeException e) { failure.addSuppressed(e); }
+            try { manager.close(); } catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
+            throw failure;
         }
-
-        server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 32);
-        server.setExecutor(Executors.newFixedThreadPool(builder.requestThreads));
-        server.createContext("/acquire", this::handleAcquire);
-        server.createContext("/release", this::handleRelease);
-        server.createContext("/inspect", this::handleInspect);
-        server.start();
     }
-
-    public static Builder builder() {
-        return new Builder();
-    }
-
-    public String testOnlyToken() {
-        return coordinatorToken;
-    }
-
-    public int port() {
-        return server.getAddress().getPort();
-    }
-
-    public String coordinatorUrl() {
-        return "http://127.0.0.1:" + port();
-    }
-
-    public void writeDiscoveryFile() throws IOException {
-        Path discovery = manifestDirectory.resolve("coordinator.json");
-        String json = "{\"url\":\"" + escape(coordinatorUrl())
-                + "\",\"token\":\"" + escape(coordinatorToken) + "\"}";
-        writeAtomic(discovery, json);
-    }
-
-    private void handleAcquire(HttpExchange exchange) throws IOException {
-        if (!authorized(exchange)) {
-            respond(exchange, 401, "{\"error\":\"unauthorized\"}");
-            return;
+    public static Builder builder() { return new Builder(); }
+    public String testOnlyToken() { return token; }
+    public int port() { return server.getAddress().getPort(); }
+    public String coordinatorUrl() { return "http://127.0.0.1:" + port(); }
+    public Path manifestDirectory() { return directory; }
+    public Path writeDiscoveryFile() throws IOException {
+        synchronized (lifecycle) {
+            if (stopping) throw new IOException("Coordinator is stopping.");
+            Path path = PrivateFiles.contained(directory, "coordinator.json");
+            writer.write(path, Protocol.encode(Map.of("url", coordinatorUrl(), "token", token)));
+            return path;
         }
-        if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
-            respond(exchange, 405, "{\"error\":\"method_not_allowed\"}");
-            return;
-        }
+    }
 
+    private void acquire(HttpExchange exchange) throws IOException {
+        if (!permit(exchange, "POST")) return;
+        Protocol.Acquire input;
         try {
-            Map<String, String> request = JsonParser.object(readBody(exchange));
-            String requestId = required(request, "requestId");
-            String workerName = required(request, "workerName");
-            long processId = Long.parseLong(required(request, "processId"));
-            long processStartMillis = Long.parseLong(required(request, "processStartMillis"));
+            input = Protocol.decode(body(exchange), Protocol.Acquire.class);
+            validateId(input.requestId());
+            if (input.workerName() == null || input.workerName().isBlank() || input.workerName().length() > 1024
+                    || input.processId() <= 0 || input.processStartMillis() <= 0) throw new IllegalArgumentException();
+            if (input.baselineSha256() != null && !input.baselineSha256().matches("[a-f0-9]{64}")) throw new IllegalArgumentException();
+        } catch (Exception invalid) { respond(exchange, 400, Map.of("error", "invalid_request")); return; }
+        if (input.baselineSha256() != null && !input.baselineSha256().equals(baselineHash)) {
+            respond(exchange, 409, Map.of("error", "baseline_mismatch")); return;
+        }
 
-            ActiveLease existing = leasesByRequest.get(requestId);
-            if (existing != null) {
-                if (existing.remoteLease.processId() != processId
-                        || existing.remoteLease.processStartMillis() != processStartMillis) {
-                    respond(exchange, 409, "{\"error\":\"request_id_reused_by_different_process\"}");
-                    return;
-                }
-                respond(exchange, 200, encode(existing.remoteLease));
-                return;
-            }
-
-            if (closed.get()) {
-                respond(exchange, 409, "{\"error\":\"coordinator_closed\"}");
-                return;
-            }
-
-            PostgreSqlWorkerLease localLease;
-            lifecycleLock.lock();
-            try {
-                if (closed.get()) {
-                    respond(exchange, 409, "{\"error\":\"coordinator_closed\"}");
-                    return;
-                }
-                localLease = manager.acquire(workerName);
-            } finally {
-                lifecycleLock.unlock();
-            }
-
-            String leaseToken = UUID.randomUUID().toString();
-            String jdbcUrl = localLease.jdbcUrl();
-            RemoteWorkerLease remote = new RemoteWorkerLease(
-                    requestId, workerName, localLease.databaseName(), localLease.roleName(),
-                    jdbcUrl, localLease.roleName(), localLease.dataSource().getPassword(),
-                    leaseToken, processId, processStartMillis, generation.incrementAndGet());
-            ActiveLease active = new ActiveLease(remote, localLease);
-            ActiveLease previous = leasesByRequest.putIfAbsent(requestId, active);
+        synchronized (lifecycle) {
+            if (stopping) { respond(exchange, 409, Map.of("error", "coordinator_stopping")); return; }
+            Request previous = requests.get(input.requestId());
             if (previous != null) {
-                lifecycleLock.lock();
-                try {
-                    localLease.close();
-                } finally {
-                    lifecycleLock.unlock();
-                }
-                respond(exchange, 200, encode(previous.remoteLease));
-                return;
+                if (!previous.input.equals(input)) { respond(exchange, 409, Map.of("error", "request_identity_conflict")); return; }
+                if (previous.state != State.ACTIVE) { respond(exchange, 409, Map.of("error", "stale_request")); return; }
+                respond(exchange, 200, previous.remote); return;
             }
-            leasesByToken.put(leaseToken, active);
-            writeManifest(active);
-            respond(exchange, 200, encode(remote));
-        } catch (Exception exception) {
-            respond(exchange, 500, "{\"error\":\"acquisition_failed\",\"message\":\""
-                    + escape(exception.getMessage() == null ? exception.getClass().getSimpleName()
-                    : exception.getMessage()) + "\"}");
-        }
-    }
-
-    private void handleRelease(HttpExchange exchange) throws IOException {
-        if (!authorized(exchange)) {
-            respond(exchange, 401, "{\"error\":\"unauthorized\"}");
-            return;
-        }
-        if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
-            respond(exchange, 405, "{\"error\":\"method_not_allowed\"}");
-            return;
-        }
-        try {
-            Map<String, String> request = JsonParser.object(readBody(exchange));
-            String requestId = required(request, "requestId");
-            String leaseToken = required(request, "leaseToken");
-            ActiveLease active = leasesByRequest.get(requestId);
-            if (active == null) {
-                respond(exchange, 404, "{\"error\":\"lease_not_found\"}");
-                return;
-            }
-            if (!leaseToken.equals(active.remoteLease.leaseToken())
-                    || leasesByToken.get(leaseToken) != active) {
-                respond(exchange, 403, "{\"error\":\"lease_token_mismatch\"}");
-                return;
-            }
-
-            lifecycleLock.lock();
+            if (requests.size() >= 4096) { respond(exchange, 429, Map.of("error", "run_capacity_exhausted")); return; }
+            Request request = new Request(input);
+            requests.put(input.requestId(), request); // Reservation and registration use one lifecycle lock.
             try {
-                active.localLease.close();
-                leasesByRequest.remove(requestId, active);
-                leasesByToken.remove(leaseToken, active);
-            } finally {
-                lifecycleLock.unlock();
-            }
-            deleteManifest(active);
-            respond(exchange, 200, "{\"released\":true}");
-        } catch (Exception exception) {
-            respond(exchange, 500, "{\"error\":\"release_failed\",\"message\":\""
-                    + escape(exception.getMessage() == null ? exception.getClass().getSimpleName()
-                    : exception.getMessage()) + "\"}");
-        }
-    }
-
-    private void handleInspect(HttpExchange exchange) throws IOException {
-        if (!authorized(exchange)) {
-            respond(exchange, 401, "{\"error\":\"unauthorized\"}");
-            return;
-        }
-        if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
-            respond(exchange, 405, "{\"error\":\"method_not_allowed\"}");
-            return;
-        }
-
-        StringBuilder json = new StringBuilder("{\"leases\":[");
-        boolean first = true;
-        for (ActiveLease lease : leasesByRequest.values()) {
-            if (!first) {
-                json.append(',');
-            }
-            first = false;
-            json.append('{')
-                    .append("\"requestId\":\"").append(escape(lease.remoteLease.requestId())).append('\"')
-                    .append(",\"workerName\":\"").append(escape(lease.remoteLease.workerName())).append('\"')
-                    .append(",\"databaseName\":\"").append(escape(lease.remoteLease.databaseName())).append('\"')
-                    .append(",\"generation\":").append(lease.remoteLease.generation())
-                    .append('}');
-        }
-        json.append("],\"closed\":").append(closed.get()).append('}');
-        respond(exchange, 200, json.toString());
-    }
-
-    private boolean authorized(HttpExchange exchange) {
-        List<String> headers = exchange.getRequestHeaders().get("Authorization");
-        if (headers == null || headers.size() != 1) {
-            return false;
-        }
-        return headers.get(0).equals("Bearer " + coordinatorToken);
-    }
-
-    private void writeManifest(ActiveLease active) throws IOException {
-        String json = encode(active.remoteLease);
-        writeAtomic(manifestDirectory.resolve("lease-" + active.remoteLease.requestId() + ".json"), json);
-    }
-
-    private void deleteManifest(ActiveLease active) throws IOException {
-        Files.deleteIfExists(manifestDirectory.resolve("lease-" + active.remoteLease.requestId() + ".json"));
-    }
-
-    private void writeAtomic(Path target, String json) throws IOException {
-        Path temp = target.resolveSibling(target.getFileName() + ".tmp-" + UUID.randomUUID());
-        Files.writeString(temp, json, StandardCharsets.UTF_8);
-        try {
-            Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE,
-                    StandardCopyOption.REPLACE_EXISTING);
-        } catch (AtomicMoveNotSupportedException exception) {
-            Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
-        }
-    }
-
-    private static String readBody(HttpExchange exchange) throws IOException {
-        return new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-    }
-
-    private static String required(Map<String, String> request, String key) {
-        String value = request.get(key);
-        if (value == null || value.isBlank()) {
-            throw new CoordinatorException("Missing required request field: " + key);
-        }
-        return value;
-    }
-
-    private static void respond(HttpExchange exchange, int status, String body) throws IOException {
-        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-        exchange.getResponseHeaders().set("Content-Type", "application/json");
-        exchange.sendResponseHeaders(status, bytes.length);
-        try (var output = exchange.getResponseBody()) {
-            output.write(bytes);
-        }
-    }
-
-    private static String encode(RemoteWorkerLease lease) {
-        return "{" +
-                "\"requestId\":\"" + escape(lease.requestId()) + "\"," +
-                "\"workerName\":\"" + escape(lease.workerName()) + "\"," +
-                "\"databaseName\":\"" + escape(lease.databaseName()) + "\"," +
-                "\"roleName\":\"" + escape(lease.roleName()) + "\"," +
-                "\"jdbcUrl\":\"" + escape(lease.jdbcUrl()) + "\"," +
-                "\"username\":\"" + escape(lease.username()) + "\"," +
-                "\"password\":\"" + escape(lease.password()) + "\"," +
-                "\"leaseToken\":\"" + escape(lease.leaseToken()) + "\"," +
-                "\"processId\":" + lease.processId() + "," +
-                "\"processStartMillis\":" + lease.processStartMillis() + "," +
-                "\"generation\":" + lease.generation() + "}";
-    }
-
-    private static String escape(String value) {
-        return value.replace("\\", "\\\\")
-                .replace("\"", "\\\"")
-                .replace("\n", "\\n")
-                .replace("\r", "\\r");
-    }
-
-    @Override
-    public void close() {
-        if (!closed.compareAndSet(false, true)) {
-            return;
-        }
-        lifecycleLock.lock();
-        try {
-            for (ActiveLease active : new ArrayList<>(leasesByRequest.values())) {
+                List<ResourceProvider> providers = new ArrayList<>();
+                providers.add(() -> manager.acquire(input.workerName()));
+                if (kafka != null) providers.add(() -> kafka.acquireByRequestId(input.requestId(), input.workerName(), kafkaTopics.toArray(String[]::new)));
+                if (redis != null) providers.add(() -> redis.acquireByRequestId(input.requestId(), input.workerName()));
+                try { request.environment = WorkerEnvironment.acquire(providers); }
+                catch (WorkerEnvironment.WorkerEnvironmentException e) { request.environment = e.environment(); throw e; }
+                request.local = request.environment.lease(0, PostgreSqlWorkerLease.class);
+                int index = 1;
+                KafkaWorkerLease kafkaLease = kafka == null ? null : request.environment.lease(index++, KafkaWorkerLease.class);
+                RedisWorkerLease redisLease = redis == null ? null : request.environment.lease(index, RedisWorkerLease.class);
+                var local = request.local;
+                request.remote = new RemoteWorkerLease(input.requestId(), input.workerName(), local.databaseName(),
+                        local.roleName(), local.jdbcUrl(), local.roleName(), local.dataSource().getPassword(),
+                        UUID.randomUUID().toString(), input.processId(), input.processStartMillis(), ++generation,
+                        new RemoteWorkerLease.Environment(kafkaLease == null ? null : kafkaLease.bootstrapServers(),
+                                kafkaLease == null ? Map.of() : kafkaLease.topicMappings(),
+                                kafkaLease == null ? null : kafkaLease.consumerGroup(),
+                                kafkaLease == null ? null : kafkaLease.transactionalIdPrefix(),
+                                redisLease == null ? null : redisLease.host(), redisLease == null ? 0 : redisLease.port()));
+                request.state = State.ACTIVE;
+                manifest(request);
+                if (stopping) throw new CoordinatorException("Shutdown during provisioning.");
+            } catch (Exception failure) {
+                request.state = State.CLEANUP_PENDING;
                 try {
-                    active.localLease.close();
-                    leasesByRequest.remove(active.remoteLease.requestId(), active);
-                    leasesByToken.remove(active.remoteLease.leaseToken(), active);
-                    deleteManifest(active);
-                } catch (Exception exception) {
-                    try {
-                        String leaseJson = encode(active.remoteLease);
-                        String unresolved = leaseJson.substring(0, leaseJson.length() - 1)
-                                + ",\"cleanup\":\"unresolved\"}";
-                        writeAtomic(manifestDirectory.resolve("unresolved-"
-                                + active.remoteLease.requestId() + ".json"), unresolved);
-                    } catch (Exception manifestException) {
-                        exception.addSuppressed(manifestException);
+                    if (request.environment != null) request.environment.close();
+                    boolean pending = (kafka != null && kafka.unresolvedRequestIds().contains(input.requestId()))
+                            || (redis != null && redis.unresolvedRequestIds().contains(input.requestId()));
+                    request.state = pending ? State.CLEANUP_PENDING : State.FAILED;
+                }
+                catch (Exception cleanup) { failure.addSuppressed(cleanup); }
+                try { manifest(request); } catch (IOException ignored) { /* In-memory ledger remains authoritative. */ }
+                respond(exchange, 503, Map.of("error", "acquisition_failed", "requestId", input.requestId()));
+                return;
+            }
+            // A lost response preserves ACTIVE state so the same authenticated request can retry.
+            respond(exchange, 200, request.remote);
+        }
+    }
+
+    private void release(HttpExchange exchange) throws IOException {
+        if (!permit(exchange, "POST")) return;
+        Protocol.Release input;
+        try {
+            input = Protocol.decode(body(exchange), Protocol.Release.class); validateId(input.requestId());
+            if (input.leaseToken() == null || input.leaseToken().length() > 128) throw new IllegalArgumentException();
+        } catch (Exception invalid) { respond(exchange, 400, Map.of("error", "invalid_request")); return; }
+        synchronized (lifecycle) {
+            Request request = requests.get(input.requestId());
+            if (request == null) { respond(exchange, 404, Map.of("error", "unknown_request")); return; }
+            if (request.remote == null || !secretEquals(input.leaseToken(), request.remote.leaseToken())) {
+                respond(exchange, 403, Map.of("error", "lease_token_mismatch")); return;
+            }
+            try {
+                if (request.state != State.RELEASED) {
+                    request.state = State.CLEANUP_PENDING;
+                    request.environment.close();
+                    request.state = State.RELEASED;
+                }
+                // Retry also repeats deletion if the previous release cleaned resources but lost manifest deletion.
+                Files.deleteIfExists(path(request));
+                respond(exchange, 200, Map.of("released", true));
+            } catch (Exception failure) {
+                try { manifest(request); } catch (IOException ignored) { }
+                respond(exchange, 503, Map.of("error", "cleanup_pending"));
+            }
+        }
+    }
+    private void inspect(HttpExchange exchange) throws IOException {
+        if (!permit(exchange, "GET")) return;
+        synchronized (lifecycle) {
+            List<Map<String, Object>> leases = new ArrayList<>();
+            for (Request request : requests.values()) {
+                if (request.state == State.ACTIVE || request.state == State.CLEANUP_PENDING) leases.add(diagnostic(request));
+            }
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("leases", leases); result.put("closed", stopping);
+            respond(exchange, 200, result);
+        }
+    }
+    private boolean permit(HttpExchange exchange, String method) throws IOException {
+        var headers = exchange.getRequestHeaders().get("Authorization");
+        if (headers == null || headers.size() != 1 || !secretEquals(headers.getFirst(), "Bearer " + token)) {
+            respond(exchange, 401, Map.of("error", "unauthorized")); return false;
+        }
+        if (!method.equals(exchange.getRequestMethod())) { respond(exchange, 405, Map.of("error", "method_not_allowed")); return false; }
+        if (!exchange.getRequestURI().getPath().equals(exchange.getHttpContext().getPath())) {
+            respond(exchange, 404, Map.of("error", "unknown_path")); return false;
+        }
+        return true;
+    }
+    private static boolean secretEquals(String a, String b) {
+        return MessageDigest.isEqual(a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8));
+    }
+    private byte[] body(HttpExchange exchange) throws IOException {
+        var deadline = bodyDeadlines.schedule(exchange::close, requestBodyTimeout.toMillis(), TimeUnit.MILLISECONDS);
+        try (var stream = exchange.getRequestBody()) {
+            byte[] bytes = stream.readNBytes(16_385);
+            if (bytes.length > 16_384) throw new IOException("Request exceeds body limit.");
+            return bytes;
+        } finally { deadline.cancel(false); }
+    }
+    static void validateId(String id) {
+        if (id == null || !id.matches("[A-Za-z0-9_-]{1,128}")) throw new IllegalArgumentException("Invalid request ID.");
+    }
+    private Path path(Request request) throws IOException {
+        validateId(request.input.requestId());
+        return PrivateFiles.contained(directory, "lease-" + request.input.requestId() + ".json");
+    }
+    private Map<String, Object> diagnostic(Request request) {
+        Map<String, Object> info = new LinkedHashMap<>();
+        info.put("requestId", request.input.requestId()); info.put("workerName", request.input.workerName());
+        info.put("state", request.state.name()); info.put("processId", request.input.processId());
+        info.put("postgresContainerId", manager.containerId());
+        if (kafka != null) info.put("kafkaContainerId", kafka.containerId());
+        if (redis != null) {
+            String redisId = redis.unresolvedContainers().get(request.input.requestId());
+            if (redisId != null) info.put("redisContainerId", redisId);
+        }
+        if (kafka != null) info.put("kafkaCleanupPending", kafka.unresolvedRequestIds().contains(request.input.requestId()));
+        if (redis != null) info.put("redisCleanupPending", redis.unresolvedRequestIds().contains(request.input.requestId()));
+        if (request.remote != null) {
+            info.put("databaseName", request.remote.databaseName()); info.put("roleName", request.remote.roleName());
+            info.put("generation", request.remote.generation());
+        }
+        return info;
+    }
+    private void manifest(Request request) throws IOException { writer.write(path(request), Protocol.encode(diagnostic(request))); }
+    private static void respond(HttpExchange exchange, int status, Object value) throws IOException {
+        byte[] bytes = Protocol.encode(value).getBytes(StandardCharsets.UTF_8);
+        try (exchange) {
+            exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+            exchange.sendResponseHeaders(status, bytes.length);
+            try (var output = exchange.getResponseBody()) { output.write(bytes); }
+        }
+    }
+
+    @Override public void close() {
+        stopping = true;
+        server.stop(0);
+        executor.shutdownNow();
+        bodyDeadlines.shutdownNow();
+        synchronized (lifecycle) {
+            try {
+                if (!destroyed) {
+                    Exception first = null;
+                    for (AutoCloseable provider : new AutoCloseable[]{redis, kafka, manager}) {
+                        if (provider == null) continue;
+                        try { provider.close(); } catch (Exception e) { if (first == null) first = e; else first.addSuppressed(e); }
+                    }
+                    if (first != null) throw first;
+                }
+                destroyed = true;
+                for (Request request : requests.values()) {
+                    request.state = State.RELEASED;
+                    try { Files.deleteIfExists(path(request)); } catch (IOException e) {
+                        throw new CoordinatorException("Infrastructure destroyed but manifest removal failed.", e);
                     }
                 }
-            }
-            leasesByRequest.clear();
-            leasesByToken.clear();
-            server.stop(0);
-            manager.close();
-        } finally {
-            lifecycleLock.unlock();
-        }
-    }
-
-    private record ActiveLease(RemoteWorkerLease remoteLease, PostgreSqlWorkerLease localLease) {
-    }
-
-    public static final class Builder {
-        private String baselineDatabaseName = "testbranch_baseline";
-        private String baselineSql;
-        private String coordinatorToken = UUID.randomUUID().toString();
-        private Path manifestDirectory = Path.of(System.getProperty("java.io.tmpdir"),
-                "testbranch-coordinator");
-        private Duration operationTimeout = Duration.ofSeconds(30);
-        private Duration shutdownTimeout = Duration.ofSeconds(30);
-        private int maximumPoolSize = 10;
-        private int requestThreads = 8;
-
-        public Builder baselineDatabaseName(String baselineDatabaseName) {
-            this.baselineDatabaseName = Objects.requireNonNull(baselineDatabaseName);
-            return this;
-        }
-
-        public Builder baselineSql(String baselineSql) {
-            this.baselineSql = Objects.requireNonNull(baselineSql);
-            return this;
-        }
-
-        public Builder coordinatorToken(String coordinatorToken) {
-            this.coordinatorToken = Objects.requireNonNull(coordinatorToken);
-            if (coordinatorToken.isBlank()) {
-                throw new IllegalArgumentException("coordinatorToken must not be blank.");
-            }
-            return this;
-        }
-
-        public Builder manifestDirectory(Path manifestDirectory) {
-            this.manifestDirectory = Objects.requireNonNull(manifestDirectory);
-            return this;
-        }
-
-        public Builder operationTimeout(Duration operationTimeout) {
-            this.operationTimeout = Objects.requireNonNull(operationTimeout);
-            if (operationTimeout.isNegative() || operationTimeout.isZero()) {
-                throw new IllegalArgumentException("operationTimeout must be positive.");
-            }
-            return this;
-        }
-
-        public Builder shutdownTimeout(Duration shutdownTimeout) {
-            this.shutdownTimeout = Objects.requireNonNull(shutdownTimeout);
-            if (shutdownTimeout.isNegative() || shutdownTimeout.isZero()) {
-                throw new IllegalArgumentException("shutdownTimeout must be positive.");
-            }
-            return this;
-        }
-
-        public Builder maximumPoolSize(int maximumPoolSize) {
-            if (maximumPoolSize < 1) {
-                throw new IllegalArgumentException("maximumPoolSize must be at least 1.");
-            }
-            this.maximumPoolSize = maximumPoolSize;
-            return this;
-        }
-
-        public Builder requestThreads(int requestThreads) {
-            if (requestThreads < 1) {
-                throw new IllegalArgumentException("requestThreads must be at least 1.");
-            }
-            this.requestThreads = requestThreads;
-            return this;
-        }
-
-        public PostgreSqlCoordinator start() throws IOException {
-            if (baselineSql == null || baselineSql.isBlank()) {
-                throw new IllegalArgumentException("baselineSql must be configured before start().");
-            }
-            return new PostgreSqlCoordinator(this);
-        }
-    }
-
-    static final class JsonParser {
-        private JsonParser() {
-        }
-
-        static Map<String, String> object(String json) {
-            Map<String, String> result = new LinkedHashMap<>();
-            String body = json.trim();
-            if (!body.startsWith("{") || !body.endsWith("}")) {
-                throw new CoordinatorException("Request body must be a JSON object.");
-            }
-            String content = body.substring(1, body.length() - 1).trim();
-            if (content.isEmpty()) {
-                return result;
-            }
-            for (String entry : content.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)")) {
-                String[] pair = entry.split(":", 2);
-                if (pair.length != 2) {
-                    throw new CoordinatorException("Malformed JSON request.");
+                Files.deleteIfExists(PrivateFiles.contained(directory, "coordinator.json"));
+            } catch (Exception failure) {
+                if (!destroyed) {
+                    for (Request request : requests.values()) {
+                        if (request.state == State.ACTIVE) request.state = State.CLEANUP_PENDING;
+                        try { manifest(request); } catch (IOException e) { failure.addSuppressed(e); }
+                    }
                 }
-                String key = unquote(pair[0].trim());
-                String value = unquote(pair[1].trim());
-                result.put(key, value);
+                throw new CoordinatorException("Coordinator cleanup failed; ledger retained for retry.", failure);
             }
-            return result;
         }
-
-        private static String unquote(String value) {
-            if (value.startsWith("\"") && value.endsWith("\"")) {
-                return value.substring(1, value.length() - 1)
-                        .replace("\\\"", "\"")
-                        .replace("\\\\", "\\")
-                        .replace("\\n", "\n");
-            }
-            return value;
+        try {
+            if (!executor.awaitTermination(5, TimeUnit.SECONDS)) throw new CoordinatorException("HTTP executor did not terminate.");
+        } catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new CoordinatorException("Interrupted during shutdown.", e); }
+    }
+    enum State { RESERVED, ACTIVE, CLEANUP_PENDING, RELEASED, FAILED }
+    private static final class Request {
+        final Protocol.Acquire input;
+        PostgreSqlWorkerLease local;
+        WorkerEnvironment environment;
+        RemoteWorkerLease remote;
+        State state = State.RESERVED;
+        Request(Protocol.Acquire input) { this.input = input; }
+    }
+    @FunctionalInterface interface ManifestWriter { void write(Path path, String body) throws IOException; }
+    public static final class Builder {
+        private String baselineDatabaseName = "testbranch_baseline", baselineSql;
+        private String coordinatorToken = UUID.randomUUID().toString();
+        private Path manifestDirectory = Path.of(System.getProperty("user.home"), ".testbranch", "coordinator");
+        private Duration operationTimeout = Duration.ofSeconds(30), shutdownTimeout = Duration.ofSeconds(30);
+        private Duration requestBodyTimeout = Duration.ofSeconds(30);
+        private int maximumPoolSize = 10, requestThreads = 8, requestQueueCapacity = 32;
+        private ManifestWriter writer = PrivateFiles::writeAtomic;
+        private List<String> kafkaTopics = List.of();
+        private boolean redis;
+        public Builder kafkaTopics(String... topics) {
+            if (topics == null || topics.length > 256) throw new IllegalArgumentException("Supply at most 256 topics.");
+            var unique = new LinkedHashSet<String>();
+            for (String topic : topics) if (topic == null || topic.isBlank() || !unique.add(topic)) throw new IllegalArgumentException("Topics must be nonblank and distinct.");
+            kafkaTopics = List.copyOf(unique); return this;
+        }
+        public Builder redis(boolean enabled) { redis = enabled; return this; }
+        public Builder baselineDatabaseName(String value) { baselineDatabaseName = Objects.requireNonNull(value); return this; }
+        public Builder baselineSql(String value) { baselineSql = Objects.requireNonNull(value); return this; }
+        public Builder coordinatorToken(String value) {
+            if (Objects.requireNonNull(value).length() < 32) throw new IllegalArgumentException("Use a coordinator token of at least 32 characters.");
+            coordinatorToken = value; return this;
+        }
+        public Builder manifestDirectory(Path value) { manifestDirectory = Objects.requireNonNull(value); return this; }
+        public Builder operationTimeout(Duration value) { positive(value); operationTimeout = value; return this; }
+        public Builder shutdownTimeout(Duration value) { positive(value); shutdownTimeout = value; return this; }
+        public Builder requestBodyTimeout(Duration value) { positive(value); requestBodyTimeout = value; return this; }
+        public Builder maximumPoolSize(int value) { positive(value); maximumPoolSize = value; return this; }
+        public Builder requestThreads(int value) { positive(value); requestThreads = value; return this; }
+        public Builder requestQueueCapacity(int value) { positive(value); requestQueueCapacity = value; return this; }
+        Builder writer(ManifestWriter value) { writer = value; return this; }
+        private static void positive(Duration value) { if (Objects.requireNonNull(value).toMillis() < 1) throw new IllegalArgumentException("Timeout must be positive."); }
+        private static void positive(int value) { if (value < 1) throw new IllegalArgumentException("Value must be positive."); }
+        public PostgreSqlCoordinator start() throws IOException {
+            if (baselineSql == null || baselineSql.isBlank()) throw new IllegalArgumentException("baselineSql is required.");
+            return new PostgreSqlCoordinator(this);
         }
     }
 }

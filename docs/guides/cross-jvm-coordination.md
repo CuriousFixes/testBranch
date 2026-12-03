@@ -1,37 +1,13 @@
-# Cross-JVM PostgreSQL Coordination
+# Cross-JVM coordination
 
-## Current Scope
+The loopback coordinator owns resources for cooperating processes under one trusted OS account. The new Maven core extension supplies a private discovery descriptor to real Surefire/Failsafe workers. See [Maven environment setup](maven-environments.md).
 
-TestBranch provides a loopback HTTP coordinator for PostgreSQL worker allocation. A single coordinator JVM owns one Testcontainers PostgreSQL server and the PostgreSQL administrator role. Independent worker JVMs receive a worker database, dedicated role, worker password, and lease token.
+Direct clients use CoordinatorClient with a loopback URL and run bearer token, acquire with a strict request ID/process metadata, and release using the returned lease token. Identical live requests are idempotent; conflicting process/worker/baseline data and stale IDs are rejected. Release retries after a lost response remain idempotent.
 
-## Security Boundary
+EnvironmentSession validates the annotation baseline fingerprint, retries transport failures with the same request ID, and exposes a PendingAcquisitionException recovery route if both responses are unavailable. retryPendingLocalCleanup() and pendingLocalOwnerIds() make failed local startup cleanup observable/reachable.
 
-- The HTTP server listens only on loopback.
-- Every endpoint requires bearer authorization.
-- Worker JVMs do not receive the PostgreSQL administrator credential.
-- Release requires both the request ID and matching lease token.
-- Worker process identity includes OS PID plus `ProcessHandle` start instant.
-- Request IDs are idempotent: retrying an acquisition from the same process returns the same database/generation.
+Private run directories are unique and outside target. Owner-only permissions/ACLs protect bootstrap secrets. Diagnostic manifests contain resource/container IDs and lifecycle states, without worker passwords or lease tokens. HTTP bodies, work queues and response waits are bounded; the request executor is shut down explicitly.
 
-## Process Failure Semantics
+PID/start-time values are caller-supplied consistency metadata, not independent authentication. Kafka namespaces are cooperative. The coordinator is not a cross-host distributed lease service.
 
-A worker lease remains visible after forced process termination. TestBranch does not infer that the worker is dead from PID or heartbeat expiration. Automatic reassignment is deliberately rejected. Cleanup requires explicit operator/coordinator recovery after process liveness is confirmed independently.
-
-Coordinator shutdown does not silently discard unresolved leases. Owned active manifests remain available for operator inspection; cleanup failures can be written as unresolved resources.
-
-## Verified Behavior
-
-- Two independent Java processes acquire and idempotently retry leases through loopback HTTP.
-- Two processes commit different values for the same primary key in separate databases.
-- A process held with an active lease remains visible after `destroyForcibly()`.
-- The coordinator remains in one owner JVM and never exposes the admin role to workers.
-- Two real independent Java child PIDs were observed three times; this proves process separation, not shared-fork infrastructure.
-
-## Remaining Limitations
-
-- No heartbeat lease-expiration proof of worker death.
-- No automatic stale-worker detection or recovery daemon.
-- No simultaneous independent Maven-build isolation or shared PostgreSQL resource allocation across Surefire/Failsafe forks.
-- No authenticated remote/cluster transport.
-- No cross-coordinator high availability or distributed consensus.
-- No Kafka or Redis cross-JVM coordinator support yet.
+Forced workers remain owned until explicit release or owner shutdown. A forced owner cannot execute cleanup hooks; the qualification fixture's external guardian recovers only IDs recorded by that run. No automatic stale-resource sweep is provided.

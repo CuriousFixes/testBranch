@@ -137,8 +137,26 @@ class RedisTestBranchIT {
                 assertEquals("value", one.connection().sync().get("ttl"));
                 assertEquals(0L, two.connection().sync().exists("ttl"));
 
-                one.connection().sync().publish("channel", "message-one");
-                assertEquals(0L, two.connection().sync().exists("unexpected"));
+                var firstMessages = new java.util.concurrent.LinkedBlockingQueue<String>();
+                var secondMessages = new java.util.concurrent.LinkedBlockingQueue<String>();
+                try (var firstSubscriber = one.client().connectPubSub(); var secondSubscriber = two.client().connectPubSub()) {
+                    firstSubscriber.addListener(new io.lettuce.core.pubsub.RedisPubSubAdapter<>() {
+                        @Override public void message(String channel, String message) { firstMessages.add(message); }
+                    });
+                    secondSubscriber.addListener(new io.lettuce.core.pubsub.RedisPubSubAdapter<>() {
+                        @Override public void message(String channel, String message) { secondMessages.add(message); }
+                    });
+                    firstSubscriber.sync().subscribe("channel"); secondSubscriber.sync().subscribe("channel");
+                    assertEquals(1L, one.connection().sync().publish("channel", "message-one"));
+                    assertEquals("message-one", firstMessages.poll(5, TimeUnit.SECONDS));
+                    assertEquals(null, secondMessages.poll(300, TimeUnit.MILLISECONDS));
+                    assertEquals(1L, two.connection().sync().publish("channel", "message-two"));
+                    assertEquals("message-two", secondMessages.poll(5, TimeUnit.SECONDS));
+                    assertEquals(null, firstMessages.poll(300, TimeUnit.MILLISECONDS));
+                }
+                long expiryDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+                while (one.connection().sync().exists("ttl") != 0 && System.nanoTime() < expiryDeadline) Thread.sleep(25);
+                assertEquals(0L, one.connection().sync().exists("ttl"));
             }
         }
     }

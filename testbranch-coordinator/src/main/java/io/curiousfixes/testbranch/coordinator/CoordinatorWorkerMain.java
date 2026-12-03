@@ -35,9 +35,9 @@ public final class CoordinatorWorkerMain {
             properties.setProperty("password", lease.password());
             try (Connection connection = java.sql.DriverManager.getConnection(lease.jdbcUrl(), properties)) {
                 connection.setAutoCommit(false);
-                try (Statement statement = connection.createStatement()) {
-                    statement.executeUpdate("UPDATE account SET value = '" + value
-                            + "' WHERE id = 1");
+                try (var statement = connection.prepareStatement("UPDATE account SET value = ? WHERE id = 1")) {
+                    statement.setString(1, value);
+                    statement.executeUpdate();
                 }
                 connection.commit();
             }

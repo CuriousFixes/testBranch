@@ -13,6 +13,14 @@
   <artifactId>testbranch-coordinator</artifactId>
 
   <dependencies>
+    <dependency><groupId>io.curiousfixes</groupId><artifactId>testbranch-core</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>io.curiousfixes</groupId><artifactId>testbranch-kafka</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>io.curiousfixes</groupId><artifactId>testbranch-redis</artifactId><version>${project.version}</version></dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>2.21.9</version>
+    </dependency>
     <dependency>
       <groupId>io.curiousfixes</groupId>
       <artifactId>testbranch-postgres</artifactId>

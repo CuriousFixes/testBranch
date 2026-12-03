@@ -1,66 +1,58 @@
-# Product Qualification
+# Product qualification
 
-## Candidate
+Classification: **EXPERIMENTAL**. Updated December 3, 2026.
 
-- Candidate implementation commit: `648f5639bc0f944b2cb0f2bf206dbb41630f7f25`
-- Remote: `origin/main`
-- Remote URL: `https://github.com/CuriousFixes/testBranch`
-- GitHub Actions Maven CI run: `46694140463`
-- Classification: EXPERIMENTAL
+## Evidence status
 
-## Verified Implemented Scope
+The current engineering candidate is undergoing fresh full-reactor verification. Exact final counts, source commit and CI run links will be recorded after completion. Incomplete, stale or skipped reports are not passes.
 
-- PostgreSQL template database cloning.
-- Dedicated worker database and role ownership.
-- Independent HikariCP pools.
-- Same-JVM concurrent PostgreSQL worker provisioning.
-- JUnit root-TestPlan runtime and per-class database scope.
-- Spring pre-refresh datasource properties with real parallel JDBC contexts.
-- Docker-backed integration and concurrency stress suites.
+Historical baseline `4904ac06cf5d46b642ca26d2d49b9069781008de` had 37 Failsafe and 13 Surefire report-listed tests: 50 total, zero failures/errors/skips. The earlier total of 38 Failsafe tests was incorrect. Baseline CI: [46706358819](https://github.com/CuriousFixes/testBranch/actions/runs/46706358819).
 
-## Unverified or Unsupported
+Verified incremental commits already pushed: `7277ad4` (Kafka ownership, 14 targeted integration tests) and `e103205` (Redis/core cleanup ledgers, 12 targeted Redis integration tests and 15 core tests). They are historical incremental evidence, not final candidate counts.
 
-- Cross-JVM infrastructure sharing.
-- Maven fork coordination.
-- Kafka isolation.
-- Redis isolation.
-- Coordinated PostgreSQL/Kafka/Redis acquisition.
-- JPA/Hibernate and Flyway worker migration behavior are experimentally verified.
-- Liquibase migration qualification and migrate-once/clone optimization remain incomplete.
-- Spring Kafka or Spring Data Redis.
-- Maven Central publication.
-- Statistical comparative benchmarks.
-- Completed dependency or container vulnerability qualification.
+## Implemented qualification scope
 
-## Verification Commands
+| Capability | Implementation and evidence |
+|---|---|
+| PostgreSQL | Template clones, roles, pools and lifecycle/stress suites; actual container removal verification |
+| Kafka | Opaque identities, request reservation/tombstones, collision-safe mappings, creation-acknowledged topic IDs, metadata readiness, immutable-ID deletion, retry/ambiguity ledgers and lifecycle locking |
+| Redis | Unique request/container ownership, bounded readiness/Lettuce timeouts, partial-start cleanup, independently tracked cleanup stages and retries; Cluster rejection |
+| Coordinator | Atomic lifecycle/reservation, maintained strict JSON, request/body limits, bounded executor/backpressure, private run storage, redacted manifests, idempotent release and stale-request rejection |
+| Framework recovery | Same-ID retry after lost acquisition response; recoverable pending request identity; reachable local-owner cleanup retry; annotation baseline fingerprint validation |
+| Core compensation | Retained typed resource ledger; reverse-order cleanup; retries only unresolved resources; serialized concurrent close |
+| Actual Maven forks | Core session extension and independent Invoker projects at fork counts 2/4; shared PostgreSQL/Kafka, independent databases/topics/groups/Redis; simultaneous independent builds |
+| Maven failures | Expected Surefire/Failsafe failures, forced worker termination, forced owner termination with external-guardian recovery, unsupported-mode rejection |
+| Spring | Pre-refresh JDBC/Kafka/Redis properties; JPA/Flyway and Liquibase consumer variants; transactional producers/listeners, Redis access, context caching and destruction ordering |
+| Network faults | Real Redis Toxiproxy cut/recovery; Kafka broker-backed injected administrative/response faults |
+| Security | Resolved test-inclusive OSV scan, patched provider/sidecar image scans; push/scheduled OSV/Trivy/CodeQL gates |
+| Packaging | Binary/source/Javadoc profile, local installation, isolated independent consumer compilation; disabled-by-default Central upload configuration |
+
+Evidence sources include provider `*IT` suites, coordinator `ProtocolTest`/`EnvironmentSessionTest`/`CoordinatorOwnershipIT`, core deterministic/jqwik cases, Spring harnesses and `testbranch-maven-extension/src/it`. Harness-launched nested tests are asserted internally and not double-counted as XML entries. Invoker's deliberate failures/crashes are distinct from root reactor results.
+
+## Supported configuration and trust
+
+Java 21, Maven 3.9.16, Linux Docker containers, and the packaged patched default images are the target configuration. Library provider ports and coordinator bind loopback. Windows Docker Desktop and Linux CI evidence must be recorded separately.
+
+One Maven session owns a run; independent build directories own independent infrastructure. New environment annotations consume Maven discovery. Older PostgreSQL annotations remain same-JVM adapters. Requests validate baseline fingerprints before allocation.
+
+The bearer token authorizes cooperating tests under one trusted local account. PID/start metadata is a consistency check, not independently authenticated identity. Kafka namespaces are cooperative, not ACL enforcement. Docker administrators and callers holding the run token are outside that isolation boundary.
+
+SIGKILL cannot run cleanup hooks. Forced-owner qualification explicitly uses an external guardian and private ID ledgers; no automatic orphan deletion is claimed.
+
+## Reproduction and artifacts
 
 ```powershell
 $env:DOCKER_HOST='npipe:////./pipe/docker_engine_linux'
 $env:TESTCONTAINERS_RYUK_DISABLED='true'
 mvn clean verify
+python scripts/summarize-test-reports.py
+mvn -Partifacts install -DskipTests -Dinvoker.skip=true
 ```
 
-Final local report totals were 16 PostgreSQL integration tests, 3 PostgreSQL stress tests, 1 JUnit harness, and 1 Spring Boot harness, all without failures, errors, or skips.
+Root reports: module `target/surefire-reports` and `target/failsafe-reports`. Independent builds: extension `target/invoker-reports`, consumer build logs, identity evidence, per-run cleanup summaries and guardian reports. CI uploads qualification artifacts. Installation preparation skips execution and is not test evidence.
 
-## Release Artifact Evidence
+See [security evidence](security-qualification.md), [benchmark methodology/results](benchmarks-full-stack.md), [traceability](requirements-traceability.md), [limitations](KNOWN_LIMITATIONS.md) and [publication preparation](guides/release-preparation.md).
 
-- Maven `package` and source/Javadoc generation completed.
-- Primary PostgreSQL JAR and Spring Boot JAR were inspected; Spring JAR contains `META-INF/spring.factories`.
-- A temporary independent Maven consumer compiled and executed against locally installed PostgreSQL/JUnit/Spring snapshot coordinates.
-- OSV-Scanner, Trivy, OWASP Dependency-Check, and dependency-check executables are not installed in the local environment. GitHub dependency-review and Maven dependency trees are available, but a complete vulnerability result was not executed.
+## Remaining acceptance limits
 
-## Final Reactor Evidence
-
-The final 10-module `mvn clean verify` run on December 1, 2026 reported 38 Failsafe tests across provider/framework/coordinator/integration suites: 16 PostgreSQL, 3 PostgreSQL stress, 5 Redis, 5 Kafka, 2 PostgreSQL coordinator, 2 combined infrastructure, 1 JUnit, 1 JPA/Flyway, 1 Liquibase, 1 Spring JDBC, and 1 integration harness. It also ran the core and Maven process unit tests. Every report-listed test passed; no report-listed test was skipped.
-
-The reactor completed successfully in 2 minutes 30 seconds. Docker test containers were stopped, and no provider test container remained active after verification.
-
-GitHub Actions latest runs for the Redis, Kafka, coordinator, and runtime commits are successful. The older JPA/Flyway commit run failed before the corrected Flyway/Liquibase separation commit; later corrective and runtime commits passed.
-
-## Release Readiness
-
-The project is not STABLE or RELEASE CANDIDATE. It is EXPERIMENTAL. Remaining blockers are Maven-fork shared infrastructure, Kafka/Redis Spring integrations, Spring Kafka/Redis, real cross-fork Kafka/Redis coordination, Toxiproxy lost-response/failure injection, rigorous repeated benchmarks, vulnerability scanning, and Maven Central publication authorization.
-
-## Remaining Acceptance
-
-Kafka, Redis, JPA/migrations, cross-JVM coordination, Maven fork verification, real-world consumer qualification, security scanning, and rigorous repeated benchmarks remain before release-candidate classification.
+Kafka authentication/ACL isolation and Redis Cluster are unsupported and rejected where selectable. Full PostgreSQL/Kafka network-failure matrices, automatic SIGKILL recovery, formal/model/mutation qualification, arbitrary Spring customizations and independent external adoption remain unqualified. Benchmark conclusions must remain limited to executed trials. Maven Central publication requires explicit authorization.
