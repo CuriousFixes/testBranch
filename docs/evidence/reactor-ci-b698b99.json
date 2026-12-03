@@ -1,0 +1,21 @@
+{
+  "surefire": {
+    "tests": 24,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": 6
+  },
+  "failsafe": {
+    "tests": 66,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": 18
+  },
+  "source_commit": "b698b99f9055805c9bde2f748c38b3300e0bf464",
+  "maven_ci_run": 47162504668,
+  "ci_conclusion": "success",
+  "invoker_scenarios": 10,
+  "independent_application_tests": 9
+}

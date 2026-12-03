@@ -2,7 +2,7 @@
 
 **EXPERIMENTAL: ownership corrections, real Maven coordination and combined Spring environments.**
 
-December 3, 2026. Windows verification passed all 11 reactor projects: 24 Surefire and 66 Failsafe tests, zero failures/errors/skips, plus 10 independent Invoker scenarios. The standalone reference application passed 9 additional tests, including executable-JAR startup. Linux Maven and security gates have passed for the library candidate. Exact source/run references are maintained in [PRODUCT_QUALIFICATION.md](PRODUCT_QUALIFICATION.md).
+December 3, 2026. Windows and Linux verification passed all 11 reactor projects: 24 Surefire and 66 Failsafe tests, zero failures/errors/skips, plus 10 independent Invoker scenarios. The standalone reference application passed 9 additional tests, including executable-JAR startup, on both platforms. Delivery candidate b698b99 passed expanded Maven CI 47162504668 and security CI 47162505481. Exact source/run references are maintained in [PRODUCT_QUALIFICATION.md](PRODUCT_QUALIFICATION.md).
 
 Implemented: PostgreSQL clones/roles; Kafka immutable-topic ownership and cleanup retries; dedicated Redis ownership/timeouts; retained core compensation ledgers; private loopback coordinator with strict JSON and baseline validation; Maven core extension and actual fork consumers; combined JPA/Flyway/Liquibase, Spring Kafka and Redis fixtures; patched immutable default images and vulnerability workflows.
 

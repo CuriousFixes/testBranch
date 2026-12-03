@@ -16,7 +16,7 @@ Classification: **EXPERIMENTAL**. December 3, 2026. Final test/CI totals belong 
 | 10. Performance | EquivalentWorkloadBenchmark: four strategies, 40 timing and 24 resource trials, committed raw data and nominal uncertainty | Single machine/two workers; no general speedup established |
 | 11. Documentation | README, qualification, status, guides, limitations and this matrix | Historical dated reviews/benchmarks remain historical |
 | 12. Artifacts | 24 binary/source/Javadoc artifacts across eight library modules, local install, independent compilation and executable-JAR startup; Central configuration with upload disabled | Central namespace/signing/release authorization outstanding |
-| 13. Delivery | Verified increments committed/pushed; GitHub Maven and security runs inspected | Final candidate commit/CI evidence pending completion |
+| 13. Delivery | Candidate b698b99 committed/pushed; Maven CI 47162504668 and security CI 47162505481 passed and artifacts inspected | Later documentation-only commits preserve the qualified implementation |
 | 14. Acceptance | Fresh complete reactor reports, Invoker summaries, security/benchmark artifacts and traceability | EXPERIMENTAL classification retained |
 
 Liquibase is implemented and tested in the existing PostgreSQL sample; the new independent consumer additionally exercises it with Kafka/Redis. It is not classified as blocked by absence of a migration adapter.

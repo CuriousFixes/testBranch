@@ -27,6 +27,8 @@ Timing intervals are nominal two-sided Student t intervals for the mean, five ob
 
 Explicit sampling pauses are recorded separately. Concurrent background sampling has additional cost that is not isolated by that column. Resource-trial timings must not be substituted for timing-only results.
 
+Docker sampling begins after the harness creates its initial servers/brokers, then observes worker provisioning, workload and cleanup. Initial server/broker startup CPU and memory are outside those samples. Total wall time and JVM CPU for fresh trials do include harness construction. Read resource maxima within this narrower sampling window.
+
 ## Results
 
 Raw data: [40 timing rows](benchmark-data/2026-12-03/timing.csv), [24 resource rows](benchmark-data/2026-12-03/resources.csv), [timing images](benchmark-data/2026-12-03/timing.images.properties), [resource images](benchmark-data/2026-12-03/resources.images.properties). Both programs used identical image IDs, matching the local security scan targets.

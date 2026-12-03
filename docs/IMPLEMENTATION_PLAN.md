@@ -12,9 +12,9 @@ Classification stays EXPERIMENTAL.
 | Combined Spring Kafka/Redis/JPA/migrations | Implemented; Flyway/Liquibase Invoker consumers and 9-test standalone application/JAR qualification passed locally |
 | Advanced provider modes | Explicitly unsupported/rejected; no unsafe fallback |
 | Property/network qualification | Generated ledger cases and real Redis Toxiproxy implemented; full provider fault matrices remain future work |
-| Security | Reactor/reference BOMs scanned (194/130 packages), four exact images scanned; existing candidate OSV/Trivy/CodeQL gates passed; expanded application CI requires delivery-run confirmation |
+| Security | Reactor/reference BOMs scanned (194/130 packages), four exact images scanned; expanded delivery OSV/Trivy/CodeQL CI passed with zero findings |
 | Performance | 40 timing and 24 resource trials completed; raw data, uncertainty and scope recorded; no general speedup established |
 | Artifacts/publication | Local artifact profile and consumer compilation; Central configuration prepared, publication unauthorized |
-| Delivery | Complete reactor, artifact installation, benchmark/security evidence executed; finish delivery commit/push and expanded CI inspection |
+| Delivery | Candidate b698b99 committed/pushed; expanded Maven and security CI passed; exact counts/run links and raw benchmark evidence recorded |
 
 Do not replace real Maven-sharing evidence with child-JVM PID probes. Do not claim model checking, mutation coverage or universal performance/security qualification from tests that were not executed.

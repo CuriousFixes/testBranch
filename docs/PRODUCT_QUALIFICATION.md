@@ -4,6 +4,15 @@ Classification: **EXPERIMENTAL**. Updated December 3, 2026.
 
 ## Evidence status
 
+Delivery candidate **`b698b99f9055805c9bde2f748c38b3300e0bf464`** passed both expanded Linux CI workflows:
+
+| Gate | Exact run | Executed result |
+|---|---|---|
+| Maven reactor and independent application | [47162504668](https://github.com/CuriousFixes/testBranch/actions/runs/47162504668) | 24 Surefire + 66 Failsafe root tests, 10 Invoker scenarios, and 9 independent application tests; zero report-listed failures/errors/skips |
+| Dependency, image and static analysis | [47162505481](https://github.com/CuriousFixes/testBranch/actions/runs/47162505481) | OSV scanned 194 reactor/130 application packages; four exact image scans and expanded CodeQL; zero findings |
+
+The Linux root reactor took **8 minutes 22 seconds**. Independent application verification took **1 minute 13 seconds**, after a successful artifact installation. [Reactor CI summary](evidence/reactor-ci-b698b99.json) and [Linux security identities/results](evidence/security-ci-b698b99.json) preserve provenance. CodeQL in this delivery compiled the standalone application's main/test sources in addition to reactor sources. Later documentation-only commits preserve this qualified implementation.
+
 The Windows full reactor completed on December 3 at 22:30:45 IST in **8 minutes 14 seconds**: all 11 reactor projects succeeded. Direct module XML contains **24 Surefire tests and 66 Failsafe tests**, with **zero failures, errors or skips**, across 6 Surefire and 18 Failsafe suites. All **10 independent Invoker scenarios** passed separately. [Root report summary](evidence/root-tests-2026-12-03.json).
 
 Library/benchmark source: `b32e9a1e7fa284b7ba457bc302342ee898ec4a15`; subsequent `2a5c69a181c10a555c212dd5de55718a3e8bfa04` fixes report-directory scoping without changing runtime Java. Complete Linux Maven CI for `b32e9a1`: [47156493579](https://github.com/CuriousFixes/testBranch/actions/runs/47156493579), succeeded. Security CI for `2a5c69a`: [47157809482](https://github.com/CuriousFixes/testBranch/actions/runs/47157809482), succeeded: test-inclusive OSV, four image scans and CodeQL. CodeQL's security-extended SARIF contains zero findings. Subsequent delivery changes add reference-application runtime packaging qualification and provenance without changing the qualified library runtime.
