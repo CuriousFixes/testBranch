@@ -1,4 +1,4 @@
-"""Validate completed qualification trials and summarize independent timing samples."""
+"""Validate completed qualification trials and summarize timing trial samples."""
 import csv
 import math
 import statistics
@@ -37,7 +37,7 @@ for mode in sorted(modes):
     for strategy in ("SEQUENTIAL", "DUPLICATED", "MANUAL_SHARED", "TESTBRANCH"):
         rows = groups[mode, strategy]
         total = [float(row["total_ms"]) / 1000 for row in rows]
-        # Two-sided Student t, df=4, five independent trial observations.
+        # Nominal two-sided Student t interval, df=4, five trial observations.
         interval = 2.776445105 * statistics.stdev(total) / math.sqrt(len(total))
         means = [statistics.mean(float(row[key]) / 1000 for row in rows)
                  for key in ("provision_ms", "workload_ms", "cleanup_ms", "jvm_cpu_ms")]
