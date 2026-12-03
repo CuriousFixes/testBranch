@@ -4,6 +4,8 @@ Status: Proposed; not implementation or qualification evidence.
 
 Date: December 2, 2026.
 
+Historical proposal and source snapshot. The Maven core extension and independent fork consumers now implement this ownership model; current execution evidence is maintained in [qualification](../../PRODUCT_QUALIFICATION.md) and the [Maven guide](../../guides/maven-environments.md).
+
 ## Context
 
 Static fields and JUnit root stores do not span test JVMs. The current coordinator can serve independent PostgreSQL clients, but its presence does not establish a Maven product integration. The coordinator module's Surefire configuration and PID probes do not prove server sharing by actual test forks.

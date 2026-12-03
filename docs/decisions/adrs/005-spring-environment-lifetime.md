@@ -4,6 +4,8 @@ Status: Proposed; existing PostgreSQL behavior remains experimental.
 
 Date: December 2, 2026.
 
+Historical proposal and source snapshot. The combined adapter now implements the proposed lifetime; current implementation and executed evidence are tracked in [qualification](../../PRODUCT_QUALIFICATION.md) and the [Maven guide](../../guides/maven-environments.md). The context below describes the earlier PostgreSQL-only adapter.
+
 ## Context
 
 The current Spring customizer injects PostgreSQL properties before refresh and registers a disposable lease. Spring Kafka and Spring Data Redis are not yet integrated. A class-end callback can release resources while a cached context still contains active consumers, producers, a connection pool or Redis clients.

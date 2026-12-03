@@ -4,6 +4,8 @@ Status: Proposed hardening contract; each requirement needs implementation and t
 
 Date: December 2, 2026.
 
+Historical proposal. The workflow example below predates the patched provider and Toxiproxy images. Use the [implemented security workflow](../../../.github/workflows/security.yml) and [executed results](../../security-qualification.md) for current configuration and evidence.
+
 ## Trust model
 
 The loopback coordinator serves cooperating tests run by one trusted local account. A bearer token authorizes access to that run. Caller-supplied PID and start time support collision/liveness checks; they do not independently authenticate a process. A malicious peer with the same account/token, Docker control or provider administrator credentials is outside this isolation boundary. Loopback is a network exposure limit, not authentication.
@@ -164,4 +166,4 @@ jobs:
           if-no-files-found: error
 ```
 
-The inventory and CodeQL builds deliberately skip test execution; they are security preparation steps and must not replace Docker-backed verification. The image matrix lists current default provider images only: extend it whenever supported test fixtures use other runtime images. The example does not ignore unfixed image vulnerabilities or suppress CodeQL alerts; findings require review and remediation before a clean security qualification claim. Dependency SBOM coverage does not automatically include Maven build plugins or host tools.
+The inventory and CodeQL builds deliberately skip test execution; they are security preparation steps and must not replace Docker-backed verification. This historical image matrix lists the upstream images considered at the time, rather than the subsequently implemented patched defaults and sidecar. The example does not ignore unfixed image vulnerabilities or suppress CodeQL alerts; findings require review and remediation before a clean security qualification claim. Dependency SBOM coverage does not automatically include Maven build plugins or host tools.

@@ -154,7 +154,7 @@ public final class EquivalentWorkloadBenchmark {
             String role="bm_role_"+UUID.randomUUID().toString().replace("-","");
             String password=UUID.randomUUID().toString();
             try(var connection=DriverManager.getConnection(provider.getJdbcUrl(),provider.getUsername(),provider.getPassword());var statement=connection.createStatement()) {
-                statement.execute("CREATE ROLE "+role+" LOGIN PASSWORD '"+password+"' NOSUPERUSER NOCREATEDB NOCREATEROLE");
+                statement.execute("CREATE ROLE "+role+" LOGIN PASSWORD '"+password.replace("'", "''")+"' NOSUPERUSER NOCREATEDB NOCREATEROLE");
                 statement.execute("CREATE DATABASE "+name+" OWNER "+role);
                 statement.execute("REVOKE CONNECT ON DATABASE "+name+" FROM PUBLIC");
             }

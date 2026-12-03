@@ -10,4 +10,4 @@ Already pushed verified increments: 7277ad4 and e103205. Current changes are bei
 
 Remaining boundaries: unsupported Kafka ACL/Redis Cluster modes, explicit rather than automatic SIGKILL recovery, incomplete PostgreSQL/Kafka network-fault matrices, unexecuted formal/mutation tools, limited benchmark generalization and unauthorized Maven Central publication.
 
-Use the verification commands in AGENTS.md. scripts/summarize-test-reports.py rejects missing, stale or skipped root suites and keeps expected Invoker failures separate.
+Use the verification commands in AGENTS.md. scripts/summarize-test-reports.py rejects missing test modules, stale reports and report-listed skips/failures/errors, and keeps expected Invoker failures separate. Individual suite totals must also be reviewed against the complete reactor run.

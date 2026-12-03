@@ -33,7 +33,7 @@ Evidence sources include provider `*IT` suites, coordinator `ProtocolTest`/`Envi
 
 Java 21, Maven 3.9.16, Linux Docker containers, and the packaged patched default images are the target configuration. Library provider ports and coordinator bind loopback. Windows Docker Desktop and Linux CI evidence must be recorded separately.
 
-One Maven session owns a run; independent build directories own independent infrastructure. New environment annotations consume Maven discovery. Older PostgreSQL annotations remain same-JVM adapters. Requests validate baseline fingerprints before allocation.
+One Maven session owns a run; independent build directories own independent infrastructure. New environment annotations consume Maven discovery and validate baseline fingerprints before allocation. Legacy direct acquisition permits requests without a fingerprint. Older PostgreSQL annotations remain same-JVM adapters.
 
 The bearer token authorizes cooperating tests under one trusted local account. PID/start metadata is a consistency check, not independently authenticated identity. Kafka namespaces are cooperative, not ACL enforcement. Docker administrators and callers holding the run token are outside that isolation boundary.
 

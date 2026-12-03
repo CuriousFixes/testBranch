@@ -2,6 +2,8 @@
 
 Research reviewed December 2, 2026. This is a feasibility assessment, not execution evidence. Product test results belong in `../PRODUCT_QUALIFICATION.md`.
 
+Historical source snapshot: the implementation gaps below describe the repository inspected on December 2. The subsequent Maven extension, combined Spring adapter and patched images supersede those gaps; see the [current Maven guide](../guides/maven-environments.md), [qualification](../PRODUCT_QUALIFICATION.md) and [security results](../security-qualification.md).
+
 ## Corrections to the earlier research
 
 The former landscape mixed proposals with implementation claims and contained unsupported API examples. In particular, Spring Boot does not supply the claimed `spring.datasource.template` feature; JUnit Jupiter parallel execution is configured with `@Execution` and `junit.jupiter.execution.parallel.*`, not an `@Parallelizable` annotation. Kafka administrative APIs must be checked against the selected Kafka client version. Failure to fetch an external project is not evidence that it does not exist. The prior claim that this repository contains no implementation is obsolete. [JUnit 5.13.4 parallel execution](https://docs.junit.org/5.13.4/user-guide/#writing-tests-parallel-execution).
