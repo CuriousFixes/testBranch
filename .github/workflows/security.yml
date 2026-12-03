@@ -30,10 +30,22 @@ jobs:
           org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom
           -DincludeTestScope=true -DoutputFormat=json
           -DoutputReactorProjects=false -Dcyclonedx.skipAttach=true
+      - name: Inventory the independent application including test scopes
+        working-directory: examples/full-stack-spring
+        run: >-
+          mvn -B -ntp -Dtestbranch.enabled=false
+          org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom
+          -DincludeTestScope=true -DoutputFormat=json
+          -DoutputReactorProjects=false -Dcyclonedx.skipAttach=true
+      - run: |
+          mkdir -p target/reference
+          cp examples/full-stack-spring/target/bom.json target/reference/bom.json
       - uses: actions/upload-artifact@v4
         with:
           name: resolved-sbom
-          path: target/bom.json
+          path: |
+            target/bom.json
+            target/reference/bom.json
           if-no-files-found: error
 
   osv:
@@ -45,7 +57,7 @@ jobs:
     uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
     with:
       download-artifact: resolved-sbom
-      scan-args: --lockfile=bom.json
+      scan-args: --lockfile=bom.json --lockfile=reference/bom.json --all-packages
       fail-on-vuln: true
 
   images:
@@ -117,7 +129,10 @@ jobs:
           languages: java-kotlin
           build-mode: manual
           queries: security-extended
-      - run: mvn -B -ntp -DskipTests clean package
+      - run: mvn -B -ntp -DskipTests -Dinvoker.skip=true clean install
+      - name: Compile independent application for static analysis
+        working-directory: examples/full-stack-spring
+        run: mvn -B -ntp -DskipTests -Dtestbranch.enabled=false clean package
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           output: codeql-results

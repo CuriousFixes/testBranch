@@ -13,7 +13,7 @@ These snapshot coordinates are **not published to Maven Central**. Install the r
 ```powershell
 $env:DOCKER_HOST='npipe:////./pipe/docker_engine_linux'
 $env:TESTCONTAINERS_RYUK_DISABLED='true'
-mvn -Partifacts install -DskipTests -Dinvoker.skip=true
+mvn -Partifacts install -DskipTests "-Dinvoker.skip=true"
 ```
 
 This prepares local binary, source and Javadoc artifacts; it is not test evidence. Java 21, Maven 3.9.16 and a Linux Docker engine are required. On Linux, omit the Windows pipe override.
@@ -71,6 +71,17 @@ python scripts/summarize-test-reports.py
 Checks cover providers, independent JVMs, actual Maven consumers at fork counts 2/4, deliberate test/process failures, combined Spring contexts, generated lifecycle cases and real Redis Toxiproxy disruption. Expected failing consumer builds are separate from root reactor reports.
 
 [Qualification](docs/PRODUCT_QUALIFICATION.md) records counts/CI. [Security](docs/security-qualification.md) records scanner scope and image identities. [Benchmarks](docs/benchmarks-full-stack.md) include raw results and uncertainty; no general speedup is claimed.
+
+Measured two-worker workload on Windows/Docker Desktop, five timing trials per mode (mean seconds):
+
+| Strategy | Fresh infrastructure | Warm infrastructure |
+|---|---:|---:|
+| Sequential | 11.169 | 2.208 |
+| Full duplication | 19.177 | 3.001 |
+| Manual sharing | 11.658 | 3.050 |
+| TestBranch | 12.063 | 3.566 |
+
+These samples favor sequential execution for this small workload. See the benchmark report for uncertainty, resource measurements, raw data and excluded startup costs.
 
 ## Limits
 

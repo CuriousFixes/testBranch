@@ -35,6 +35,40 @@ jobs:
             testbranch-maven-extension/target/it/*/target/guardian-cleanup.txt
           if-no-files-found: error
 
+  reference-application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Install binary, source and Javadoc artifacts locally
+        run: mvn -B -ntp -Partifacts install -DskipTests -Dinvoker.skip=true
+      - name: Verify independent Spring application and executable JAR
+        working-directory: examples/full-stack-spring
+        run: mvn -B -ntp clean verify
+      - name: Require complete independent reports and real fork evidence
+        run: python3 scripts/verify-reference-application.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-application-reports
+          path: |
+            examples/full-stack-spring/target/surefire-reports/
+            examples/full-stack-spring/target/failsafe-reports/
+            examples/full-stack-spring/target/runtime-smoke.log
+            examples/full-stack-spring/target/evidence/
+            examples/full-stack-spring/target/testbranch-results/
+            testbranch-*/target/testbranch-*-SNAPSHOT.jar
+            testbranch-*/target/*-sources.jar
+            testbranch-*/target/*-javadoc.jar
+          if-no-files-found: error
+
   dependency-review:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

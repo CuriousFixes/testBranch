@@ -27,6 +27,7 @@ Classification: **EXPERIMENTAL**, not a production release candidate.
 
 ## Evidence boundaries
 
+- One Windows full-reactor attempt failed during the initial Lettuce connection in the 500 ms command-timeout regression with `RedisProtocolException: Invalid first byte`. The isolated regression, complete Redis suite and subsequent complete reactor passed without a runtime workaround. The cause remains unresolved; retain `final-reactor-verify.log` and `redis-timeout-investigation.log` when investigating repeatability. Linux candidate reactors passed separately.
 - Kafka response-loss/stop failures are injected around real broker operations. Redis Toxiproxy cuts a real connection. Complete PostgreSQL/Kafka disruption, restart, storage-exhaustion and lost-DDL-response matrices remain unqualified.
 - Generated lifecycle cases, stress and integration tests are not formal verification. TLA+, JCStress/Lincheck, PIT, JFR and async-profiler have not been executed.
 - Scans are point-in-time findings. The resolved BOM includes test/provided dependencies; it does not qualify the host OS, installed Maven runtime, every build plugin or arbitrary user images.

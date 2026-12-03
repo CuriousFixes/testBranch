@@ -1,7 +1,7 @@
 # Artifact and publication preparation
 
 ```powershell
-mvn -Partifacts install -DskipTests -Dinvoker.skip=true
+mvn -Partifacts install -DskipTests "-Dinvoker.skip=true"
 ```
 
 This attaches binary, source and Javadoc JARs locally. This preparation command skips execution and is not test evidence. Artifacts appear in module `target` directories and the local Maven repository under `io/curiousfixes`. Independent consumers compile against staged JARs in an isolated repository.
