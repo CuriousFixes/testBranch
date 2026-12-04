@@ -18,6 +18,7 @@ Classification: **EXPERIMENTAL**, not a production release candidate.
 
 - Redis uses dedicated standalone containers. Cluster-enabled servers are rejected; there is no prefix/logical-database fallback.
 - PostgreSQL/Kafka sharing is within one coordinated run. Independent builds allocate independent servers/brokers.
+- Restarting an owned Docker container can reassign its ephemeral published port. Existing PostgreSQL lease/manager endpoints do not refresh automatically; restart qualification establishes data containment and exact-container destruction, not transparent reconnection.
 - New environment annotations consume Maven discovery. Older PostgreSQL annotations retain same-JVM behavior.
 - Classes have independent contexts/resources; methods within a class share state and context cache entries.
 - Repository fixtures qualify auto-configured JDBC/JPA/Flyway, the existing Liquibase PostgreSQL sample, Spring Kafka and Spring Data Redis. Arbitrary custom datasources, property overrides, migration configurations and context initializers remain unqualified.
@@ -33,5 +34,5 @@ Classification: **EXPERIMENTAL**, not a production release candidate.
 - Bounded TLA+ models, two JCStress ledger cases, scoped PIT mutations and a Redis JFR profile have executed; results and assumptions are in [advanced qualification](ADVANCED_QUALIFICATION.md). They do not prove the Java implementation correct. Lincheck and async-profiler remain unexecuted.
 - Scans are point-in-time findings. The resolved BOM includes test/provided dependencies; it does not qualify the host OS, installed Maven runtime, every build plugin or arbitrary user images.
 - Benchmark scope, sampling/observer overhead and uncertainty are documented separately. No general performance improvement or production throughput claim is made.
-- Independent external-application adoption has not been evaluated.
+- Selected existing tests in three independent applications have passed local adapters and separate sibling-isolation checks; see [advanced qualification](ADVANCED_QUALIFICATION.md). Full upstream suites, production deployments and an external Redis application remain unqualified.
 - Maven Central publication, namespace verification, signing credentials and explicit release authorization remain outstanding. These do not block local artifact installation/consumption.

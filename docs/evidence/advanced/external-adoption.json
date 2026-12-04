@@ -1,0 +1,422 @@
+{
+  "date": "2026-12-04",
+  "classification": "EXPERIMENTAL",
+  "library_installed_from": "3742efd72256343376edc92ad2444360e0b661aa",
+  "applications": [
+    {
+      "application": "petclinic",
+      "fresh_patched_worktree_suites": [
+        {
+          "name": "org.springframework.samples.petclinic.PostgresIntegrationTests",
+          "tests": "3",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "8.179"
+        }
+      ],
+      "logs": [
+        {
+          "path": ".audit/adoption-evidence/petclinic/baseline-2.log",
+          "sha256": "d7d24dc2d1f6d786f295ad0fd445f6de9d5d1b2300913a568761245b869db2c5",
+          "build_success": true,
+          "reported_results": [
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "path": ".audit/adoption-evidence/petclinic/baseline-3.log",
+          "sha256": "c3528ac151242520935c97c95e8c4989eb552f037a9d0f921b4f877e5c24e321",
+          "build_success": true,
+          "reported_results": [
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "path": ".audit/adoption-evidence/petclinic/baseline-maven.log",
+          "sha256": "c3acc6950bd509c9ae481be9ab339817f87d5aae22b91f3c6424c0f99dd9ba9b",
+          "build_success": false,
+          "reported_results": [
+            [
+              2,
+              0,
+              2,
+              0
+            ],
+            [
+              2,
+              0,
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "path": ".audit/adoption-evidence/petclinic/baseline-utc.log",
+          "sha256": "227467562a560c62e1e694d2f8927ae54c46a1fe5f10ddc78911fd8edec89739",
+          "build_success": true,
+          "reported_results": [
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "path": ".audit/adoption-evidence/petclinic/baseline.log",
+          "sha256": "4fe4022e267225243077f7af1b543642a25c2625585d8e872a6d93a89fa3fc75",
+          "build_success": false,
+          "reported_results": []
+        },
+        {
+          "path": ".audit/adoption-evidence/petclinic/format.log",
+          "sha256": "aa1354d3b05838fe0e9387d607e0849a3dda370ed06dd35b37f807d0d86d410b",
+          "build_success": true,
+          "reported_results": []
+        },
+        {
+          "path": ".audit/adoption-evidence/petclinic/patched-fresh.log",
+          "sha256": "4d7674581dd3115d14f4c49ca2cd3aaa4d0bf2dd680aecc818916f8847ccba1f",
+          "build_success": true,
+          "reported_results": [
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "path": ".audit/adoption-evidence/petclinic/testbranch-1.log",
+          "sha256": "e8db64785b435f182e59d6f592d9caea60b77baaf2069f6eb93f51406d9c1ef5",
+          "build_success": false,
+          "reported_results": []
+        },
+        {
+          "path": ".audit/adoption-evidence/petclinic/testbranch-2.log",
+          "sha256": "a4932fbe77a5691b68228826ea3b5eea5c6478e3f6c70375a3c738f2a8b21206",
+          "build_success": true,
+          "reported_results": [
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "path": ".audit/adoption-evidence/petclinic/testbranch-3.log",
+          "sha256": "f24b478e1fb2cec54a98205038e2cb0ac7969e2d60767a54aa0be6776bd858e1",
+          "build_success": true,
+          "reported_results": [
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "path": ".audit/adoption-evidence/petclinic/testbranch-4.log",
+          "sha256": "d61d093da44fb132054e87dba037bdd2aed283dd5a38fc5a457f97fef5a912ff",
+          "build_success": true,
+          "reported_results": [
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "path": ".audit/adoption-evidence/petclinic/testbranch-isolation-2.log",
+          "sha256": "ac83dada39b23604e53e0a7b30d7ddef7feb8ff2e6f52d74bbfd61cba76f74cd",
+          "build_success": true,
+          "reported_results": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "path": ".audit/adoption-evidence/petclinic/testbranch-isolation.log",
+          "sha256": "f4192f361c18f5df288f0991c7776eea2e109c884c3b5b117643a0b824fd6ab8",
+          "build_success": false,
+          "reported_results": []
+        }
+      ]
+    },
+    {
+      "application": "jhipster",
+      "fresh_patched_worktree_suites": [
+        {
+          "name": "io.github.jhipster.sample.web.rest.BankAccountResourceIT",
+          "tests": "18",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "23.817"
+        }
+      ],
+      "logs": [
+        {
+          "path": ".audit/adoption-evidence/jhipster/baseline.log",
+          "sha256": "c5bacfe045e4b9fabd679a4356fe2dabb2015a13f4a67d64df7b8856a2a55113",
+          "build_success": true,
+          "reported_results": [
+            [
+              17,
+              0,
+              0,
+              0
+            ],
+            [
+              17,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "path": ".audit/adoption-evidence/jhipster/patched-fresh.log",
+          "sha256": "61d44a9bce8b2f8e59a61b9ea25544ed083d3ec4eca3fb9d35957579e6331d4a",
+          "build_success": true,
+          "reported_results": [
+            [
+              18,
+              0,
+              0,
+              0
+            ],
+            [
+              18,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "path": ".audit/adoption-evidence/jhipster/testbranch-isolation.log",
+          "sha256": "f5b5f2f3d773145324e41759c3292ac680179f38c3838fa3019a9dfa81992cfa",
+          "build_success": true,
+          "reported_results": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "path": ".audit/adoption-evidence/jhipster/testbranch.log",
+          "sha256": "c13b2f98e930438addd7e05b30fb494555ce856c3b2f97bf6623ec5c0a7ba914",
+          "build_success": true,
+          "reported_results": [
+            [
+              17,
+              0,
+              0,
+              0
+            ],
+            [
+              17,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "application": "kafka-microservices",
+      "fresh_patched_worktree_suites": [
+        {
+          "name": "pl.piomin.payment.PaymentComponentTests",
+          "tests": "4",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "14.027"
+        }
+      ],
+      "logs": [
+        {
+          "path": ".audit/adoption-evidence/kafka-microservices/baseline.log",
+          "sha256": "6c4d4ce0ed50b466d1d4bab7efb09b840e93052e468dc6208fa3564d5d87f14d",
+          "build_success": true,
+          "reported_results": [
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "path": ".audit/adoption-evidence/kafka-microservices/patched-fresh.log",
+          "sha256": "4787cf74d83fc5b734349ca7a3059e95f58bcff189a05ef3ca80c1b28e871730",
+          "build_success": true,
+          "reported_results": [
+            [
+              4,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "path": ".audit/adoption-evidence/kafka-microservices/testbranch-isolation.log",
+          "sha256": "53483bd7d5e5295a03684ef12f205af3f03108e635754fb8816efa2b3acef220",
+          "build_success": true,
+          "reported_results": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "path": ".audit/adoption-evidence/kafka-microservices/testbranch.log",
+          "sha256": "24945e3ce1043dc89f4eea2ee793dd69ecf192e4835c070138d5d025c2900975",
+          "build_success": true,
+          "reported_results": [
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "fresh_patched_wall_seconds": [
+    "petclinic,0,25.6785071",
+    "jhipster,0,42.9770478",
+    "kafka-microservices,0,21.4325395"
+  ],
+  "limitations": [
+    "Selected classes only, not full upstream suites",
+    "Timing order not randomized; cold dependencies and different PostgreSQL major versions confound comparison",
+    "No sampled application/container memory peaks or person-hour measurement",
+    "Kafka retains H2 and has no authorization-enforced isolation",
+    "No external Redis adoption"
+  ],
+  "failure_history": [
+    "Petclinic upstream Maven wrapper failed on spaced Windows user path",
+    "Petclinic original JVM Asia/Calcutta timezone rejected by PostgreSQL; later Petclinic runs use UTC",
+    "Incomplete initial Petclinic adapter lacked baseline resource",
+    "Added Petclinic qualification check initially failed upstream formatting validation; formatter applied"
+  ],
+  "jhipster_actual_test_jvm": {
+    "max_heap": "1 GiB from upstream JaCoCo argLine; command-line 768MiB override ineffective",
+    "timezone": "Asia/Calcutta",
+    "profiles": "test,testprod"
+  }
+}

@@ -10,6 +10,89 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PostgreSqlFaultIT {
+    @Test void ownedDatabaseRestartPreservesIsolatedDataAndContainsStaleEndpoints() throws Exception {
+        try (var owner = PostgreSqlTestBranch.builder().operationTimeout(Duration.ofSeconds(3)).start()) {
+            owner.initializeBaseline("CREATE TABLE fault_record(id integer PRIMARY KEY)");
+            var first = owner.acquire("restart-first"); var peer = owner.acquire("restart-peer");
+            try (var old = first.dataSource().getConnection()) {
+                try (var statement = old.createStatement()) { statement.executeUpdate("INSERT INTO fault_record VALUES (1)"); }
+                var docker = org.testcontainers.DockerClientFactory.instance().client();
+                String ownedId = owner.containerId();
+                docker.restartContainerCmd(ownedId).withTimeout(5).exec();
+                var state = docker.inspectContainerCmd(ownedId).exec();
+                assertTrue(state.getState().getRunning(), "Owned server exited after restart: " + state.getState().getExitCodeLong());
+                int port = Integer.parseInt(state.getNetworkSettings().getPorts().getBindings()
+                        .get(com.github.dockerjava.api.model.ExposedPort.tcp(5432))[0].getHostPortSpec());
+                var evidence = new java.util.Properties();
+                evidence.setProperty("containerId", ownedId);
+                evidence.setProperty("originalEndpoint", first.jdbcUrl());
+                evidence.setProperty("restartedPort", Integer.toString(port));
+                evidence.setProperty("imageId", state.getImageId());
+                var output = java.nio.file.Path.of("target", "postgres-restart.properties");
+                java.nio.file.Files.createDirectories(output.getParent());
+                try (var stream = java.nio.file.Files.newOutputStream(output)) { evidence.store(stream, "Owned restart diagnostics; no credentials"); }
+                assertThrows(SQLException.class, () -> {
+                    try (var statement = old.createStatement()) { statement.execute("SELECT 1"); }
+                });
+                // Poll the actual restarted endpoint. Docker may reassign an ephemeral published port.
+                String base = first.jdbcUrl().substring(0, first.jdbcUrl().lastIndexOf(':') + 1) + port + "/";
+                awaitQuery(base + peer.databaseName(), peer);
+                try (var connection = connect(base + first.databaseName(), first); var statement = connection.createStatement();
+                     var result = statement.executeQuery("SELECT count(*) FROM fault_record")) {
+                    assertTrue(result.next()); assertEquals(1, result.getInt(1));
+                }
+                try (var connection = connect(base + peer.databaseName(), peer); var statement = connection.createStatement();
+                     var result = statement.executeQuery("SELECT count(*) FROM fault_record")) {
+                    assertTrue(result.next()); assertEquals(0, result.getInt(1));
+                }
+                assertEquals(ownedId, owner.containerId());
+                if (!first.jdbcUrl().startsWith(base)) {
+                    assertThrows(PostgreSqlTestBranchException.class, first::close);
+                    assertThrows(PostgreSqlTestBranchException.class, peer::close);
+                    assertThrows(PostgreSqlTestBranchException.class, owner::close);
+                } else { first.close(); peer.close(); }
+                owner.close();
+                assertThrows(com.github.dockerjava.api.exception.NotFoundException.class,
+                        () -> docker.inspectContainerCmd(ownedId).exec());
+            }
+        }
+    }
+
+    private static java.sql.Connection connect(String url, PostgreSqlWorkerLease lease) throws SQLException {
+        return java.sql.DriverManager.getConnection(url + "?connectTimeout=2&socketTimeout=2",
+                lease.dataSource().getUsername(), lease.dataSource().getPassword());
+    }
+
+    private static void awaitQuery(String url, PostgreSqlWorkerLease lease) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
+        SQLException last = null;
+        while (System.nanoTime() < deadline) {
+            try (var connection = connect(url, lease); var statement = connection.createStatement()) {
+                assertTrue(statement.execute("SELECT 1")); return;
+            } catch (SQLException notReady) { last = notReady; }
+            TimeUnit.MILLISECONDS.sleep(50); // Readiness polling interval, bounded by the deadline above.
+        }
+        throw new AssertionError("Owned PostgreSQL server did not recover before the readiness deadline", last);
+    }
+
+    @Test void ownedRoleConnectionExhaustionDoesNotExhaustItsPeer() throws Exception {
+        try (var owner = PostgreSqlTestBranch.builder().maximumPoolSize(2)
+                .adminStatements((statement, sql) -> statement.execute(sql.startsWith("CREATE ROLE")
+                        ? sql + " CONNECTION LIMIT 2" : sql)).start()) {
+            owner.initializeBaseline("CREATE TABLE fault_record(id integer PRIMARY KEY)");
+            try (var first = owner.acquire("exhausted"); var peer = owner.acquire("unaffected");
+                 var one = first.dataSource().getConnection(); var two = first.dataSource().getConnection()) {
+                var rejected = assertThrows(SQLException.class, () -> java.sql.DriverManager.getConnection(
+                        first.jdbcUrl(), first.dataSource().getUsername(), first.dataSource().getPassword()));
+                assertEquals("53300", rejected.getSQLState());
+                try (var connection = peer.dataSource().getConnection(); var statement = connection.createStatement()) {
+                    assertTrue(statement.execute("SELECT 1"));
+                }
+            }
+            try (var recovered = owner.acquire("recovered")) { assertFalse(recovered.isClosed()); }
+        }
+    }
+
     @Test void shutdownCompensationFailureMustRetainItsOriginalCause() throws Exception {
         var entered = new CountDownLatch(1);
         var resume = new CountDownLatch(1);

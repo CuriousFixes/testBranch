@@ -15,10 +15,10 @@ Existing evidence remains in [product qualification](PRODUCT_QUALIFICATION.md).
 | Abstract model checking | TLC completed 56,674 coordinator and 121 ledger states; six intended negative-control counterexamples detected |
 | Java concurrency | JCStress: two tests, 28 configurations, 38,339,820 acceptable observations, zero forbidden outcomes/errors on Windows |
 | Mutation/property testing | Initial PIT: 20 killed/4 survived/3 uncovered; strengthened tests: 27/27 default mutants killed; 200 generated histories plus 100 failure-subset cases; 21 core report-listed tests passed |
-| Advanced fault injection | Four new PostgreSQL faults passed; shutdown compensation defect reproduced before correction; broader matrix pending |
+| Advanced fault injection | Six PostgreSQL faults passed, including bounded connection exhaustion and container restart; shutdown compensation defect fixed; broader matrix pending |
 | Profiles and scale benchmarks | 140-second Redis JFR recorded thread churn/allocation samples; whole-stack profiles and expanded scale experiments pending |
 | Bounded soak | Pending |
-| External adoption | Petclinic original PostgreSQL tests: 2 passed with UTC JVM and ephemeral loopback port; TestBranch adaptation and two other applications pending |
+| External adoption | Three pinned independent applications passed 22 original tests after adaptation; three additional peer-isolation checks passed; full upstream suites remain unqualified |
 | Final security/fresh checkout | Pending exact final candidate |
 
 ## Scope and safeguards
@@ -115,6 +115,76 @@ destruction. The test verifies their existence, visible suppressed cleanup
 failure, peer usability and final container removal. This qualifies containment,
 not individual reconciliation or safe ownership inference from names.
 See [fault evidence](evidence/advanced/postgres-faults.json).
+
+Two further cases passed in a six-test fault run: a role limited to two owned
+connections rejects a third with SQLSTATE `53300` while its peer remains usable;
+and restart preserves each worker's committed data and isolation. Restart also
+exposed a limitation: Docker reassigned the ephemeral published port from
+33036 to 33037 on Windows. Existing manager/lease endpoints remain stale.
+The diagnostic test connects to the actual restarted endpoint to establish
+data preservation, then verifies failed per-lease cleanup is reported and
+the exact owned container is destroyed by owner cleanup. It does **not**
+establish transparent restart recovery. The initial reconnect-assuming test
+failed and its XML/log is retained under `.audit/postgres-restart-initial`.
+
+The first expanded complete provider run reported 25 tests with one error in
+the existing PostgreSQL stress class: `An error occurred while setting up the
+SSL connection` during baseline initialization. All six new fault cases passed
+in that attempt. Its full XML is retained under
+`.audit/postgres-full-provider-failure`; no acquisition retry or SSL workaround
+was added. A subsequent standalone complete provider run passed **25 tests,
+zero failures/errors/skips**, in 1m16s. The intermittent establishment failure
+remains unresolved; a passing rerun does not erase it or establish a connection
+to the earlier Redis protocol error.
+
+## Independent external application experiments
+
+Three independent pinned applications now have executed local adaptations.
+[Patches, revisions and changed-line counts](evidence/advanced/adoption-patches.json)
+and the [reproduction procedure](../qualification/adoption/README.md) are
+versioned. Patch application was checked and then performed in three fresh
+detached worktrees. No upstream writes or pull requests were made.
+The fresh patched worktrees then passed all 25 report-listed tests (22 original,
+three added), zero failures/errors/skips. [Execution records and log hashes](evidence/advanced/external-adoption.json)
+retain setup failures as well as successful attempts.
+
+| Application | Existing selected tests, original / adapted | Separate added peer check | Observed build time, original / adapted |
+|---|---|---|---|
+| Spring Petclinic | 2 / 2 passed, zero skips | Passed: sibling schema empty; cross-database credentials denied | Original 20.020s Maven; later baseline wall 22.459/21.571s; adapted wall 42.198/24.281/24.204s |
+| JHipster sample | 17 / 17 passed, zero skips | Passed: Liquibase schema absent in sibling; cross-database credentials denied | 1m33s / 40.298s Maven |
+| Kafka microservices payment | 3 / 3 passed, zero skips | Passed: sibling topic has zero records after application-topic send | 32.539s / 20.837s Maven |
+
+These are bounded adoption measurements, not randomized performance comparisons.
+Initial dependency/image/compilation costs differ, PostgreSQL versions differ
+(upstream 17.5/17.4 versus TestBranch 16), and only Petclinic had three comparable
+attempts per setup. No timing difference is attributed solely to TestBranch.
+Application/container peak resource sampling and integration person-hours were
+not measured. The file-level patch census records actual code/configuration
+effort; it is not a claim of measured human setup time.
+
+Petclinic retains PostgreSQL SQL initialization and its HTTP/repository tests.
+JHipster retains JPA, its real Liquibase history, transactional REST assertions,
+Spring test configurations and `test,testprod` profiles. The original SQL
+customizer is bypassed only for a class carrying the TestBranch annotation.
+Payment retains H2 and the original nontransactional Kafka behavior. Its direct
+lease adapter maps topic/group property seams; it is not a PostgreSQL or
+Redis adoption demonstration and does not enforce Kafka ACLs.
+
+Failures retained: Petclinic's upstream wrapper could not execute from the
+spaced Windows home; installed Maven was used. Its first Maven run failed
+because PostgreSQL rejected JVM timezone `Asia/Calcutta`; both subsequent
+Petclinic configurations used UTC. One incomplete adapter attempt omitted
+the baseline resource and failed before tests. The first added-isolation
+run failed upstream formatting validation; applying its formatter resolved it.
+JHipster's JaCoCo overrides the attempted command-line heap/timezone argLine:
+its actual test JVM retained upstream 1 GiB heap and Asia/Calcutta timezone.
+Payment's complete three-method class must run together because of offset/static
+state dependencies; its upstream random acceptance edge and confirmation delay
+remain. An earlier research recommendation to run rejection alone was corrected.
+
+The three extra checks establish the stated sibling isolation properties;
+they do not qualify all upstream tests, concurrent multi-instance deployments,
+custom framework configurations or an external Redis application.
 
 ## Executed abstract and implementation checks
 

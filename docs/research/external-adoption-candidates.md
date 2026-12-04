@@ -60,13 +60,13 @@ Proposed adapted command is the same backend command. For the bounded first patc
 
 Both PostgreSQL candidates use upstream PostgreSQL 17 images while TestBranch's default is 16. A comparison must record this difference or align both sides through an existing supported image configuration. It cannot attribute timings solely to orchestration when database major/image differs. No claim of default-version portability follows from source inspection.
 
-### Kafka microservices: deterministic payment rejection
+### Kafka microservices: dependent payment component class
 
 Original selected baseline, from repository root:
 
 ```powershell
 Set-Location .audit/adoption/kafka-microservices
-mvn -B -ntp -pl payment-service -am '-Dtest=PaymentComponentTests#eventReject' '-Dsurefire.failIfNoSpecifiedTests=false' test
+mvn -B -ntp -pl payment-service -am '-Dtest=PaymentComponentTests' '-Dsurefire.failIfNoSpecifiedTests=false' test
 ```
 
 The reactor includes `base-domain`; the fail-if-no-selection flag permits that dependency module's absent selected class. It must not excuse zero tests in `payment-service`. This existing test sends an order and asserts a Kafka rejection response. The original application uses JPA/H2 and the original test supplies Embedded Kafka. It is a useful Spring Kafka adoption with no Kafka Streams requirement; it does not initially prove PostgreSQL migration support.
@@ -95,3 +95,5 @@ No upstream source reviewed promises a supported RAM minimum for these selected 
 On the 16 GB host / 7.41 GiB Docker VM, do not run all three applications, full microservice stacks, frontend builds, several Kafka brokers or broad fork matrices concurrently. Sixteen large test JVMs can exceed host memory independently of Docker's limit. The full Apache Fineract suite is a deferred fourth candidate: [its PostgreSQL setup](https://github.com/apache/fineract/blob/19f9498188d79f5c845968ec04ae9597ac3a18f9/README.md) uses separate tenant-catalog and tenant databases, Gradle and a much larger service/suite. Treat its multi-database adaptation and full-suite resource footprint as unqualified, rather than claiming it fits this host or the current adapter.
 
 For execution, preserve the pinned original state, exact local diff, commands, selected/report-listed test counts, logs, environment/dependency versions, configuration LOC changes and setup effort. Compare unchanged test assertions before/after. Measure startup/test/cleanup separately and sample host as well as container memory. Record app SQL initialization versus Liquibase versus Hibernate-created schema distinctly. Never call a one-method Kafka success a full application qualification, or three local forks three independent upstream applications. No selected candidate provides a practical existing Redis integration; Redis remains separately qualified until another real application is selected and executed.
+
+Execution correction: `eventReject` alone is invalid because it reads response offset 1; `eventConfirm` also depends on the customer initialized by `eventAccept`. Actual qualification ran all three original methods in the class, preserving their assertions, upstream random equality edge and existing confirmation delay. See [executed adapters](../../qualification/adoption/README.md).

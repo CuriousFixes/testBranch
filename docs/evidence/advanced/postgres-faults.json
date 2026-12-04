@@ -62,5 +62,60 @@
       "skipped": "0",
       "time": "27.761"
     }
-  ]
+  ],
+  "additional_fault_run": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 20.92,
+    "log": "postgres-expanded-faults-2.log",
+    "log_sha256": "dcb3e03080ba1276e958753f2ff4e8b810b25ef11e7dff6ea09b9606259691c6",
+    "restart_original_port": 33036,
+    "restart_actual_port": 33037,
+    "transparent_endpoint_refresh": false,
+    "initial_restart_reconnect_attempt": "Failed; raw XML retained under .audit/postgres-restart-initial",
+    "connection_exhaustion": "Owned role CONNECTION LIMIT 2; third connection SQLSTATE 53300; peer remains usable"
+  },
+  "expanded_complete_provider": {
+    "failed_attempt": {
+      "tests": 25,
+      "errors": 1,
+      "class": "PostgreSqlStressIT",
+      "message": "An error occurred while setting up the SSL connection",
+      "log": "postgres-provider-expanded-faults.log",
+      "sha256": "443f702ed8cd8c4d9000b43ade92436aef92d8b89248e9ad4bf9681ec49ed704",
+      "classification": "unresolved"
+    },
+    "subsequent_standalone_attempt": {
+      "log": "postgres-provider-expanded-serial.log",
+      "sha256": "b36db420550155b6f3f05f5b4d3ddeba01bb39ba35ccd63598179f5896a00662",
+      "suites": [
+        {
+          "name": "io.curiousfixes.testbranch.postgres.PostgreSqlFaultIT",
+          "tests": "6",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "time": "20.352"
+        },
+        {
+          "name": "io.curiousfixes.testbranch.postgres.PostgreSqlStressIT",
+          "tests": "3",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "time": "21.258"
+        },
+        {
+          "name": "io.curiousfixes.testbranch.postgres.PostgreSqlTestBranchIT",
+          "tests": "16",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "time": "28.207"
+        }
+      ]
+    }
+  }
 }
