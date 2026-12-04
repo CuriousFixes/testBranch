@@ -30,6 +30,12 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
     private final Duration operationTimeout;
     private final int maximumPoolSize;
     private final Supplier<String> resourceSuffixSupplier;
+    private final AdminStatementExecutor adminStatements;
+
+    @FunctionalInterface
+    interface AdminStatementExecutor {
+        void execute(Statement statement, String sql) throws SQLException;
+    }
 
     private final ReentrantLock lifecycleLock = new ReentrantLock();
     private final Condition provisioningFinished = lifecycleLock.newCondition();
@@ -59,6 +65,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
         this.operationTimeout = builder.operationTimeout;
         this.maximumPoolSize = builder.maximumPoolSize;
         this.resourceSuffixSupplier = builder.resourceSuffixSupplier;
+        this.adminStatements = builder.adminStatements;
 
         this.container = new PostgreSQLContainer<>(builder.image == null
                 ? org.testcontainers.utility.DockerImageName.parse(DefaultImage.name()).asCompatibleSubstituteFor("postgres")
@@ -207,6 +214,12 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
         }
     }
 
+    boolean isClosingForTest() {
+        lifecycleLock.lock();
+        try { return shutdown; }
+        finally { lifecycleLock.unlock(); }
+    }
+
     public PostgreSqlWorkerLease acquire(String workerName) {
         Objects.requireNonNull(workerName, "workerName");
         if (workerName.isBlank()) {
@@ -252,8 +265,9 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                             releaseProvisioned(result.lease());
                         } catch (Exception cleanupException) {
                             result.lease().dataSource().close();
+                            ownedLeases.put(result.databaseName(), result.lease());
                             failure = new PostgreSqlTestBranchException(
-                                    "A worker was provisioned by an interrupted thread and cleanup failed.",
+                                    "A worker was provisioned by an interrupted thread and cleanup remains pending; ownership retained.",
                                     cleanupException);
                         }
                         result = null;
@@ -266,13 +280,16 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                             releaseProvisioned(result.lease());
                         } catch (Exception cleanupException) {
                             result.lease().dataSource().close();
+                            ownedLeases.put(result.databaseName(), result.lease());
                             failure = new PostgreSqlTestBranchException(
-                                    "A worker was provisioned while shutdown was in progress and cleanup failed.",
+                                    "A worker was provisioned while shutdown was in progress and cleanup remains pending; ownership retained.",
                                     cleanupException);
                         }
                         result = null;
-                        failure = new PostgreSqlTestBranchException("Worker '" + workerName
-                                + "' was provisioned while shutdown was in progress. The new resource was released.");
+                        if (failure == null) {
+                            failure = new PostgreSqlTestBranchException("Worker '" + workerName
+                                    + "' was provisioned while shutdown was in progress. The new resource was released.");
+                        }
                     } else {
                         ownedLeases.put(result.databaseName(), result.lease());
                     }
@@ -304,6 +321,14 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
             throw new PostgreSqlTestBranchException(
                     "Could not verify cleanup state for database '" + databaseName + "'.", exception);
         }
+    }
+
+    boolean roleExistsForTest(String roleName) {
+        try (Connection connection = openAdminConnection();
+             java.sql.PreparedStatement statement = connection.prepareStatement("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = ?)")) {
+            statement.setString(1, roleName);
+            try (java.sql.ResultSet result = statement.executeQuery()) { return result.next() && result.getBoolean(1); }
+        } catch (SQLException failure) { throw new PostgreSqlTestBranchException("Could not inspect owned test role.", failure); }
     }
 
     void closeLease(PostgreSqlWorkerLease lease) {
@@ -572,9 +597,9 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
     private void dropDatabaseAndRole(String databaseName, String roleName, boolean dropRole) throws SQLException {
         try (Connection connection = openAdminConnection(); Statement statement = connection.createStatement()) {
             connection.setAutoCommit(true);
-            statement.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+            adminStatements.execute(statement, "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
                     + "WHERE datname = " + quoteLiteral(databaseName) + " AND pid <> pg_backend_pid()");
-            statement.execute("DROP DATABASE IF EXISTS " + quoteIdentifier(databaseName));
+            adminStatements.execute(statement, "DROP DATABASE IF EXISTS " + quoteIdentifier(databaseName));
         }
         if (dropRole && roleName != null) {
             executeAdmin("DROP ROLE IF EXISTS " + quoteIdentifier(roleName));
@@ -627,7 +652,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
 
     private void executeAdmin(String sql) throws SQLException {
         try (Connection connection = openAdminConnection(); Statement statement = connection.createStatement()) {
-            statement.execute(sql);
+            adminStatements.execute(statement, sql);
         }
     }
 
@@ -681,6 +706,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
         private int maximumPoolSize = 10;
         private Supplier<String> resourceSuffixSupplier = () ->
             UUID.randomUUID().toString().replace("-", "").substring(0, 10);
+        private AdminStatementExecutor adminStatements = (statement, sql) -> { statement.execute(sql); };
 
         private Builder() {
         }
@@ -729,6 +755,11 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
 
         Builder resourceSuffixSupplier(Supplier<String> resourceSuffixSupplier) {
             this.resourceSuffixSupplier = Objects.requireNonNull(resourceSuffixSupplier);
+            return this;
+        }
+
+        Builder adminStatements(AdminStatementExecutor executor) {
+            adminStatements = Objects.requireNonNull(executor);
             return this;
         }
 

@@ -1,0 +1,66 @@
+{
+  "classification": "EXPERIMENTAL",
+  "date": "2026-12-04",
+  "platform": "Windows / Docker Desktop Linux",
+  "parent_commit": "cfde9f83a656a79b7fc26da63a8cf1426bf921ce",
+  "defect": {
+    "trigger": "shutdown starts while worker provisioning is paused; compensation DROP fails",
+    "before": "Original SQLException lost; unverified cleanup incorrectly reported successful; lease handle not retained",
+    "after": "Original SQLException preserved; lease retained; shutdown retries DROP (two attempts asserted)"
+  },
+  "scope": [
+    "shutdown compensation failure and retry",
+    "JDBC connection closed before CREATE DATABASE",
+    "successful DDL with injected lost acknowledgement; contained until owned container destruction",
+    "worker cleanup failure and recovery; peer query remains usable"
+  ],
+  "limits": [
+    "Lost-acknowledgement resources have no individual reconciliation",
+    "Interruption branch updated analogously but not directly regression-tested",
+    "Statement seams do not qualify all network loss timings"
+  ],
+  "logs": [
+    {
+      "path": "postgres-shutdown-fault-before-fix.log",
+      "sha256": "0d7ad7ee1e7c4211a53d05a400d50990d51eaf2b23184e63f54674dc66ddab88"
+    },
+    {
+      "path": "postgres-shutdown-fault-after-fix.log",
+      "sha256": "3cb8dbf0e6c7c77ca48882b21e43bd218671f5bd895b3cc7fe5166ae9c06cf18"
+    },
+    {
+      "path": "postgres-fault-matrix.log",
+      "sha256": "4fbe6290f89a241886e11fd062bdca967b6f6a1c5beed9044c79bd7a0438d2a0"
+    },
+    {
+      "path": "postgres-provider-after-hardening.log",
+      "sha256": "5dc0e82a64f9bb7475cc140a8a49b2300bb3a3b46b8ffa1ff1b7569ef231360b"
+    }
+  ],
+  "provider_suites": [
+    {
+      "name": "io.curiousfixes.testbranch.postgres.PostgreSqlFaultIT",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "12.812"
+    },
+    {
+      "name": "io.curiousfixes.testbranch.postgres.PostgreSqlStressIT",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "19.871"
+    },
+    {
+      "name": "io.curiousfixes.testbranch.postgres.PostgreSqlTestBranchIT",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "27.761"
+    }
+  ]
+}

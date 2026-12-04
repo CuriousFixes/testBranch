@@ -15,10 +15,10 @@ Existing evidence remains in [product qualification](PRODUCT_QUALIFICATION.md).
 | Abstract model checking | TLC completed 56,674 coordinator and 121 ledger states; six intended negative-control counterexamples detected |
 | Java concurrency | JCStress: two tests, 28 configurations, 38,339,820 acceptable observations, zero forbidden outcomes/errors on Windows |
 | Mutation/property testing | Initial PIT: 20 killed/4 survived/3 uncovered; strengthened tests: 27/27 default mutants killed; 200 generated histories plus 100 failure-subset cases; 21 core report-listed tests passed |
-| Advanced fault injection | Existing seams inspected; additional executions pending |
+| Advanced fault injection | Four new PostgreSQL faults passed; shutdown compensation defect reproduced before correction; broader matrix pending |
 | Profiles and scale benchmarks | 140-second Redis JFR recorded thread churn/allocation samples; whole-stack profiles and expanded scale experiments pending |
 | Bounded soak | Pending |
-| External adoption | Three pinned independent repositories acquired and inspected; actual integrations/tests pending |
+| External adoption | Petclinic original PostgreSQL tests: 2 passed with UTC JVM and ephemeral loopback port; TestBranch adaptation and two other applications pending |
 | Final security/fresh checkout | Pending exact final candidate |
 
 ## Scope and safeguards
@@ -79,7 +79,42 @@ process remains alive; container-running status alone is insufficient.
 [Attempt counts, stage counts and raw-report hashes](evidence/advanced/redis-investigation.json)
 preserve the incomplete attempt. Raw reports remain under `.audit/advanced-redis`.
 Three subsequent complete Windows Redis-provider runs passed: 14 tests per run,
-zero failures/errors/skips. Repeated full candidate reactors are still pending.
+zero failures/errors/skips. The first complete Windows candidate reactor passed
+29 Surefire + 66 Failsafe tests and 10 Invoker scenarios in 8m34s. These counts
+precede the four additional PostgreSQL fault tests below.
+
+The inspected Linux [advanced run](https://github.com/CuriousFixes/testBranch/actions/runs/47352549919)
+at `cfde9f83a656a79b7fc26da63a8cf1426bf921ce` passed the full 425-connection
+matrix with zero failures, eight expected TLC outcomes, 27 killed PIT mutants
+and both JCStress cases (14 configurations each). The same commit's
+[Maven CI](https://github.com/CuriousFixes/testBranch/actions/runs/47352549884)
+and [security workflow](https://github.com/CuriousFixes/testBranch/actions/runs/47352551456)
+also completed successfully. This is point-in-time evidence for that commit.
+
+## PostgreSQL fault correction
+
+A deterministic shutdown/provisioning race exposed a production defect:
+failed compensation discarded its worker handle and overwrote the original
+SQLException with a message asserting successful release. The regression
+failed before correction (missing cause). The corrected implementation retains
+the lease for owner cleanup and preserves the original exception. Its test
+observes two DROP attempts: the injected failure followed by shutdown's retry.
+The analogous interruption branch retains its handle too; that branch has
+not yet received the same direct regression experiment.
+
+Four executed tests cover shutdown compensation failure/retry, a real JDBC
+connection closed before CREATE DATABASE, successful CREATE DATABASE with a
+lost response, and worker cleanup failure/recovery while a peer remains usable.
+The complete PostgreSQL provider then passed **23 tests, zero failures/errors/
+skips**, in a successful 1m04s reactor. Package-private statement seams leave
+the supported public API unchanged.
+
+Lost DDL acknowledgement remains an explicit limitation: the unacknowledged
+database and its role remain inside the private owned container until owner
+destruction. The test verifies their existence, visible suppressed cleanup
+failure, peer usability and final container removal. This qualifies containment,
+not individual reconciliation or safe ownership inference from names.
+See [fault evidence](evidence/advanced/postgres-faults.json).
 
 ## Executed abstract and implementation checks
 

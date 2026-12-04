@@ -9,6 +9,7 @@ Classification: **EXPERIMENTAL**, not a production release candidate.
 - Docker control, administrator credentials, the run token or the same trusted account can bypass these boundaries.
 - Kafka topic/group/transaction identities are cooperative namespaces. Kafka authentication/ACL isolation is unimplemented. Group/transaction metadata may remain until broker destruction; topic deletion uses immutable IDs.
 - Ambiguous topic creation remains tracked until the private broker is destroyed. Topic-name existence cannot establish ownership.
+- A successful PostgreSQL database creation whose acknowledgement is lost can leave the database and role inside the private container until owner destruction. Per-resource reconciliation of that ambiguous outcome is unimplemented; names alone do not establish ownership.
 - Live managers retain handles for cleanup retry. Process death loses those handles; persisted identifiers support explicit recovery, not distributed ownership authentication.
 - SIGKILL cleanup is not automatic. The forced-owner Maven fixture uses an external guardian with explicitly recorded owned IDs. No unattended stale-resource deletion service exists.
 - Run request tombstones have a 4096-entry capacity. Provisioning deliberately serializes lifecycle transitions; throughput is not optimized.
@@ -29,7 +30,7 @@ Classification: **EXPERIMENTAL**, not a production release candidate.
 
 - One Windows full-reactor attempt failed during the initial Lettuce connection in the 500 ms command-timeout regression with `RedisProtocolException: Invalid first byte`. The isolated regression, complete Redis suite and subsequent complete reactor passed without a runtime workaround. The cause remains unresolved; retain `final-reactor-verify.log` and `redis-timeout-investigation.log` when investigating repeatability. Linux candidate reactors passed separately.
 - Kafka response-loss/stop failures are injected around real broker operations. Redis Toxiproxy cuts a real connection. Complete PostgreSQL/Kafka disruption, restart, storage-exhaustion and lost-DDL-response matrices remain unqualified.
-- Generated lifecycle cases, stress and integration tests are not formal verification. TLA+, JCStress/Lincheck, PIT, JFR and async-profiler have not been executed.
+- Bounded TLA+ models, two JCStress ledger cases, scoped PIT mutations and a Redis JFR profile have executed; results and assumptions are in [advanced qualification](ADVANCED_QUALIFICATION.md). They do not prove the Java implementation correct. Lincheck and async-profiler remain unexecuted.
 - Scans are point-in-time findings. The resolved BOM includes test/provided dependencies; it does not qualify the host OS, installed Maven runtime, every build plugin or arbitrary user images.
 - Benchmark scope, sampling/observer overhead and uncertainty are documented separately. No general performance improvement or production throughput claim is made.
 - Independent external-application adoption has not been evaluated.
