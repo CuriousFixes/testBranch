@@ -16,6 +16,7 @@ import java.util.concurrent.*;
 
 /** Loopback bearer capability for cooperating processes under one trusted local OS account. */
 public final class PostgreSqlCoordinator implements AutoCloseable {
+    private static final System.Logger LOG = System.getLogger(PostgreSqlCoordinator.class.getName());
     private final PostgreSqlTestBranch manager;
     private final String token;
     private final Path directory;
@@ -155,7 +156,8 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
                     request.state = pending ? State.CLEANUP_PENDING : State.FAILED;
                 }
                 catch (Exception cleanup) { failure.addSuppressed(cleanup); }
-                try { manifest(request); } catch (IOException ignored) { /* In-memory ledger remains authoritative. */ }
+                try { manifest(request); } catch (IOException diagnostic) { if (diagnostic != failure) failure.addSuppressed(diagnostic); }
+                LOG.log(System.Logger.Level.WARNING, "Acquisition failed; sanitized cause types: {0}", failureSummary(failure));
                 respond(exchange, 503, Map.of("error", "acquisition_failed", "requestId", input.requestId()));
                 return;
             }
@@ -187,7 +189,8 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
                 Files.deleteIfExists(path(request));
                 respond(exchange, 200, Map.of("released", true));
             } catch (Exception failure) {
-                try { manifest(request); } catch (IOException ignored) { }
+                try { manifest(request); } catch (IOException diagnostic) { if (diagnostic != failure) failure.addSuppressed(diagnostic); }
+                LOG.log(System.Logger.Level.WARNING, "Cleanup pending; sanitized cause types: {0}", failureSummary(failure));
                 respond(exchange, 503, Map.of("error", "cleanup_pending"));
             }
         }
@@ -217,6 +220,29 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
     }
     private static boolean secretEquals(String a, String b) {
         return MessageDigest.isEqual(a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8));
+    }
+    /** No exception messages, paths, SQL text, credentials or capability values. */
+    static String failureSummary(Throwable failure) {
+        var pending = new ArrayDeque<Throwable>();
+        var seen = Collections.newSetFromMap(new IdentityHashMap<Throwable, Boolean>());
+        List<String> types = new ArrayList<>();
+        pending.add(failure);
+        while (!pending.isEmpty() && seen.size() < 32) {
+            Throwable next = pending.removeFirst();
+            if (!seen.add(next)) continue;
+            String type = next.getClass().getName();
+            if (next instanceof java.sql.SQLException sql) {
+                String state = sql.getSQLState();
+                if (state != null && state.matches("[A-Z0-9]{5}")) type += "[SQLSTATE=" + state + "]";
+            }
+            types.add(type);
+            if (next.getCause() != null && pending.size() + seen.size() < 32) pending.add(next.getCause());
+            for (Throwable suppressed : next.getSuppressed()) {
+                if (pending.size() + seen.size() >= 32) break;
+                pending.add(suppressed);
+            }
+        }
+        return types.toString();
     }
     private byte[] body(HttpExchange exchange) throws IOException {
         var deadline = bodyDeadlines.schedule(exchange::close, requestBodyTimeout.toMillis(), TimeUnit.MILLISECONDS);

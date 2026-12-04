@@ -37,6 +37,16 @@ No explicit GC, stabilization sleep, operation retry or exception tolerance is
 added. Diagnostic command overhead is included in duration. Failed/incomplete
 JSON remains incomplete and the process fails; preserve unresolved manifests.
 
+Completed worker lifecycles include release and stale-request rejection; acquired
+allocations are counted separately. On failure, the current phase/request,
+whitelisted manifest fields and owned Docker state are captured before cleanup
+retries or owner destruction. Bootstrap descriptors and credentials are excluded.
+Cleanup retry failures are suppressed onto the original error rather than
+replacing it. Coordinator stderr records bounded exception types and validated
+SQL states, never exception messages or SQL text; the advanced workflow retains
+that stderr with the attempt. A later successful cleanup never changes a failed
+attempt into a pass.
+
 `PostgresConnectionProbe` uses 20 independent sequential owned containers and
 50 unauthenticated SSLRequest sockets per container (1,000 connections), then
 normal baseline initialization without changing JDBC SSL options. It records

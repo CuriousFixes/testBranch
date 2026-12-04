@@ -26,6 +26,14 @@ its history/seed, performs commit/read workloads, and closes that context.
 This is a synthetic Spring application, distinct from the three external
 application tests. It is not a four-strategy benchmark of Petclinic/JHipster.
 
+The harness configures one plain Logback backend at JVM startup and disables
+Boot's per-context logging-system configuration with its documented `none`
+system-property setting. This avoids the observed concurrent global logging
+reinitialization failure; it does not serialize context creation. Logging setup
+is identical for all strategies and differs from separate worker JVM startup.
+[Boot logging control](https://docs.spring.io/spring-boot/3.5/reference/features/logging.html),
+[Logback configuration](https://logback.qos.ch/manual/configuration.html).
+
 TestBranch migrates its owned baseline before cloning; other strategies migrate
 each fresh worker database. Fresh totals include baseline/infrastructure setup.
 Warm totals exclude owner setup/warmup and final owner teardown but include

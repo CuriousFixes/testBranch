@@ -330,9 +330,15 @@ JVM. No multiworker performance conclusion is supported by those failed cases.
 The failure rows and original logs remain available in run
 [47371343908](https://github.com/CuriousFixes/testBranch/actions/runs/47371343908).
 
+The correction selects Boot's documented `LoggingSystem=none` JVM setting before
+logger initialization and supplies one standard Logback configuration for all
+strategies. Context startup remains concurrent; no sleep/retry is added. Failed
+rows now use `NA` for incomplete phase timings rather than misleading negative
+durations. Corrected multiworker execution is still required.
+
 The longer [960-allocation attempt](https://github.com/CuriousFixes/testBranch/actions/runs/47369449759)
 failed at **646/960 after 837.940s** with coordinator HTTP 503. This is an
-unexpected acquisition failure, not a completed soak. Existing diagnostics did
+unexpected cleanup failure in `CoordinatorClient.release`, not a completed soak. Existing diagnostics did
 not expose its provider exception; the cause remains unresolved. The successful
 120-allocation evidence does not supersede this failed attempt.
 

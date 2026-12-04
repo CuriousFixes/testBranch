@@ -24,7 +24,8 @@ public final class BoundedSoak {
     private static final List<Map<String,Object>> CYCLES = new ArrayList<>();
     private static final Set<String> OWNED = new LinkedHashSet<>();
     private static Path output;
-    private static int completed;
+    private static int completed, acquired;
+    private static String lastPhase="startup", lastRequestId="";
     private static long started;
 
     public static void main(String[] args) throws Exception {
@@ -63,13 +64,16 @@ public final class BoundedSoak {
                 require(((com.sun.management.OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean())
                         .getFreeMemorySize() > 384L * 1024 * 1024, "Host headroom guard stopped the bounded attempt");
                 List<RemoteWorkerLease> leases = new ArrayList<>();
+                Throwable primaryFailure=null;
                 try {
                     var process = ProcessHandle.current();
                     for (int worker = 0; worker < 2; worker++) {
                         String id = UUID.randomUUID().toString();
                         String name = "soak-" + cycle + "-" + pair + "-" + worker;
+                        lastPhase="acquire";lastRequestId=id;
                         var lease = client.acquire(id, name, process.pid(), process.info().startInstant().orElseThrow().toEpochMilli());
-                        leases.add(lease);
+                        leases.add(lease);acquired++;
+                        lastPhase="duplicate-acquire";
                         var duplicate = client.acquire(id, name, process.pid(), process.info().startInstant().orElseThrow().toEpochMilli());
                         require(lease.equals(duplicate), "Idempotent allocation changed identity");
                     }
@@ -79,6 +83,7 @@ public final class BoundedSoak {
                     Set<String> active = new LinkedHashSet<>(infrastructure);
                     for (var lease : diagnostic.get("leases")) active.add(lease.get("redisContainerId").asText());
                     OWNED.addAll(active);
+                    lastPhase="workload";
                     try (var workers = Executors.newFixedThreadPool(2)) {
                         List<Future<?>> results = new ArrayList<>();
                         for (var lease : leases) results.add(workers.submit(() -> { workload(lease); return null; }));
@@ -86,7 +91,9 @@ public final class BoundedSoak {
                     }
                     if (pair == 0 || pair == pairs - 1) sample("active", cycle, active, client);
                     for (var lease : leases) {
+                        lastPhase="release";lastRequestId=lease.requestId();
                         client.release(lease);
+                        lastPhase="stale-request-check";
                         try {
                             client.acquire(lease.requestId(), lease.workerName(), process.pid(), process.info().startInstant().orElseThrow().toEpochMilli());
                             throw new AssertionError("Released request was reusable");
@@ -99,9 +106,21 @@ public final class BoundedSoak {
                         require(files.noneMatch(file -> file.getFileName().toString().startsWith("lease-")), "Released manifest retained");
                     }
                     save(false, -1, null);
+                } catch(Exception|AssertionError failure) {
+                    primaryFailure=failure;
+                    try { captureFailure(owner,infrastructure,cycle,pair); }
+                    catch(Exception diagnostic) { if(diagnostic!=failure)failure.addSuppressed(diagnostic); }
+                    throw failure;
                 } finally {
-                    // Release only handles returned to this attempt; preserve any unresolved owner manifests on failure.
-                    for (var lease : leases) client.release(lease);
+                    // Preserve the original failure; cleanup retries are explicit and never turn this attempt into a pass.
+                    Exception cleanupFailure=null;
+                    for (var lease : leases) try { client.release(lease); }
+                    catch(Exception cleanup) {
+                        if(primaryFailure!=null) { if(cleanup!=primaryFailure)primaryFailure.addSuppressed(cleanup); }
+                        else if(cleanupFailure==null)cleanupFailure=cleanup;
+                        else if(cleanup!=cleanupFailure)cleanupFailure.addSuppressed(cleanup);
+                    }
+                    if(cleanupFailure!=null)throw cleanupFailure;
                 }
             }
             sample("released", cycle, infrastructure, client);
@@ -114,6 +133,36 @@ public final class BoundedSoak {
         CYCLES.add(Map.of("cycle", cycle, "elapsedMillis", (System.nanoTime() - start) / 1_000_000,
                 "completedAllocations", completed, "ownedContainersAbsent", OWNED.size()));
         sample("closed", cycle, Set.of(), null);
+    }
+
+    private static void captureFailure(PostgreSqlCoordinator owner, Set<String> infrastructure,
+                                       int cycle, int pair) throws Exception {
+        var data=new LinkedHashMap<String,Object>();
+        data.put("cycle",cycle);data.put("pair",pair);data.put("phase",lastPhase);data.put("requestId",lastRequestId);
+        List<Map<String,Object>> manifests=new ArrayList<>();Set<String> containers=new LinkedHashSet<>(infrastructure);
+        Set<String> allowed=Set.of("requestId","state","processId","postgresContainerId","kafkaContainerId","redisContainerId",
+                "databaseName","roleName","generation","kafkaCleanupPending","redisCleanupPending");
+        try(var files=Files.list(owner.manifestDirectory())) {
+            for(Path path:files.filter(file->file.getFileName().toString().startsWith("lease-")&&file.toString().endsWith(".json")).toList()) {
+                var original=JSON.readTree(Files.readString(path));var safe=new LinkedHashMap<String,Object>();
+                for(String key:allowed)if(original.has(key))safe.put(key,JSON.treeToValue(original.get(key),Object.class));
+                if(original.has("redisContainerId"))containers.add(original.get("redisContainerId").asText());
+                manifests.add(safe);
+            }
+        }
+        data.put("sanitizedManifests",manifests);
+        List<Map<String,Object>> states=new ArrayList<>();
+        for(String id:containers) {
+            var state=new LinkedHashMap<String,Object>();state.put("containerId",id);
+            try {
+                var info=DockerClientFactory.instance().client().inspectContainerCmd(id).exec();
+                state.put("imageId",info.getImageId());state.put("running",info.getState().getRunning());
+                state.put("oomKilled",info.getState().getOOMKilled());state.put("exitCode",info.getState().getExitCodeLong());
+            }catch(com.github.dockerjava.api.exception.NotFoundException absent){state.put("absent",true);}
+            states.add(state);
+        }
+        data.put("dockerStates",states);
+        JSON.writerWithDefaultPrettyPrinter().writeValue(output.resolveSibling(output.getFileName()+".failure-"+cycle+"-"+pair+".json").toFile(),data);
     }
 
     private static void workload(RemoteWorkerLease lease) throws Exception {
@@ -215,6 +264,8 @@ public final class BoundedSoak {
         var result = new LinkedHashMap<String,Object>();
         result.put("classification", "EXPERIMENTAL"); result.put("complete", complete);
         result.put("expectedAllocations", expected); result.put("completedAllocations", completed);
+        result.put("acquiredAllocations",acquired);result.put("completedWorkerLifecycles",completed);
+        result.put("lastPhase",lastPhase);result.put("lastRequestId",lastRequestId);
         result.put("elapsedMillis", (System.nanoTime()-started)/1_000_000);
         result.put("platform", System.getProperty("os.name")); result.put("javaVersion", System.getProperty("java.version"));
         result.put("availableProcessors", Runtime.getRuntime().availableProcessors()); result.put("failureClass", failure);

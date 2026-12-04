@@ -80,8 +80,9 @@ jobs:
           SOAK_CYCLES: ${{ inputs.soak_cycles || '6' }}
           SOAK_PAIRS: ${{ inputs.soak_pairs || '10' }}
         run: |
+          mkdir -p .audit/soak
           classpath="qualification/reliability/target/classes:$(cat qualification/reliability/target/probe-classpath.txt)"
-          java -Dapi.version=1.44 -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -XX:ActiveProcessorCount=2 -XX:NativeMemoryTracking=summary -Xmx384m -cp "$classpath" qualification.BoundedSoak .audit/soak/linux.json "$SOAK_CYCLES" "$SOAK_PAIRS"
+          java -Dapi.version=1.44 -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -XX:ActiveProcessorCount=2 -XX:NativeMemoryTracking=summary -Xmx384m -cp "$classpath" qualification.BoundedSoak .audit/soak/linux.json "$SOAK_CYCLES" "$SOAK_PAIRS" 2>&1 | tee .audit/soak/workload.log
       - name: Probe PostgreSQL connection establishment independently
         run: |
           classpath="qualification/reliability/target/classes:$(cat qualification/reliability/target/probe-classpath.txt)"

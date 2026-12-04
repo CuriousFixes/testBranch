@@ -28,6 +28,8 @@ public final class ScaleBenchmark {
     private static DockerImageName postgresImage, kafkaImage;
     private static String redisImage;
     public static void main(String[] args) throws Exception {
+        // All worker contexts share this JVM's backend; configure it once rather than racing Boot reinitialization.
+        System.setProperty("org.springframework.boot.logging.LoggingSystem", "none");
         Path output = Path.of(args.length > 0 ? args[0] : ".audit/scale/results.csv");
         int trials = args.length > 1 ? Integer.parseInt(args[1]) : 3;
         int workers = args.length > 2 ? Integer.parseInt(args[2]) : 2;
@@ -55,6 +57,7 @@ public final class ScaleBenchmark {
         Properties environment=new Properties();environment.setProperty("hostFreeBytesAtGuard",Long.toString(free));
         environment.setProperty("requiredHeadroomBytes",Long.toString(required));environment.setProperty("processors",Integer.toString(Runtime.getRuntime().availableProcessors()));
         environment.setProperty("suiteSize",size);environment.setProperty("migrationCount",Integer.toString(migrationCount));environment.setProperty("smoke",Boolean.toString(smoke));
+        environment.setProperty("logging", "fixed Logback configuration; Boot logging-system reinitialization disabled");
         try(var stream=Files.newOutputStream(output.resolveSibling(output.getFileName()+".environment.properties"))){environment.store(stream,"Qualification bounds; no credentials");}
         if(free<required)throw new IllegalStateException("Insufficient measured host headroom for duplicated infrastructure: required "+required+", available "+free);
         long dockerCapacity=org.testcontainers.DockerClientFactory.instance().client().infoCmd().exec().getMemTotal();
@@ -118,9 +121,9 @@ public final class ScaleBenchmark {
                         }
                         if(measureResources && metrics.samples==0 && problem==null)problem=new AssertionError("No Docker metrics collected");
                         String row=String.join(",",smoke?"smoke":measureResources?"resources":"timing",warm?"warm-infrastructure":"fresh-infrastructure",size,strategy.name(),String.valueOf(trial),String.valueOf(workers),
-                                ms(provisioned-start),ms(worked-workStarted),ms(done-cleanupStart),ms(done-start),ms(cpuDone-cpuStart),
+                                problem==null?ms(provisioned-start):"NA",problem==null?ms(worked-workStarted):"NA",problem==null?ms(done-cleanupStart):"NA",ms(done-start),ms(cpuDone-cpuStart),
                                 measureResources?String.format(Locale.ROOT,"%.3f",metrics.maxCpu):"NA",measureResources?Long.toString(metrics.maxMemory):"NA",
-                                Integer.toString(metrics.peakCount),Integer.toString(metrics.samples),ms(observer),problem==null?"PASS":"FAIL",problem==null?"":"measured-or-cleanup",problem==null?"":problem.getClass().getName(),Integer.toString(leaks));
+                                Integer.toString(metrics.peakCount),Integer.toString(metrics.samples),problem==null?ms(observer):"NA",problem==null?"PASS":"FAIL",problem==null?"":"measured-or-cleanup",problem==null?"":problem.getClass().getName(),Integer.toString(leaks));
                         csv.write(row+"\n");csv.flush();System.out.println(row);
                         if(problem!=null)throw new IllegalStateException("Measured attempt failed; raw row retained",problem);
                     }
@@ -254,7 +257,7 @@ public final class ScaleBenchmark {
         String marker=UUID.randomUUID()+":";
         try(var context=new org.springframework.boot.builder.SpringApplicationBuilder(WorkloadApplication.class)
                 .web(org.springframework.boot.WebApplicationType.NONE).logStartupInfo(false)
-                .properties(Map.of("spring.main.banner-mode","off","logging.level.root","ERROR", "spring.datasource.url",worker.jdbc,
+                .properties(Map.of("spring.main.banner-mode","off", "spring.datasource.url",worker.jdbc,
                         "spring.datasource.username",worker.user,"spring.datasource.password",worker.password,
                         "spring.datasource.hikari.maximum-pool-size","2","spring.datasource.hikari.minimum-idle","0",
                         "spring.flyway.locations","filesystem:"+migrations,"spring.jmx.enabled","false")).run()) {
