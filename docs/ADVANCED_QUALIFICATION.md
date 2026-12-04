@@ -15,7 +15,7 @@ Existing evidence remains in [product qualification](PRODUCT_QUALIFICATION.md).
 | Abstract model checking | TLC completed 56,674 coordinator and 121 ledger states; six intended negative-control counterexamples detected |
 | Java concurrency | JCStress: two tests, 28 configurations, 38,339,820 acceptable observations, zero forbidden outcomes/errors on Windows |
 | Mutation/property testing | Initial PIT: 20 killed/4 survived/3 uncovered; strengthened tests: 27/27 default mutants killed; 200 generated histories plus 100 failure-subset cases; 21 core report-listed tests passed |
-| Advanced fault injection | Six PostgreSQL faults passed, including bounded connection exhaustion and container restart; shutdown compensation defect fixed; broader matrix pending |
+| Advanced fault injection | Seven PostgreSQL faults, two Kafka disruption cases and two in-flight real process-kill cases passed; broader matrices remain bounded/incomplete |
 | Profiles and scale benchmarks | 140-second Redis JFR recorded thread churn/allocation samples; whole-stack profiles and expanded scale experiments pending |
 | Bounded soak | Linux: 120/120 allocations, six owners, 247.345s; Windows: two-allocation smoke plus 20-allocation cycle, larger attempts stopped by host-headroom guard |
 | External adoption | Three pinned independent applications passed 22 original tests after adaptation; three additional peer-isolation checks passed; full upstream suites remain unqualified |
@@ -109,8 +109,10 @@ SQLException with a message asserting successful release. The regression
 failed before correction (missing cause). The corrected implementation retains
 the lease for owner cleanup and preserves the original exception. Its test
 observes two DROP attempts: the injected failure followed by shutdown's retry.
-The analogous interruption branch retains its handle too; that branch has
-not yet received the same direct regression experiment.
+The analogous interruption branch retains its handle too. A later direct
+regression interrupts immediately before lease publication, verifies failed
+compensation retains the real database/role, and observes owner cleanup retry
+from an uninterrupted thread. All seven PostgreSQL fault cases passed together.
 
 Four executed tests cover shutdown compensation failure/retry, a real JDBC
 connection closed before CREATE DATABASE, successful CREATE DATABASE with a
@@ -158,6 +160,28 @@ configuration failed before fault injection because its API timeout was below
 Kafka's default request timeout; both helper bounds are now explicit. This
 does not qualify broker termination/restart or the complete Kafka fault matrix.
 See [Kafka fault evidence](evidence/advanced/kafka-faults.json).
+
+Later stable-endpoint qualification forcibly killed the owned Kafka broker,
+restarted the same container, verified the immutable topic ID, consumed records
+written before and after the kill, and acquired an independent peer afterward.
+The fixture binds a preselected loopback port through a package-private hook;
+this does not qualify default ephemeral-port reassignment. Both Kafka fault
+cases passed and the complete provider passed **16 tests, zero failures/errors/
+skips**, in 1m42s. The default runtime hook is a no-op; public APIs are unchanged.
+
+Two additional tests used actual independent Java processes and an observed,
+blocked PostgreSQL CREATE DATABASE. Killing a worker mid-acquisition leaves its
+request inspectable; a trusted parent recovers the exact request with the same
+recorded process metadata, verifies the live peer and releases it. This is
+explicit recovery, not automatic worker-death cleanup. Killing the coordinator
+mid-provisioning leaves its private container running when child Ryuk is
+explicitly disabled. An external parent guardian verifies recorded full
+container/image identities and removes only that container. Both tests passed;
+no automatic SIGKILL recovery claim follows. An initial helper compile error
+(private JSON mapper access) was corrected before execution.
+[Executed fault/process evidence](evidence/advanced/process-and-restart-faults.json)
+retains counts, sanitized results and log hashes. Private bootstrap files are
+excluded from uploaded fault evidence.
 
 ## Independent external application experiments
 
@@ -269,6 +293,33 @@ The new scale harness compiles and its Windows memory guard was exercised
 Its 1/2/4/8-worker, three-size Flyway/Spring comparisons remain pending actual
 Linux execution. Generated migration histories and the Spring application
 are synthetic; external-application timings above remain a separate scope.
+
+The first Linux one-worker SMALL smoke completed all eight fresh/warm strategy
+rows with zero owned-container leaks. Its 138-second JFR recorded 2,831 allocation
+samples, 99 execution samples and 28 monitor-enter events; all recorded monitor
+entries had the metrics sampler as their top frame. CPU sample counts are too
+small for a robust method ranking. The three sensitive snapshot event types
+were verified absent. [Profile evidence](evidence/advanced/scale-profile-initial.json)
+records sampled allocation weights and hashes, not exact allocation totals.
+
+Review found the smoke's `workload_ms` column included its first blocking metrics
+sample while that delay was also reported as observer overhead. Raw totals are
+retained, but the phase label was wrong. A new independent CSV completeness/
+accounting validator fails that old CSV. The column is corrected to start after
+the explicit sample; fresh/warm phase sums must match total within rounding.
+The queued full matrix was cancelled before execution to apply that correction.
+An earlier dispatch with damaged JSON quoting failed before creating jobs.
+Neither is counted as a measured trial. Corrected smoke/full runs remain pending.
+
+A read-only secondary methodology review additionally found unprotected warmup
+cleanup and acceptance of partial/nonzero Docker sampling output. Warmup now
+closes its owner and records an explicitly unmeasured failure row on error;
+active snapshots require exit zero and all expected full container IDs. Sampling
+stops before resource destruction to avoid a teardown race. Raw aggregate sample
+rows are preserved. Host headroom is checked per owner and Docker engine capacity
+is also checked. These are conservative planning guards, not capacity proofs.
+All repetitions remain in one JVM; workers are threads with separate contexts,
+not real Maven forks. Three repetitions support exploratory comparisons only.
 
 ## Executed abstract and implementation checks
 

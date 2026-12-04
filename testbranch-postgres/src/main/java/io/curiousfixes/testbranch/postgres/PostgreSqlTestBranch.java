@@ -31,6 +31,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
     private final int maximumPoolSize;
     private final Supplier<String> resourceSuffixSupplier;
     private final AdminStatementExecutor adminStatements;
+    private final Runnable beforePublication;
 
     @FunctionalInterface
     interface AdminStatementExecutor {
@@ -66,6 +67,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
         this.maximumPoolSize = builder.maximumPoolSize;
         this.resourceSuffixSupplier = builder.resourceSuffixSupplier;
         this.adminStatements = builder.adminStatements;
+        this.beforePublication = builder.beforePublication;
 
         this.container = new PostgreSQLContainer<>(builder.image == null
                 ? org.testcontainers.utility.DockerImageName.parse(DefaultImage.name()).asCompatibleSubstituteFor("postgres")
@@ -517,6 +519,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                             exception);
                 }
 
+                beforePublication.run();
                 PostgreSqlWorkerLease lease = new PostgreSqlWorkerLease(
                         this, workerName, databaseName, roleName, pool);
                 return new ProvisionResult(databaseName, roleName, lease);
@@ -707,6 +710,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
         private Supplier<String> resourceSuffixSupplier = () ->
             UUID.randomUUID().toString().replace("-", "").substring(0, 10);
         private AdminStatementExecutor adminStatements = (statement, sql) -> { statement.execute(sql); };
+        private Runnable beforePublication = () -> { };
 
         private Builder() {
         }
@@ -760,6 +764,11 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
 
         Builder adminStatements(AdminStatementExecutor executor) {
             adminStatements = Objects.requireNonNull(executor);
+            return this;
+        }
+
+        Builder beforePublication(Runnable action) {
+            beforePublication = Objects.requireNonNull(action);
             return this;
         }
 

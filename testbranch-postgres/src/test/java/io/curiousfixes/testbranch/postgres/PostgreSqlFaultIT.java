@@ -10,6 +10,36 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PostgreSqlFaultIT {
+    @Test void interruptedPublicationRetainsItsWorkerForUninterruptedOwnerCleanup() throws Exception {
+        var interrupt = new AtomicBoolean(true);
+        var drops = new AtomicInteger();
+        var role = new AtomicReference<String>(); var database = new AtomicReference<String>();
+        var owner = PostgreSqlTestBranch.builder().resourceSuffixSupplier(() -> "fault00005")
+                .beforePublication(() -> { if (interrupt.getAndSet(false)) Thread.currentThread().interrupt(); })
+                .adminStatements((statement, sql) -> {
+                    if (sql.startsWith("CREATE ROLE") && role.get() == null) role.set(identifier(sql));
+                    if (sql.startsWith("CREATE DATABASE") && sql.contains("fault00005") && database.get() == null) database.set(identifier(sql));
+                    if (sql.startsWith("DROP DATABASE IF EXISTS") && sql.contains("fault00005") && sql.contains("interrupted")) drops.incrementAndGet();
+                    statement.execute(sql);
+                }).start();
+        String container = owner.containerId();
+        try (var worker = Executors.newSingleThreadExecutor()) {
+            owner.initializeBaseline("CREATE TABLE fault_record(id integer PRIMARY KEY)");
+            var result = worker.submit(() -> owner.acquire("interrupted"));
+            var failure = assertThrows(ExecutionException.class, () -> result.get(15, TimeUnit.SECONDS));
+            var provisioning = assertInstanceOf(PostgreSqlTestBranchException.class, failure.getCause());
+            assertInstanceOf(SQLException.class, provisioning.getCause());
+            assertTrue(provisioning.getMessage().contains("ownership retained"));
+            assertFalse(Thread.currentThread().isInterrupted());
+            assertTrue(owner.databaseExistsForTest(database.get())); assertTrue(owner.roleExistsForTest(role.get()));
+            try (var peer = owner.acquire("peer")) { assertFalse(peer.isClosed()); }
+            int before = drops.get(); owner.close();
+            assertTrue(drops.get() > before, "Owner must retry the interrupted worker's retained handle");
+            assertThrows(com.github.dockerjava.api.exception.NotFoundException.class,
+                    () -> org.testcontainers.DockerClientFactory.instance().client().inspectContainerCmd(container).exec());
+        } finally { owner.close(); }
+    }
+
     @Test void ownedDatabaseRestartPreservesIsolatedDataAndContainsStaleEndpoints() throws Exception {
         try (var owner = PostgreSqlTestBranch.builder().operationTimeout(Duration.ofSeconds(3)).start()) {
             owner.initializeBaseline("CREATE TABLE fault_record(id integer PRIMARY KEY)");

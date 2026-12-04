@@ -9,6 +9,9 @@ manual sharing with isolated databases/topics/dedicated Redis, and TestBranch.
 All use the same exact locally built image IDs, retained with each CSV.
 Worker counts 1..16 are accepted only when measured free host memory exceeds
 one GiB per duplicated worker plus two GiB for the controlling JVM/headroom.
+The Docker engine's capacity must meet the same conservative bound; host free
+memory is checked again before each owner. This is a planning guard, not a proof
+of capacity, and does not measure swapping or impose a live per-container cap.
 The standard public runner may therefore reject 16; a rejected case is not a
 pass. Only one strategy's infrastructure remains live at a time. Each trial
 constructs an independent owner; warm trials first exercise and release their
@@ -40,11 +43,24 @@ and records a sanitized JFR profile; it cannot establish a crossover point.
 Do not overwrite a prior CSV. Preserve failed rows, preflight failures, logs,
 incomplete matrices and raw artifacts.
 
+Repetitions recreate owners inside one controlling JVM; they are not independent
+JVM/process replicates. Workers are threads with separate Spring contexts,
+not Maven forks. Fresh modes precede warm modes, so JIT/cache history is shared.
+Sequential strategy provisions all worker resources before executing workloads
+in sequence. Three repetitions support exploratory comparisons only. Common
+Testcontainers/Ryuk overhead is outside tracked provider-container counts.
+
 Docker samples start before fresh owner construction. Memory/CPU are observed,
 not true peaks; extremely short container phases may escape the sampler.
 Explicit samples block and their overhead is recorded. Periodic sampling adds
 observer cost, so timing and resource passes are separate. Failures in resource
 collection fail qualification. No speedup threshold or arbitrary retry is used.
+Every active sampling snapshot requires successful Docker exit status and all
+expected full container IDs. The sampler stops before teardown, avoiding a race
+with legitimate container removal. Cleanup memory/CPU peaks are not sampled;
+cleanup wall time is still measured. Aggregate sample rows are retained beside
+the summary CSV. Unmeasured warmup failure closes its owner, retains a failure
+row and aborts; missing or failed trials cannot pass the CSV validator.
 Default Kafka heaps/images and normal provider behavior are retained. Spring
 and client startup remain part of workload time. Synthetic scope and a small
 number of independent trials constrain conclusions.

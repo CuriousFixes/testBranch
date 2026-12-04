@@ -33,6 +33,8 @@ jobs:
             testbranch-maven-extension/target/it/*/target/evidence/
             testbranch-maven-extension/target/it/*/target/testbranch-results/
             testbranch-maven-extension/target/it/*/target/guardian-cleanup.txt
+            testbranch-coordinator/target/fault-evidence/**/result.properties
+            testbranch-coordinator/target/fault-evidence/**/*.log
           if-no-files-found: error
 
   reference-application:

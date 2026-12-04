@@ -56,9 +56,12 @@ jobs:
           classpath="qualification/scale/target/classes:$(cat qualification/scale/target/probe-classpath.txt)"
           if [ "$MODE" = smoke ]; then
             java -Dapi.version=1.44 -XX:ActiveProcessorCount=2 -Xmx768m "-XX:StartFlightRecording=filename=.audit/scale/smoke.jfr,settings=.audit/scale/profile.jfc,dumponexit=true,maxsize=64m" -cp "$classpath" qualification.ScaleBenchmark .audit/scale/smoke.csv "$REPETITIONS" "$WORKERS" true "$SIZE" smoke | tee .audit/scale/smoke.log
+            python3 scripts/verify-scale-results.py .audit/scale/smoke.csv --trials "$REPETITIONS" --workers "$WORKERS" --size "$SIZE" --measurement smoke > .audit/scale/smoke-validation.json
           else
             java -Dapi.version=1.44 -XX:ActiveProcessorCount=2 -Xmx768m -cp "$classpath" qualification.ScaleBenchmark .audit/scale/timing.csv "$REPETITIONS" "$WORKERS" false "$SIZE" | tee .audit/scale/timing.log
+            python3 scripts/verify-scale-results.py .audit/scale/timing.csv --trials "$REPETITIONS" --workers "$WORKERS" --size "$SIZE" --measurement timing > .audit/scale/timing-validation.json
             java -Dapi.version=1.44 -XX:ActiveProcessorCount=2 -Xmx768m -cp "$classpath" qualification.ScaleBenchmark .audit/scale/resources.csv "$REPETITIONS" "$WORKERS" true "$SIZE" | tee .audit/scale/resources.log
+            python3 scripts/verify-scale-results.py .audit/scale/resources.csv --trials "$REPETITIONS" --workers "$WORKERS" --size "$SIZE" --measurement resources > .audit/scale/resources-validation.json
           fi
       - name: Verify profile excludes sensitive snapshot events
         if: inputs.mode == 'smoke'

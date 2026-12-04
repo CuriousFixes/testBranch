@@ -57,6 +57,10 @@ public final class ScaleBenchmark {
         environment.setProperty("suiteSize",size);environment.setProperty("migrationCount",Integer.toString(migrationCount));environment.setProperty("smoke",Boolean.toString(smoke));
         try(var stream=Files.newOutputStream(output.resolveSibling(output.getFileName()+".environment.properties"))){environment.store(stream,"Qualification bounds; no credentials");}
         if(free<required)throw new IllegalStateException("Insufficient measured host headroom for duplicated infrastructure: required "+required+", available "+free);
+        long dockerCapacity=org.testcontainers.DockerClientFactory.instance().client().infoCmd().exec().getMemTotal();
+        environment.setProperty("dockerCapacityBytes",Long.toString(dockerCapacity));
+        try(var stream=Files.newOutputStream(output.resolveSibling(output.getFileName()+".environment.properties"))){environment.store(stream,"Qualification bounds; no credentials");}
+        if(dockerCapacity<required)throw new IllegalStateException("Insufficient Docker engine capacity for conservative duplicated-worker bound");
         try (var pg = PostgreSqlTestBranch.builder().start(); var kafka = KafkaTestBranch.builder().start();
              var redis = RedisTestBranch.builder().start(); var cache = redis.acquire("benchmark-image-preparation")) {
             var docker = org.testcontainers.DockerClientFactory.instance().client();
@@ -72,28 +76,40 @@ public final class ScaleBenchmark {
             exercise(owner, workers);
         }
         try (var csv = Files.newBufferedWriter(output)) {
-            csv.write("measurement,mode,size,strategy,trial,workers,provision_ms,workload_ms,cleanup_ms,total_ms,jvm_cpu_ms,max_observed_container_cpu_percent,max_observed_container_memory_bytes,peak_owned_containers,stats_samples,observer_overhead_ms,status,failure_class,owned_leaks\n");
+            csv.write("measurement,mode,size,strategy,trial,workers,provision_ms,workload_ms,cleanup_ms,total_ms,jvm_cpu_ms,max_observed_container_cpu_percent,max_observed_container_memory_bytes,peak_owned_containers,stats_samples,observer_overhead_ms,status,failure_phase,failure_class,owned_leaks\n");
             for (boolean warm : new boolean[]{false, true}) for (int trial=1;trial<=trials;trial++) {
                 List<Strategy> order = new ArrayList<>(List.of(Strategy.values()));
                 Collections.shuffle(order,new Random(4300L+trial+workers*101L+size.hashCode()));
                 for (Strategy strategy : order) {
+                    long trialFree=((com.sun.management.OperatingSystemMXBean)java.lang.management.ManagementFactory.getOperatingSystemMXBean()).getFreeMemorySize();
+                    if(trialFree<required)throw new IllegalStateException("Host headroom fell below the conservative bound before a new owner");
                     Set<String> ids=ConcurrentHashMap.newKeySet(); Harness owner=null; List<Worker> leases=new ArrayList<>();
-                    if(warm){owner=new Harness(strategy,workers,ids);exercise(owner,workers);}
-                    long cpuStart=cpu(),start=System.nanoTime(),provisioned=start,worked=start,cleanupStart=start,done=start,observer=0,cpuDone=cpuStart;
+                    if(warm) {
+                        try { owner=new Harness(strategy,workers,ids);exercise(owner,workers); }
+                        catch(Exception|AssertionError failure) {
+                            if(owner!=null)try{owner.close();}catch(Exception cleanup){failure.addSuppressed(cleanup);}
+                            int unresolved=0;for(String id:ids)try{org.testcontainers.DockerClientFactory.instance().client().inspectContainerCmd(id).exec();unresolved++;}
+                                catch(com.github.dockerjava.api.exception.NotFoundException absent){}
+                            csv.write(String.join(",",smoke?"smoke":measureResources?"resources":"timing","warm-infrastructure",size,strategy.name(),Integer.toString(trial),Integer.toString(workers),
+                                    "NA","NA","NA","NA","NA","NA","NA",Integer.toString(ids.size()),"0","NA","FAIL","warmup",failure.getClass().getName(),Integer.toString(unresolved))+"\n");
+                            csv.flush();throw new IllegalStateException("Unmeasured warmup failed; cleanup attempted and failure row retained",failure);
+                        }
+                    }
+                    long cpuStart=cpu(),start=System.nanoTime(),provisioned=start,workStarted=start,worked=start,cleanupStart=start,done=start,observer=0,cpuDone=cpuStart;
                     Throwable problem=null; int leaks=0;
-                    try(Metrics metrics=new Metrics(ids,measureResources)) {
+                    try(Metrics metrics=new Metrics(ids,measureResources,output.resolveSibling(output.getFileName()+"."+(warm?"warm":"fresh")+"."+strategy+"."+trial+".docker.csv"))) {
                         try {
                             if(!warm) owner=new Harness(strategy,workers,ids);
                             for(int n=0;n<workers;n++)leases.add(owner.acquire(n));
                             metrics.peakCount=Math.max(metrics.peakCount,ids.size()); provisioned=System.nanoTime();metrics.sample();
-                            long workStart=System.nanoTime();work(strategy,leases);worked=System.nanoTime();metrics.sample();cleanupStart=System.nanoTime();
-                            observer=(workStart-provisioned)+(cleanupStart-worked);
+                            workStarted=System.nanoTime();work(strategy,leases);worked=System.nanoTime();metrics.sample();metrics.close();cleanupStart=System.nanoTime();
+                            observer=(workStarted-provisioned)+(cleanupStart-worked);
                         } catch(Exception|AssertionError failure){problem=failure;cleanupStart=System.nanoTime();}
                         finally {
+                            try{metrics.close();}catch(RuntimeException cleanup){if(problem==null)problem=cleanup;else problem.addSuppressed(cleanup);}
                             for(int index=leases.size()-1;index>=0;index--)try{leases.get(index).close();}catch(Exception cleanup){if(problem==null)problem=cleanup;else problem.addSuppressed(cleanup);}
                             if(!warm && owner!=null)try{owner.close();}catch(Exception cleanup){if(problem==null)problem=cleanup;else problem.addSuppressed(cleanup);}
                             done=System.nanoTime();cpuDone=cpu();
-                            try{metrics.close();}catch(RuntimeException cleanup){if(problem==null)problem=cleanup;else problem.addSuppressed(cleanup);}
                             // End-to-end warm timing excludes owner shutdown; still verify destruction for every independent trial.
                             if(warm && owner!=null)try{owner.close();}catch(Exception cleanup){if(problem==null)problem=cleanup;else problem.addSuppressed(cleanup);}
                             for(String id:ids)try{org.testcontainers.DockerClientFactory.instance().client().inspectContainerCmd(id).exec();leaks++;}
@@ -102,9 +118,9 @@ public final class ScaleBenchmark {
                         }
                         if(measureResources && metrics.samples==0 && problem==null)problem=new AssertionError("No Docker metrics collected");
                         String row=String.join(",",smoke?"smoke":measureResources?"resources":"timing",warm?"warm-infrastructure":"fresh-infrastructure",size,strategy.name(),String.valueOf(trial),String.valueOf(workers),
-                                ms(provisioned-start),ms(worked-provisioned),ms(done-cleanupStart),ms(done-start),ms(cpuDone-cpuStart),
+                                ms(provisioned-start),ms(worked-workStarted),ms(done-cleanupStart),ms(done-start),ms(cpuDone-cpuStart),
                                 measureResources?String.format(Locale.ROOT,"%.3f",metrics.maxCpu):"NA",measureResources?Long.toString(metrics.maxMemory):"NA",
-                                Integer.toString(metrics.peakCount),Integer.toString(metrics.samples),ms(observer),problem==null?"PASS":"FAIL",problem==null?"":problem.getClass().getName(),Integer.toString(leaks));
+                                Integer.toString(metrics.peakCount),Integer.toString(metrics.samples),ms(observer),problem==null?"PASS":"FAIL",problem==null?"":"measured-or-cleanup",problem==null?"":problem.getClass().getName(),Integer.toString(leaks));
                         csv.write(row+"\n");csv.flush();System.out.println(row);
                         if(problem!=null)throw new IllegalStateException("Measured attempt failed; raw row retained",problem);
                     }
@@ -220,7 +236,9 @@ public final class ScaleBenchmark {
             Exception first=null;
             for(int n=infrastructure.size()-1;n>=0;n--)try{infrastructure.get(n).close();}catch(Exception e){if(first==null)first=e;else first.addSuppressed(e);}
             for(String id:historicalIds)try{org.testcontainers.DockerClientFactory.instance().client().inspectContainerCmd(id).exec();
-                throw new IllegalStateException("Owned container survived cleanup: "+id);}catch(com.github.dockerjava.api.exception.NotFoundException absent){}
+                var failure=new IllegalStateException("Owned container survived cleanup: "+id);
+                if(first==null)first=failure;else first.addSuppressed(failure);
+            }catch(com.github.dockerjava.api.exception.NotFoundException absent){}
             if(first!=null)throw first;ids.clear();
         }
     }
@@ -274,30 +292,46 @@ public final class ScaleBenchmark {
     }
     }
     private static final class Metrics implements AutoCloseable {
-        final Set<String> ids;
-        final boolean enabled;
+        final Set<String> ids; final boolean enabled; final Path output;
         final ScheduledExecutorService sampler=Executors.newSingleThreadScheduledExecutor();
-        volatile double maxCpu;
-        volatile long maxMemory;
-        volatile int peakCount,samples,samplingFailures;
-        Metrics(Set<String> ids,boolean enabled){this.ids=ids;this.enabled=enabled;if(enabled)sampler.scheduleWithFixedDelay(()->{try{sample();}catch(Exception failure){this.samplingFailures++;}},1,1,TimeUnit.SECONDS);}
+        final List<String> observations=new ArrayList<>(List.of("elapsed_ms,owned_containers,cpu_percent,memory_bytes,host_free_bytes"));
+        final long started=System.nanoTime();
+        volatile double maxCpu; volatile long maxMemory; volatile int peakCount,samples,samplingFailures;
+        private boolean closed;
+        private volatile Exception samplingFailure;
+        Metrics(Set<String> ids,boolean enabled,Path output){this.ids=ids;this.enabled=enabled;this.output=output;
+            if(enabled)sampler.scheduleWithFixedDelay(()->{try{sample();}catch(Exception failure){samplingFailure=failure;samplingFailures++;}},1,1,TimeUnit.SECONDS);
+        }
         synchronized void sample() throws Exception {
             if(!enabled || ids.isEmpty())return;
-            List<String> command=new ArrayList<>(List.of("docker","stats","--no-stream","--format","{{.CPUPerc}},{{.MemUsage}}"));command.addAll(ids);
+            Set<String> expected=Set.copyOf(ids);
+            List<String> command=new ArrayList<>(List.of("docker","stats","--no-stream","--no-trunc","--format","{{.ID}},{{.CPUPerc}},{{.MemUsage}}"));command.addAll(expected);
             Process process=new ProcessBuilder(command).redirectErrorStream(true).start();
-            if(!process.waitFor(5,TimeUnit.SECONDS)){process.destroyForcibly();throw new IllegalStateException("Docker metrics timed out");}
-            double cpu=0;long memory=0;int count=0;
-            for(String line:new String(process.getInputStream().readAllBytes()).split("\\R")){
-                String[] fields=line.split(",");if(fields.length!=2||!fields[0].endsWith("%"))continue;
-                cpu+=Double.parseDouble(fields[0].replace("%",""));memory+=bytes(fields[1].split("/")[0].trim());count++;
-            }
-            if(count>0){maxCpu=Math.max(maxCpu,cpu);maxMemory=Math.max(maxMemory,memory);peakCount=Math.max(peakCount,count);samples++;}
+            try {
+                if(!process.waitFor(5,TimeUnit.SECONDS))throw new IllegalStateException("Docker metrics timed out");
+                String output=new String(process.getInputStream().readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
+                if(process.exitValue()!=0)throw new IllegalStateException("Docker metrics failed: "+output);
+                double cpu=0;long memory=0;Set<String> found=new HashSet<>();
+                for(String line:output.split("\\R")){
+                    String[] fields=line.split(",");
+                    if(fields.length!=3||!fields[1].endsWith("%")||!expected.contains(fields[0])||!found.add(fields[0]))
+                        throw new IllegalStateException("Incomplete or malformed Docker metrics: "+line);
+                    cpu+=Double.parseDouble(fields[1].replace("%",""));memory+=bytes(fields[2].split("/")[0].trim());
+                }
+                if(!found.equals(expected))throw new IllegalStateException("Docker metrics omitted owned container identities");
+                maxCpu=Math.max(maxCpu,cpu);maxMemory=Math.max(maxMemory,memory);peakCount=Math.max(peakCount,found.size());samples++;
+                observations.add(ms(System.nanoTime()-started)+","+found.size()+","+String.format(Locale.ROOT,"%.3f",cpu)+","+memory+","+((com.sun.management.OperatingSystemMXBean)java.lang.management.ManagementFactory.getOperatingSystemMXBean()).getFreeMemorySize());
+            } finally {if(process.isAlive())process.destroyForcibly();}
         }
         static long bytes(String value){String number=value.replaceAll("[^0-9.]","");String unit=value.replaceAll("[0-9. ]","");double scale=switch(unit){case "KiB"->1024;case "MiB"->1024*1024;case "GiB"->1024d*1024*1024;case "kB"->1000;case "MB"->1000000;case "GB"->1000000000;default->1;};return(long)(Double.parseDouble(number)*scale);}
-        @Override public void close(){sampler.shutdown();
+        @Override public void close(){
+            if(closed)return;
+            sampler.shutdown();
             try{if(!sampler.awaitTermination(8,TimeUnit.SECONDS)){sampler.shutdownNow();throw new IllegalStateException("Metrics sampler did not terminate");}}
             catch(InterruptedException interrupted){Thread.currentThread().interrupt();sampler.shutdownNow();throw new IllegalStateException(interrupted);}
-            if(samplingFailures>0)throw new IllegalStateException("Resource sampling failures: "+samplingFailures);
+            try{if(enabled)Files.write(output,observations);}catch(IOException failure){throw new IllegalStateException("Cannot preserve raw resource observations",failure);}
+            closed=true;
+            if(samplingFailures>0)throw new IllegalStateException("Resource sampling failures: "+samplingFailures,samplingFailure);
         }
     }
 }

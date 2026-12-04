@@ -13,6 +13,61 @@ import java.util.concurrent.atomic.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class KafkaFaultIT {
+    @Test void forciblyTerminatedBrokerRecoversTopicIdentityAndRecordsAtAStableOwnedEndpoint() throws Exception {
+        int fixedPort;
+        try (var reservation = new java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1"))) {
+            fixedPort = reservation.getLocalPort();
+        }
+        var docker = DockerClientFactory.instance().client();
+        String id;
+        try (var branch = KafkaTestBranch.builder().configureForTest(container -> container.withCreateContainerCmdModifier(
+                command -> command.getHostConfig().withPortBindings(Arrays.stream(command.getExposedPorts()).map(port ->
+                        new com.github.dockerjava.api.model.PortBinding(port.getPort() == 9092
+                                ? com.github.dockerjava.api.model.Ports.Binding.bindIpAndPort("127.0.0.1", fixedPort)
+                                : com.github.dockerjava.api.model.Ports.Binding.bindIp("127.0.0.1"), port)).toList()))).start()) {
+            id = branch.containerId();
+            try (var peer = branch.acquire("restart-survivor", "records")) {
+                String physical = peer.physicalTopic("records");
+                org.apache.kafka.common.Uuid original;
+                try (Admin admin = admin(peer)) {
+                    original = admin.describeTopics(List.of(physical)).allTopicNames().get(15, TimeUnit.SECONDS).get(physical).topicId();
+                }
+                send(peer);
+                docker.killContainerCmd(id).withSignal("SIGKILL").exec();
+                long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+                while (docker.inspectContainerCmd(id).exec().getState().getRunning() && System.nanoTime() < deadline)
+                    TimeUnit.MILLISECONDS.sleep(25);
+                assertFalse(docker.inspectContainerCmd(id).exec().getState().getRunning());
+                docker.startContainerCmd(id).exec();
+                var restarted = docker.inspectContainerCmd(id).exec();
+                assertEquals(Integer.toString(fixedPort), restarted.getNetworkSettings().getPorts().getBindings()
+                        .get(com.github.dockerjava.api.model.ExposedPort.tcp(9092))[0].getHostPortSpec());
+                try (Admin admin = admin(peer)) {
+                    assertEquals(original, admin.describeTopics(List.of(physical)).allTopicNames().get(15, TimeUnit.SECONDS).get(physical).topicId());
+                }
+                send(peer);
+                var properties = new Properties();
+                properties.put("bootstrap.servers", peer.bootstrapServers()); properties.put("group.id", peer.consumerGroup());
+                properties.put("key.deserializer", org.apache.kafka.common.serialization.StringDeserializer.class.getName());
+                properties.put("value.deserializer", org.apache.kafka.common.serialization.StringDeserializer.class.getName());
+                properties.put("enable.auto.commit", "false");
+                try (var consumer = new org.apache.kafka.clients.consumer.KafkaConsumer<String,String>(properties)) {
+                    var partition = new org.apache.kafka.common.TopicPartition(physical, 0);
+                    consumer.assign(List.of(partition)); consumer.seek(partition, 0);
+                    int records = 0; deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15);
+                    while (records < 2 && System.nanoTime() < deadline) for (var record : consumer.poll(Duration.ofMillis(250))) {
+                        assertEquals("peer-survived", record.value()); records++;
+                    }
+                    assertEquals(2, records);
+                }
+                try (var another = branch.acquire("after-restart", "records")) {
+                    assertNotEquals(physical, another.physicalTopic("records"));
+                }
+            }
+        }
+        assertThrows(com.github.dockerjava.api.exception.NotFoundException.class, () -> docker.inspectContainerCmd(id).exec());
+    }
+
     @Test void realAdministrativeTimeoutDuringPartialCreationRetainsAmbiguityAndPeerOwnership() throws Exception {
         var docker = DockerClientFactory.instance().client();
         var container = new AtomicReference<String>();

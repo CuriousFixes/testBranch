@@ -51,6 +51,7 @@ public final class KafkaTestBranch implements AutoCloseable {
                 Arrays.stream(command.getExposedPorts()).map(port -> new com.github.dockerjava.api.model.PortBinding(
                         com.github.dockerjava.api.model.Ports.Binding.bindIp("127.0.0.1"), port)).toList()));
         try {
+            builder.configureForTest.accept(container);
             container.start();
             bootstrapServers = container instanceof KafkaContainer apache ? apache.getBootstrapServers()
                     : ((ConfluentKafkaContainer) container).getBootstrapServers();
@@ -269,6 +270,7 @@ public final class KafkaTestBranch implements AutoCloseable {
         private Function<Properties, Admin> adminFactory = Admin::create;
         private Supplier<String> topicNames = () -> "tb-topic-" + opaque();
         private Consumer<GenericContainer<?>> stop = GenericContainer::stop;
+        private Consumer<GenericContainer<?>> configureForTest = container -> { };
         public Builder image(String image) { this.image = Objects.requireNonNull(image); return this; }
         public Builder operationTimeout(Duration timeout) {
             Objects.requireNonNull(timeout);
@@ -280,6 +282,7 @@ public final class KafkaTestBranch implements AutoCloseable {
         Builder adminFactory(Function<Properties, Admin> factory) { adminFactory = factory; return this; }
         Builder topicNames(Supplier<String> names) { topicNames = names; return this; }
         Builder stop(Consumer<GenericContainer<?>> action) { stop = action; return this; }
+        Builder configureForTest(Consumer<GenericContainer<?>> action) { configureForTest = Objects.requireNonNull(action); return this; }
         public KafkaTestBranch start() { return new KafkaTestBranch(this); }
     }
 }
