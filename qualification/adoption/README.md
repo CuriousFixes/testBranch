@@ -69,7 +69,7 @@ patched checkout for `adapted`. Give every attempt a new output directory:
 
 ```powershell
 python scripts/observe-adoption-windows.py petclinic original C:/path/to/original .audit/resources-petclinic-original
-python scripts/observe-adoption-windows.py petclinic adapted C:/path/to/patched .audit/resources-petclinic-adapted
+python scripts/observe-adoption-windows.py petclinic adapted C:/path/to/patched .audit/resources-petclinic-adapted --library-artifact-evidence docs/evidence/advanced/windows-artifacts-262.json
 ```
 
 Substitute `jhipster` or `kafka-microservices`. The observer runs the same whole
@@ -82,12 +82,29 @@ zero Docker providers are expected for that setup. Petclinic's original Compose
 configuration uses its PostgreSQL 17.5 service with a unique project and ephemeral
 loopback port. Reuse is disabled for this isolated measurement.
 
+Adapted source must exactly match the versioned patch applied to the pinned
+upstream tree; a private temporary Git index checks it without changing the
+working files or real index. `--library-artifact-evidence` verifies the installed
+eight binary JAR hashes against the supplied build/source inventory. Without
+that option the library source commit is recorded as unknown. The historical
+Windows inventory matches that particular installed build, not an arbitrary
+rebuild; provide your own inventory (`sourceCommit` and `artifacts` entries with
+`artifact` filename and `sha256`) for a new build. `--maven-repository` selects
+and binds the Maven repository being checked. `--image-evidence` supplies a scan
+summary with the `windowsImages` name/imageId list when locally built image
+identities differ from the recorded qualification images.
+
 The observer removes only recorded new full IDs after the Maven command ends,
 rechecking original image/creation/labels. Its Compose network additionally needs
 the recorded ID, project label and no endpoints. Failed/incomplete attempts retain
 their records. Docker's stopped-container `--` display is an end-of-life event
 only after the exact container is observed stopped/absent; it is never a numeric
 sample. Missing metrics while running fail observation.
+Aliases/short IDs and canonical-ID mismatches are rejected before ownership is
+registered. Safety/qualification checks remain enabled under Python optimization.
+Sampler threads and Docker stats children must exit before a pass is recorded.
+Timeouts preserve a running launcher and its records for explicit recovery;
+conditional cleanup does not guarantee cleanup after every failure.
 
 These are single resource passes with observer overhead, separate from earlier
 unprofiled timings. Fresh original worktrees compile sources while adapted

@@ -282,6 +282,26 @@ attempts were independently verified absent afterward. No app/library assertion,
 timeout or behavior was relaxed. [Observer reproduction](../qualification/adoption/README.md)
 documents metric meanings and cleanup provenance.
 
+A subsequent observer review found missing enforcement for manifest aliases/
+canonical IDs, unconfirmed sampler termination and a hardcoded library source
+attribution. All recorded cohort IDs were full IDs; no incorrect deletion was
+observed. The helper now requires canonical 64-hex container IDs, rejects aliases
+before Docker access, confirms sampler threads/children have exited, and keeps
+all safety/qualification checks enabled under Python optimization. Adapted
+working trees must match the pinned patch exactly via a private Git index.
+When an artifact inventory is supplied, all eight installed library binary hashes
+must match it before launch; otherwise source attribution is unknown.
+
+Representative original/adapted Petclinic reruns passed two/three assertions,
+confirmed sampler exit and exact-container absence, and verified the eight
+installed binary artifacts against the `2624f2f` build inventory. Malformed/
+short/alias IDs invoked no Docker command in optimized guard checks; a canonical
+ID mismatch was rejected. A deliberately incorrect artifact inventory was
+rejected before Maven launch. [Hardening evidence](evidence/advanced/observer-hardening.json)
+is separate from the earlier comparison cohort, whose complete and incomplete
+attempts remain retained. Timeout handling preserves live launcher records for
+explicit recovery; it does not guarantee cleanup after every failure.
+
 ## Bounded reliability harness
 
 The [standalone harness](../qualification/reliability/README.md) compiled and
