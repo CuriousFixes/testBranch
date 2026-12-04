@@ -43,7 +43,9 @@ backends and their active/idle/idle-in-transaction states; the sampler's own
 backend is excluded. No SQL text, usernames, passwords or connection strings
 are recorded. Diagnostic failure fails the attempt. These are point samples
 after application work and release, not continuously measured connection peaks
-or Kafka/Redis socket counts. Lease manifests and the secret bootstrap are
+or Kafka/Redis socket counts. Application JDBC uses `DriverManager` independently
+of the server's lease pools; pool size two is not a global server-connection cap.
+Lease manifests and the secret bootstrap are
 deleted on their documented cleanup paths; nonsecret `owner.json` diagnostics
 can remain after graceful owner destruction.
 

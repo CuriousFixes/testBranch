@@ -1,0 +1,232 @@
+{
+  "sourceCommit": "2624f2f69770f7cdf829dc452817540a895cd9da",
+  "complete": true,
+  "workerLifecycles": 120,
+  "elapsedMillis": 269834,
+  "owners": 6,
+  "ownedContainersVerifiedAbsent": 132,
+  "postgresConnectionSamples": [
+    {
+      "phase": "active",
+      "cycle": 1,
+      "elapsedMillis": 13041,
+      "postgresClientConnections": {
+        "total": 2,
+        "active": 0,
+        "idle": 2,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 2
+    },
+    {
+      "phase": "active",
+      "cycle": 1,
+      "elapsedMillis": 42070,
+      "postgresClientConnections": {
+        "total": 2,
+        "active": 0,
+        "idle": 2,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 2
+    },
+    {
+      "phase": "released",
+      "cycle": 1,
+      "elapsedMillis": 45150,
+      "postgresClientConnections": {
+        "total": 0,
+        "active": 0,
+        "idle": 0,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 0
+    },
+    {
+      "phase": "active",
+      "cycle": 2,
+      "elapsedMillis": 57292,
+      "postgresClientConnections": {
+        "total": 2,
+        "active": 0,
+        "idle": 2,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 2
+    },
+    {
+      "phase": "active",
+      "cycle": 2,
+      "elapsedMillis": 86086,
+      "postgresClientConnections": {
+        "total": 2,
+        "active": 0,
+        "idle": 2,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 2
+    },
+    {
+      "phase": "released",
+      "cycle": 2,
+      "elapsedMillis": 89750,
+      "postgresClientConnections": {
+        "total": 0,
+        "active": 0,
+        "idle": 0,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 0
+    },
+    {
+      "phase": "active",
+      "cycle": 3,
+      "elapsedMillis": 100949,
+      "postgresClientConnections": {
+        "total": 2,
+        "active": 0,
+        "idle": 2,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 2
+    },
+    {
+      "phase": "active",
+      "cycle": 3,
+      "elapsedMillis": 129301,
+      "postgresClientConnections": {
+        "total": 2,
+        "active": 0,
+        "idle": 2,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 2
+    },
+    {
+      "phase": "released",
+      "cycle": 3,
+      "elapsedMillis": 132865,
+      "postgresClientConnections": {
+        "total": 0,
+        "active": 0,
+        "idle": 0,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 0
+    },
+    {
+      "phase": "active",
+      "cycle": 4,
+      "elapsedMillis": 145499,
+      "postgresClientConnections": {
+        "total": 2,
+        "active": 0,
+        "idle": 2,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 2
+    },
+    {
+      "phase": "active",
+      "cycle": 4,
+      "elapsedMillis": 173549,
+      "postgresClientConnections": {
+        "total": 2,
+        "active": 0,
+        "idle": 2,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 2
+    },
+    {
+      "phase": "released",
+      "cycle": 4,
+      "elapsedMillis": 177140,
+      "postgresClientConnections": {
+        "total": 0,
+        "active": 0,
+        "idle": 0,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 0
+    },
+    {
+      "phase": "active",
+      "cycle": 5,
+      "elapsedMillis": 189136,
+      "postgresClientConnections": {
+        "total": 2,
+        "active": 0,
+        "idle": 2,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 2
+    },
+    {
+      "phase": "active",
+      "cycle": 5,
+      "elapsedMillis": 217598,
+      "postgresClientConnections": {
+        "total": 2,
+        "active": 0,
+        "idle": 2,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 2
+    },
+    {
+      "phase": "released",
+      "cycle": 5,
+      "elapsedMillis": 221159,
+      "postgresClientConnections": {
+        "total": 0,
+        "active": 0,
+        "idle": 0,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 0
+    },
+    {
+      "phase": "active",
+      "cycle": 6,
+      "elapsedMillis": 233255,
+      "postgresClientConnections": {
+        "total": 2,
+        "active": 0,
+        "idle": 2,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 2
+    },
+    {
+      "phase": "active",
+      "cycle": 6,
+      "elapsedMillis": 261873,
+      "postgresClientConnections": {
+        "total": 2,
+        "active": 0,
+        "idle": 2,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 2
+    },
+    {
+      "phase": "released",
+      "cycle": 6,
+      "elapsedMillis": 265444,
+      "postgresClientConnections": {
+        "total": 0,
+        "active": 0,
+        "idle": 0,
+        "idleInTransaction": 0
+      },
+      "activeOrPendingEntries": 0
+    }
+  ],
+  "rawSha256": "293911241f5140949def561a7f62df166760ed5e4a2f450d7c612ed1e12b63d0",
+  "limits": [
+    "Snapshots after work while leases held and after release; not workload peaks",
+    "Own diagnostic session/background processes excluded",
+    "Pool size is not a global server-connection cap; no Kafka/Redis socket-count qualification"
+  ]
+}

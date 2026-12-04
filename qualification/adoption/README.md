@@ -61,3 +61,36 @@ separate topic contents, not Kafka ACL enforcement. No external Redis
 application was qualified by these experiments.
 
 Detailed execution/failure records: [advanced qualification](../../docs/ADVANCED_QUALIFICATION.md).
+
+## Separate Windows resource observations
+
+Use a fresh clean checkout at the pinned revision for `original`, and a prepared
+patched checkout for `adapted`. Give every attempt a new output directory:
+
+```powershell
+python scripts/observe-adoption-windows.py petclinic original C:/path/to/original .audit/resources-petclinic-original
+python scripts/observe-adoption-windows.py petclinic adapted C:/path/to/patched .audit/resources-petclinic-adapted
+```
+
+Substitute `jhipster` or `kafka-microservices`. The observer runs the same whole
+selected classes, checks fresh XML counts without skips, and samples only Java
+descendants of its Maven command. Working-set sums can double-count shared
+pages; private-memory sums are separate. CPU is last-observed process CPU.
+Docker streams cover exact new IDs matched to expected immutable images and
+creation/provenance. The original payment broker is embedded inside its JVM;
+zero Docker providers are expected for that setup. Petclinic's original Compose
+configuration uses its PostgreSQL 17.5 service with a unique project and ephemeral
+loopback port. Reuse is disabled for this isolated measurement.
+
+The observer removes only recorded new full IDs after the Maven command ends,
+rechecking original image/creation/labels. Its Compose network additionally needs
+the recorded ID, project label and no endpoints. Failed/incomplete attempts retain
+their records. Docker's stopped-container `--` display is an end-of-life event
+only after the exact container is observed stopped/absent; it is never a numeric
+sample. Missing metrics while running fail observation.
+
+These are single resource passes with observer overhead, separate from earlier
+unprofiled timings. Fresh original worktrees compile sources while adapted
+worktrees can reuse outputs, and adapted classes include one extra isolation
+assertion. Separate Java/Docker maxima are not an aligned total peak or a causal
+comparison. See [all attempts and limitations](../../docs/evidence/advanced/external-adoption-resources.json).

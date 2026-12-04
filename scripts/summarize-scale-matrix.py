@@ -55,6 +55,8 @@ raw = {str(p.relative_to(args.artifacts)): hashlib.sha256(p.read_bytes()).hexdig
        for case in sorted(args.artifacts.glob("scale-*-full")) for p in sorted(case.iterdir())
        if p.is_file() and (p.suffix in (".csv", ".properties") or p.name == "docker-environment.json")}
 summary = {"complete": True, "run": args.run, "commit": args.commit,
+           "validatorSha256": hashlib.sha256(validator.read_bytes()).hexdigest(),
+           "summaryScriptSha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
            "rows": sum(r["rows"] for r in reports), "validatedReports": reports,
            "groups": groups, "rawSha256": raw,
            "limits": ["Synthetic Spring/Flyway workloads; workers are threads, not Maven forks",
@@ -63,5 +65,5 @@ summary = {"complete": True, "run": args.run, "commit": args.commit,
                       "Timing and resource passes are separate; observed container maxima exclude unsampled cleanup/JVM/daemon memory",
                       "Results apply to these exact environments and suite sizes; no general speedup claim"]}
 args.output.parent.mkdir(parents=True, exist_ok=True)
-args.output.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+args.output.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
 print(json.dumps({"complete": True, "rows": summary["rows"], "groups": len(groups)}))

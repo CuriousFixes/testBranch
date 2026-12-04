@@ -25,6 +25,8 @@ Each worker starts a complete minimal Spring Boot JDBC/Flyway context, validates
 its history/seed, performs commit/read workloads, and closes that context.
 This is a synthetic Spring application, distinct from the three external
 application tests. It is not a four-strategy benchmark of Petclinic/JHipster.
+It calls provider managers directly and excludes coordinator HTTP/manifests,
+Maven extension discovery, environment adapters and actual fork overhead.
 
 The harness configures one plain Logback backend at JVM startup and disables
 Boot's per-context logging-system configuration with its documented `none`
@@ -41,6 +43,8 @@ worker acquisition, workload/context creation and worker cleanup. CPU is sampled
 at the same measured end boundary. Infrastructure teardown still executes and
 every historical owned container ID is checked absent. Acquisition currently
 remains serial; concurrent worker workloads do not imply concurrent provisioning.
+Server/broker startup is serial too, including the duplicated strategy. This
+does not measure independent forks starting their containers concurrently.
 
 Run `Scale qualification` manually with the desired JSON worker/size lists.
 Full mode runs at least three timing trials and three separate resource trials
@@ -84,3 +88,12 @@ worker, or workers + 2 with sharing), checked against raw observations.
 Sample standard deviation describes these owner repetitions in one
 JVM; it is not an independent-process confidence interval or evidence of a
 general crossover. Preserve raw CSVs and environment identities with the report.
+
+For optional standalone plots, install `qualification/scale/plotting/requirements.txt`
+in a separate Python environment, then run
+`python scripts/plot-scale-results.py <validated-summary.json> <plot-directory>`.
+Timing error bars are sample standard deviations, not confidence intervals.
+Memory plots show observed maxima across the separate resource trials and
+exclude JVM/daemon/Ryuk memory and unsampled cleanup peaks. Exported PNG/SVG
+hashes, plotting version and source-summary hash are retained. Evidence text
+uses LF across checkouts to preserve recorded CSV/SVG byte identities.

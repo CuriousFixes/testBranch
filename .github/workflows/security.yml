@@ -47,6 +47,8 @@ jobs:
             mkdir -p "target/qualification/$module"
             cp "qualification/$module/target/bom.json" "target/qualification/$module/bom.json"
           done
+          mkdir -p target/qualification/plotting
+          cp qualification/scale/plotting/requirements.txt target/qualification/plotting/requirements.txt
       - uses: actions/upload-artifact@v4
         with:
           name: resolved-sbom
@@ -65,7 +67,7 @@ jobs:
     uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
     with:
       download-artifact: resolved-sbom
-      scan-args: --lockfile=bom.json --lockfile=reference/bom.json --lockfile=qualification/concurrency/bom.json --lockfile=qualification/redis/bom.json --lockfile=qualification/reliability/bom.json --lockfile=qualification/scale/bom.json --all-packages
+      scan-args: --lockfile=bom.json --lockfile=reference/bom.json --lockfile=qualification/concurrency/bom.json --lockfile=qualification/redis/bom.json --lockfile=qualification/reliability/bom.json --lockfile=qualification/scale/bom.json --lockfile=qualification/plotting/requirements.txt --all-packages
       fail-on-vuln: true
 
   images:

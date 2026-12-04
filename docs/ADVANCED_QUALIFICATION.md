@@ -3,7 +3,8 @@
 Classification: **EXPERIMENTAL**. Work in progress; unevaluated sections are not passes.
 
 Frozen functional baseline: `959ebaf91f546b344e007087914fbae7e3055742`.
-Current implementation candidate: `63de625783649ab69673458ee4c33a32d8ba1e4d`.
+Current qualification candidate: `2624f2f69770f7cdf829dc452817540a895cd9da` (qualification-only connection instrumentation;
+library Java sources are unchanged since `63de625783649ab69673458ee4c33a32d8ba1e4d`).
 Later evidence/reporting commits are distinguished from implementation changes.
 The request is adversarial qualification and release hardening, not feature expansion.
 Existing evidence remains in [product qualification](PRODUCT_QUALIFICATION.md).
@@ -19,7 +20,7 @@ Existing evidence remains in [product qualification](PRODUCT_QUALIFICATION.md).
 | Mutation/property testing | Initial PIT: 20 killed/4 survived/3 uncovered; strengthened tests: 27/27 default mutants killed; 200 generated histories plus 100 failure-subset cases; 21 core report-listed tests passed |
 | Advanced fault injection | Seven PostgreSQL faults, two Kafka disruption cases and two in-flight real process-kill cases passed; broader matrices remain bounded/incomplete |
 | Profiles and scale benchmarks | Redis/stack JFR and four Linux async-profiler captures executed; corrected 2/4/8-worker SMALL smoke passed; complete size matrix still running |
-| Bounded soak | Linux: 960/960 across 12 owners in 1462.198s; Windows: 120/120 across six owners in 270.978s; earlier guard stops and failed 646/960 Linux attempt retained |
+| Bounded soak | Linux: 960/960 across 12 owners in 1462.198s; Windows: 960/960 across 12 owners in 1577.320s; earlier guard stops and failed 646/960 Linux attempt retained |
 | External adoption | Three pinned independent applications passed 22 original tests after adaptation; three additional peer-isolation checks passed; full upstream suites remain unqualified |
 | Final security/fresh checkout | Clean Linux consumer and 24 artifacts passed at d99fc0d; fixture PATH findings corrected; 66a878d security and 108-test root reactor passed |
 
@@ -206,9 +207,10 @@ These are bounded adoption measurements, not randomized performance comparisons.
 Initial dependency/image/compilation costs differ, PostgreSQL versions differ
 (upstream 17.5/17.4 versus TestBranch 16), and only Petclinic had three comparable
 attempts per setup. No timing difference is attributed solely to TestBranch.
-Application/container peak resource sampling and integration person-hours were
-not measured. The file-level patch census records actual code/configuration
-effort; it is not a claim of measured human setup time.
+The initial experiments did not sample application/container resources; later
+point observations are recorded below. Integration person-hours were not
+measured. The file-level patch census records actual code/configuration effort;
+it is not a claim of measured human setup time.
 
 The original payment tests use Spring's embedded Kafka broker inside the test
 JVM; the adapter replaces it with the owned Docker broker. Its timing comparison
@@ -242,6 +244,43 @@ remain. An earlier research recommendation to run rejection alone was corrected.
 The three extra checks establish the stated sibling isolation properties;
 they do not qualify all upstream tests, concurrent multi-instance deployments,
 custom framework configurations or an external Redis application.
+
+### Separate external-application resource passes
+
+Six Windows resource passes at the pinned upstream revisions passed 22 original
+and 25 adapted assertions (including three peer checks), with zero failures,
+errors or skips. The installed library artifacts came from `2624f2f`. Every
+tracked container was verified absent. The observer samples only Java
+descendants of its launched Maven command and streams the exact new owned
+provider IDs; it never selects resources for deletion by name alone.
+
+| Application | Java working-set sum MiB, original / adapted | Java private-memory sum MiB, original / adapted | Docker observed maximum MiB, original / adapted |
+|---|---:|---:|---:|
+| Petclinic | 686.42 / 731.50 | 734.71 / 781.89 | 74.81 / 80.63 |
+| JHipster | 995.10 / 1045.38 | 1060.21 / 1118.51 | 65.35 / 61.04 |
+| Kafka payment | 570.95 / 483.83 | 648.61 / 562.69 | 0 / 346.70 |
+
+Zero Docker memory in original payment is expected: its broker is embedded in
+the test JVM. Separate observed Java/Docker maxima are not an aligned total
+peak; working-set sums can double-count shared pages. These are one-pass
+observations with collector overhead, differing PostgreSQL versions, fresh
+original compilation versus cached adapted outputs, and an extra adapted peer
+assertion. They do not establish resource savings or attribute a difference
+solely to TestBranch. Observed JVM CPU and Docker CPU are retained in
+[all resource attempts](evidence/advanced/external-adoption-resources.json).
+The JHipster test JVM again used Java 21.0.9 and timezone Asia/Calcutta.
+
+The first two Petclinic resource-collector attempts remain **incomplete** even
+though their three application assertions passed. Windows Docker emitted ANSI
+control codes, lowercase absence errors and a stopped-container `--` display.
+The collector now parses the transport format explicitly and treats that display
+as an end-of-life event only after the exact container is observed stopped or
+absent. Missing metrics while running still fail observation. Partial Java/
+Docker measurements and raw hashes remain recorded; they are not silently pooled
+with complete passes. All seven exact IDs across complete and incomplete app
+attempts were independently verified absent afterward. No app/library assertion,
+timeout or behavior was relaxed. [Observer reproduction](../qualification/adoption/README.md)
+documents metric meanings and cleanup provenance.
 
 ## Bounded reliability harness
 
@@ -331,6 +370,8 @@ rows are preserved. Host headroom is checked per owner and Docker engine capacit
 is also checked. These are conservative planning guards, not capacity proofs.
 All repetitions remain in one JVM; workers are threads with separate contexts,
 not real Maven forks. Three repetitions support exploratory comparisons only.
+The scale harness calls provider managers directly: coordinator HTTP/manifests,
+Maven discovery, environment adapters and actual fork overhead are excluded.
 
 The corrected `d99fc0d` SMALL one-worker smoke passed all eight rows and the
 independent phase/raw-sample validators. Its later 12-case matrix retained all
@@ -444,6 +485,20 @@ handle leak-freedom. Earlier Windows guard stops remain incomplete attempts.
 [Windows evidence](evidence/advanced/soak-windows-63.json) retains all NMT hashes.
 An additional bounded longer Windows attempt is separate from this result.
 
+That longer Windows attempt completed **960/960 lifecycles across 12 owners
+in 1577.320s**, with all 984 exact owned containers verified absent. All closed
+owners had 14 threads; process handles were 519–539 and settled at 524 for
+owners six through twelve. NMT commitment went from 247,396 to 280,552 KiB;
+Code increased 23,172 KiB, heap commitment 5,120 and Metaspace 4,316, while
+Arena Chunk decreased 1,991 KiB. Owners seven through twelve ranged from
+276,123 to 283,892 KiB. Closed-owner heap usage ranged 28,963,296–49,194,488
+bytes. This bounded 26.29-minute observation does not prove leak-freedom or
+general native-memory boundedness. It started from the `63de625` harness and
+does not contain the later connection counters. A separate read-only aggregate
+query ran during it; this is reliability evidence, not a controlled performance
+measurement. [Long Windows evidence](evidence/advanced/long-soak-windows-63.json)
+preserves the NMT/report hashes. Earlier failed and guard-stopped attempts remain.
+
 The earlier soak recorded registries/threads but did not directly count server
 connections. A later qualification-only instrument queries `pg_stat_activity`
 inside the exact owned container, excluding its own backend and recording only
@@ -453,6 +508,42 @@ or leak-bound result. Separate enhanced runs must qualify those sample points.
 No provider lifecycle policy or public API changes. References to manifest
 deletion in the soak mean lease manifests and secret bootstrap cleanup;
 nonsecret owner diagnostics can remain after the owned containers are absent.
+
+The enhanced [Linux run](https://github.com/CuriousFixes/testBranch/actions/runs/47418522524)
+at `2624f2f` then passed **120/120 lifecycles across six owners in 228.187s**,
+with all 132 owned containers verified absent. All 12 held-lease samples had
+two idle client backends; all six post-release samples had zero client backends.
+No idle transactions were observed. The "active" sample label means leases
+are held after application futures finish, not sampling during peak work.
+Workload `DriverManager` connections bypass the lease pools, whose size is not
+a global server cap. [Connection samples](evidence/advanced/connection-soak-linux-262.json)
+retain the exact observations. The candidate's security workflow also passed,
+including zero downloaded CodeQL findings for the new Docker API callback.
+
+The Windows enhanced run separately passed **120/120 lifecycles in 269.834s**
+across six owners and verified all 132 owned containers absent. Its 12 held-lease
+samples likewise had two idle client backends, and all six post-release samples
+had zero; no idle transactions were observed.
+[Windows connection evidence](evidence/advanced/connection-soak-windows-262.json)
+records the point samples. These separate enhanced runs do not add connection
+counters retrospectively to either earlier 960-lifecycle attempt.
+
+The candidate's fresh [Linux consumer](https://github.com/CuriousFixes/testBranch/actions/runs/47419712621)
+again passed nine tests, two forks per phase/eight evidenced workers, executable
+JAR startup and cleanup, using an initially absent Maven repository. All 24
+artifacts were inspected and hashed. A separate Windows artifact-profile build
+completed in 31.494s and inspected the same 24 artifact kinds; its tests were
+disabled and are not counted as test passes. Candidate artifact records are
+[Linux](evidence/advanced/262-clean-artifacts.json),
+[consumer](evidence/advanced/262-clean-consumer-summary.json) and
+[Windows](evidence/advanced/windows-artifacts-262.json).
+
+Optional static plot tooling pins its 11 resolved Python plotting dependencies.
+An OSV scan covered all 11 and reported zero vulnerable packages;
+[plotting scan evidence](evidence/advanced/plotting-security.json) records input/
+report hashes. Python/pip themselves are outside that dependency inventory.
+The security workflow now includes that explicit requirements file alongside
+the six Maven BOMs; configuration alone is not a CI execution result.
 
 The fresh [Linux consumer at 63de625](https://github.com/CuriousFixes/testBranch/actions/runs/47414459023)
 again used an initially absent Maven repository, passed all nine tests, evidenced
