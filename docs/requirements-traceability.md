@@ -1,6 +1,6 @@
 # Requirements traceability
 
-Classification: **EXPERIMENTAL**. December 3, 2026. Final test/CI totals belong in PRODUCT_QUALIFICATION.md; implementation alone does not establish qualification.
+Classification: **EXPERIMENTAL**. The table below preserves the December 3, 2026 baseline. Later adversarial qualification is recorded in the dated increment below and [ADVANCED_QUALIFICATION.md](ADVANCED_QUALIFICATION.md); implementation alone does not establish qualification.
 
 | Audit requirement | Implementation / verification source | Remaining boundary |
 |---|---|---|
@@ -22,3 +22,15 @@ Classification: **EXPERIMENTAL**. December 3, 2026. Final test/CI totals belong 
 Liquibase is implemented and tested in the existing PostgreSQL sample; the new independent consumer additionally exercises it with Kafka/Redis. It is not classified as blocked by absence of a migration adapter.
 
 PostgreSQL/Kafka sharing across actual Maven forks is distinct from manually launched Java-process evidence. Root report counts exclude expected-failure Invoker builds and do not double-count harness-internal test executions.
+
+## December 5 adversarial increment
+
+| Requirement | Executed evidence | Remaining boundary |
+|---|---|---|
+| Models/concurrency/mutations | Two bounded TLC models and six negative controls; two JCStress cases; 27/27 scoped PIT mutants; generated lifecycle histories | No Java refinement/liveness proof or Lincheck result |
+| Real faults | Seven PostgreSQL and two Kafka fault cases; worker/owner killed while real database provisioning was in flight | Lost-DDL acknowledgement containment only; stable-port Kafka fixture; no automatic SIGKILL recovery or complete fault matrix |
+| Repeatability | 1,250 Redis connection lifecycles; independent 1,000-socket PostgreSQL diagnostic; Linux 960-lifecycle and Windows 120-lifecycle mixed-provider soaks | Original Windows protocol failures unresolved; earlier Linux release failure at 646/960 remains failed/unexplained |
+| Profiling/scale | JFR and four Linux async-profiler captures; corrected SMALL smoke at 2/4/8 workers | Sample units/observer overhead documented; repeated full size matrix pending; no general speedup |
+| Independent adoption | Three pinned OSS applications, 22 retained original tests plus three sibling-isolation checks; saved/reapplied patches | Selected suites only; external Redis app and production deployments unqualified |
+| Security/artifacts | 66a878d OSV six inventories, four exact CI image scans and zero CodeQL findings; separate four Windows image rescans; clean Linux consumer and 24 artifacts at d99fc0d | Point-in-time scope; no Central publication authorized |
+| Reactor | 66a878d: 31 Surefire + 77 Failsafe root tests and separate nine-test consumer; zero failures/errors/listed skips | Expected-failure Invoker tests and property-generated cases are separate |

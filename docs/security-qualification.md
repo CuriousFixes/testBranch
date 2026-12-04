@@ -2,6 +2,19 @@
 
 Classification remains **EXPERIMENTAL**. These are executed, point-in-time results with report timestamps below, not a claim of universal security.
 
+December 5 advanced qualification: [security run 47411085233](https://github.com/CuriousFixes/testBranch/actions/runs/47411085233)
+at `66a878d` passed all gates, including zero CodeQL findings after replacing
+two relative Docker CLI invocations in the process-fault fixture with Docker
+API calls. OSV additionally scanned the standalone concurrency/Redis/reliability/
+scale inventories (5/36/47/71 packages). Independent local scans checked all
+six BOM package counts against OSV output and found zero vulnerable packages.
+Four exact Windows images were rescanned December 4–5, also with zero findings.
+[Advanced scan evidence](evidence/advanced/security-66.json) records separate
+Windows/CI image identities, timestamps and report hashes. The dated December 3
+results below remain historical. The four standalone qualification modules are
+now also compiled for CodeQL; external adoption-app dependencies remain outside
+this scan scope.
+
 ## Maven dependencies
 
 CycloneDX 2.9.1 resolved the reactor including test/provided scopes. OSV-Scanner 2.7.1 scanned the explicit aggregate BOM, rather than relying on POM scanning that excludes test dependencies.

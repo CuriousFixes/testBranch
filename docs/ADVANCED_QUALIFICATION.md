@@ -3,6 +3,8 @@
 Classification: **EXPERIMENTAL**. Work in progress; unevaluated sections are not passes.
 
 Frozen functional baseline: `959ebaf91f546b344e007087914fbae7e3055742`.
+Current implementation candidate: `63de625783649ab69673458ee4c33a32d8ba1e4d`.
+Later evidence/reporting commits are distinguished from implementation changes.
 The request is adversarial qualification and release hardening, not feature expansion.
 Existing evidence remains in [product qualification](PRODUCT_QUALIFICATION.md).
 
@@ -16,10 +18,10 @@ Existing evidence remains in [product qualification](PRODUCT_QUALIFICATION.md).
 | Java concurrency | JCStress: two tests, 28 configurations, 38,339,820 acceptable observations, zero forbidden outcomes/errors on Windows |
 | Mutation/property testing | Initial PIT: 20 killed/4 survived/3 uncovered; strengthened tests: 27/27 default mutants killed; 200 generated histories plus 100 failure-subset cases; 21 core report-listed tests passed |
 | Advanced fault injection | Seven PostgreSQL faults, two Kafka disruption cases and two in-flight real process-kill cases passed; broader matrices remain bounded/incomplete |
-| Profiles and scale benchmarks | 140-second Redis JFR recorded thread churn/allocation samples; whole-stack profiles and expanded scale experiments pending |
-| Bounded soak | Linux: 120/120 allocations, six owners, 247.345s; Windows: two-allocation smoke plus 20-allocation cycle, larger attempts stopped by host-headroom guard |
+| Profiles and scale benchmarks | Redis/stack JFR and four Linux async-profiler captures executed; corrected 2/4/8-worker SMALL smoke passed; complete size matrix still running |
+| Bounded soak | Linux: 960/960 across 12 owners in 1462.198s; Windows: 120/120 across six owners in 270.978s; earlier guard stops and failed 646/960 Linux attempt retained |
 | External adoption | Three pinned independent applications passed 22 original tests after adaptation; three additional peer-isolation checks passed; full upstream suites remain unqualified |
-| Final security/fresh checkout | Clean Linux consumer and 24 artifacts passed at d99fc0d; new fixture PATH findings corrected locally; final security rerun pending |
+| Final security/fresh checkout | Clean Linux consumer and 24 artifacts passed at d99fc0d; fixture PATH findings corrected; 66a878d security and 108-test root reactor passed |
 
 ## Scope and safeguards
 
@@ -253,7 +255,7 @@ reports are `.audit/soak/windows-smoke.json` and
 [Initial reliability evidence](evidence/advanced/reliability-initial.json)
 preserves measured samples, counts and raw-report hashes. Standalone harness
 dependencies and Java sources have been added to OSV/CodeQL workflow scope;
-their actual scanner outcomes remain pending the new workflow execution.
+their actual scanner outcomes were subsequently inspected at `66a878d` below.
 
 The inspected [Linux run at affd1ac](https://github.com/CuriousFixes/testBranch/actions/runs/47362033816)
 then completed **120/120 allocations across six owners in 247.345s**. This
@@ -290,8 +292,8 @@ containers absent before the guard stopped the next owner. It remains
 
 The new scale harness compiles and its Windows memory guard was exercised
 (3 GiB required for one duplicated worker; approximately 2.14 GiB available).
-Its 1/2/4/8-worker, three-size Flyway/Spring comparisons remain pending actual
-Linux execution. Generated migration histories and the Spring application
+Its initial 1/2/4/8-worker, three-size Flyway/Spring comparisons awaited actual
+Linux execution; failed and corrected attempts are recorded below. Generated migration histories and the Spring application
 are synthetic; external-application timings above remain a separate scope.
 
 The first Linux one-worker SMALL smoke completed all eight fresh/warm strategy
@@ -309,7 +311,7 @@ accounting validator fails that old CSV. The column is corrected to start after
 the explicit sample; fresh/warm phase sums must match total within rounding.
 The queued full matrix was cancelled before execution to apply that correction.
 An earlier dispatch with damaged JSON quoting failed before creating jobs.
-Neither is counted as a measured trial. Corrected smoke/full runs remain pending.
+Neither is counted as a measured trial. Later corrected smoke/full attempts are recorded below.
 
 A read-only secondary methodology review additionally found unprotected warmup
 cleanup and acceptance of partial/nonzero Docker sampling output. Warmup now
@@ -334,7 +336,13 @@ The correction selects Boot's documented `LoggingSystem=none` JVM setting before
 logger initialization and supplies one standard Logback configuration for all
 strategies. Context startup remains concurrent; no sleep/retry is added. Failed
 rows now use `NA` for incomplete phase timings rather than misleading negative
-durations. Corrected multiworker execution is still required.
+durations. The corrected [SMALL smoke](https://github.com/CuriousFixes/testBranch/actions/runs/47411150906)
+then passed eight rows each at 2, 4 and 8 workers, with independent phase and
+raw-sample validators and zero recorded owned-container leaks. The runner's
+Docker engine had 15.61 GiB and four CPUs; the controlling JVM used two CPUs.
+This differs from the Windows laptop. JFR and explicit observation overhead
+(12.5–77.7% of total time) make these functional/resource smoke results unsuitable
+for timing conclusions. The full corrected matrix is a separate attempt.
 
 The longer [960-allocation attempt](https://github.com/CuriousFixes/testBranch/actions/runs/47369449759)
 failed at **646/960 after 837.940s** with coordinator HTTP 503. This is an
@@ -342,11 +350,26 @@ unexpected cleanup failure in `CoordinatorClient.release`, not a completed soak.
 not expose its provider exception; the cause remains unresolved. The successful
 120-allocation evidence does not supersede this failed attempt.
 
+The separate [instrumented Linux attempt](https://github.com/CuriousFixes/testBranch/actions/runs/47411158052)
+at `66a878d` subsequently completed **960/960 worker lifecycles across 12
+owners in 1462.198s**, with 984 exact owned containers verified absent. Every
+closed-owner sample had 13 threads and 60 file descriptors. NMT commitment
+was 245,477 KiB after owner one and 281,500 KiB after owner twelve; its largest
+delta was Code +23,617 KiB, followed by heap commitment +5,120 and Metaspace
++4,783 KiB. Arena Chunk decreased 320 KiB. Owners seven through twelve ranged
+from 280,074 to 284,693 KiB, ending 202 KiB above owner seven. This is observed
+late-run stabilization over a bounded 24.37-minute attempt, not proof of native
+memory boundedness. Closed-owner heap usage ranged 29,519,408–43,496,392 bytes.
+[Long-run evidence](evidence/advanced/long-soak-linux-66.json) retains every
+native-report hash. The previous release HTTP 503 did not recur and its cause
+remains unresolved; this later pass does not erase it.
+
 At `d99fc0d`, OSV and all four image gates passed, but CodeQL reported two
 relative Docker CLI invocations in the new process-fault fixture. They have
 been replaced with Docker API exec callbacks, removing host PATH resolution
 and the fixture's Docker CLI prerequisite. Both corrected process tests passed
-locally; a new CodeQL execution is required before clearing that gate.
+locally. The subsequent [security run](https://github.com/CuriousFixes/testBranch/actions/runs/47411085233)
+at `66a878d` passed; its downloaded CodeQL SARIF contains zero findings.
 
 The [clean Linux consumer run](https://github.com/CuriousFixes/testBranch/actions/runs/47369457370)
 used an initially absent Maven repository, generated/inspected 24 library
@@ -364,6 +387,82 @@ soak timings/memory evidence. Tool provenance is the pinned upstream asset
 SHA-256 `1e79ed54d8952889a2e74f993d22ee925e3322460d4f37a2ed95bfb88585da36`;
 the Linux archive hash was independently checked locally. Captured profiles
 are not themselves a general performance or leak-freedom result.
+
+The original HTML uses sample-count units: CPU 422, wall 25,860, allocation
+227 and lock 309. Allocation counts are not allocated bytes, and lock counts
+are not wait durations. CPU sampling is sparse and includes JIT compilation;
+wall stacks are largely unresolved libc frames. The four sequential captures
+observe different workload stages. They do not justify a production concurrency
+change. A separate opt-in direct-provider probe compares one and two acquisition
+calls without changing the coordinator's serialized lifecycle policy.
+
+### Bounded provisioning decision
+
+The [Linux direct-provider experiment](https://github.com/CuriousFixes/testBranch/actions/runs/47414066804)
+at `63de625` passed all 24 cases: three fresh-owner repetitions for each of
+1/2/4/8 workers and request concurrency one/two. It validated 90 measured
+worker lifecycles plus 24 warmups, distinct identities and seed/cache state,
+empty provider registries and 162 exact owned-container absence checks.
+[Raw worker timings and summary](evidence/advanced/provisioning-linux-63.json)
+retain provider timing and batch dispersion.
+
+| Workers | Mean batch, concurrency 1 (ms) | Mean batch, concurrency 2 (ms) | Mean individual acquisition, 1 / 2 (ms) |
+|---:|---:|---:|---:|
+| 1 | 402.318 | 430.224 | 401.937 / 429.424 |
+| 2 | 686.884 | 582.526 | 343.219 / 499.078 |
+| 4 | 1235.408 | 998.155 | 308.719 / 454.003 |
+| 8 | 2485.925 | 1929.862 | 310.655 / 450.260 |
+
+This small prepared-baseline experiment shows shorter multiworker batches
+alongside longer individual acquisitions. It excludes Spring startup, Kafka
+publishing/consumption and coordinator transitions; provider manager locks are
+unchanged. Three repetitions in one JVM do not establish a general gain or
+justify replacing the coordinator's serialized ownership policy. The production
+architecture remains unchanged. The Windows counterpart remains incomplete:
+seven cases passed before the next case's headroom guard stopped allocation.
+Missing paired cases support no Windows performance comparison.
+
+### Windows soak and clean-consumer follow-up
+
+After measured host headroom recovered, a new Windows attempt at `63de625`
+completed **120/120 worker lifecycles across six owners in 270.978s** and
+verified all 132 exact owned container IDs absent. Closed-cycle thread counts
+were 15–16 and process handles 524–546; initial pre-warmup values were 7 and
+333. NMT committed memory rose from 224,791 to 250,842 KiB from owner one to
+six: Code +15,450, Metaspace +4,364, heap commitment +3,072 and Arena Chunk
++1,339 KiB. This short run does not clear native-memory growth or establish
+handle leak-freedom. Earlier Windows guard stops remain incomplete attempts.
+[Windows evidence](evidence/advanced/soak-windows-63.json) retains all NMT hashes.
+An additional bounded longer Windows attempt is separate from this result.
+
+The fresh [Linux consumer at 63de625](https://github.com/CuriousFixes/testBranch/actions/runs/47414459023)
+again used an initially absent Maven repository, passed all nine tests, evidenced
+two forks per phase/eight distinct workers, started the executable JAR and
+verified session cleanup. All 24 binary/source/Javadoc artifacts were inspected
+and hashed; [artifact evidence](evidence/advanced/63-clean-artifacts.json) and
+[consumer evidence](evidence/advanced/63-clean-consumer-summary.json) preserve
+those outcomes. Artifact-only builds are excluded from test totals.
+
+## Inspected candidate gates and scan scope
+
+At `66a878d622b3401c4c93c18f0a3b335443ccc3a2`, the
+[Maven run](https://github.com/CuriousFixes/testBranch/actions/runs/47411084472)
+passed 31 Surefire and 77 Failsafe root tests: **108 total, zero failures,
+errors or report-listed skips**. The independent consumer separately passed
+four Surefire and five Failsafe tests. Expected-failure Invoker consumers and
+generated property trials are excluded from these totals.
+[Report hashes and counts](evidence/advanced/reactor-66.json) preserve scope.
+
+The inspected security workflow passed OSV, four freshly built exact images
+and CodeQL. Independent local OSV scans of its resolved test-inclusive BOMs
+covered reactor 194, reference 130, concurrency 5, Redis probe 36, reliability
+47 and scale 71 packages, each with zero vulnerable packages. Inventories
+overlap and must not be added as unique dependencies. All four exact Windows
+images were also rescanned on December 4–5 with zero findings.
+[Scan identities, timestamps and hashes](evidence/advanced/security-66.json)
+separate Windows images from distinct CI builds. External adoption applications,
+host/Maven/plugin/native-tool security and custom images are outside this scope.
+These are point-in-time scanner results, not absence-of-vulnerability proofs.
 
 ## Executed abstract and implementation checks
 

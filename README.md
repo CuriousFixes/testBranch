@@ -70,7 +70,7 @@ python scripts/summarize-test-reports.py
 
 Checks cover providers, independent JVMs, actual Maven consumers at fork counts 2/4, deliberate test/process failures, combined Spring contexts, generated lifecycle cases and real Redis Toxiproxy disruption. Expected failing consumer builds are separate from root reactor reports.
 
-[Qualification](docs/PRODUCT_QUALIFICATION.md) records counts/CI. [Security](docs/security-qualification.md) records scanner scope and image identities. [Benchmarks](docs/benchmarks-full-stack.md) include raw results and uncertainty; no general speedup is claimed.
+[Qualification](docs/PRODUCT_QUALIFICATION.md) records the earlier functional baseline. [Advanced qualification](docs/ADVANCED_QUALIFICATION.md) records adversarial faults, models, concurrency/mutation checks, profiles, soak attempts and external adoption, including failed and incomplete attempts. [Security](docs/security-qualification.md) records scanner scope and image identities. [Benchmarks](docs/benchmarks-full-stack.md) include the earlier raw results and uncertainty; no general speedup is claimed.
 
 Measured two-worker workload on Windows/Docker Desktop, five timing trials per mode (mean seconds):
 

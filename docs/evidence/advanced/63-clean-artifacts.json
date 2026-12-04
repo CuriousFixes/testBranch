@@ -1,0 +1,122 @@
+[
+  {
+    "artifact": "testbranch-core/target/testbranch-core-0.1.0-SNAPSHOT.jar",
+    "sha256": "97a52e0dac930228b940de77bad72b08c3bc25deaf47929ff4af21ddc92a80ad",
+    "bytes": 9903
+  },
+  {
+    "artifact": "testbranch-core/target/testbranch-core-0.1.0-SNAPSHOT-sources.jar",
+    "sha256": "21c6d5713698a6f5794f0b6d5c196f4e6bc897c9c4981dd91b1584eb303f0543",
+    "bytes": 4411
+  },
+  {
+    "artifact": "testbranch-core/target/testbranch-core-0.1.0-SNAPSHOT-javadoc.jar",
+    "sha256": "77ac85b3fca975491fa3e41c9a7d9e0c0a8194cdf7b66d89119c98a527975c11",
+    "bytes": 127123
+  },
+  {
+    "artifact": "testbranch-postgres/target/testbranch-postgres-0.1.0-SNAPSHOT.jar",
+    "sha256": "d70de382e3a457d64287ec00a27d4347fa5f310324ad4431edda0e476141f87d",
+    "bytes": 26794
+  },
+  {
+    "artifact": "testbranch-postgres/target/testbranch-postgres-0.1.0-SNAPSHOT-sources.jar",
+    "sha256": "d31c071ab5405e4fd45262a67e45def693f035e5eb6efc45b7c2f1c0dfa78fae",
+    "bytes": 11931
+  },
+  {
+    "artifact": "testbranch-postgres/target/testbranch-postgres-0.1.0-SNAPSHOT-javadoc.jar",
+    "sha256": "cad103fb91b94e3d1908eaf58cea87287fc1b3046768a81835202e02c402c9c3",
+    "bytes": 113317
+  },
+  {
+    "artifact": "testbranch-kafka/target/testbranch-kafka-0.1.0-SNAPSHOT.jar",
+    "sha256": "e878253164ac242b3747d10c50e2c8c55d355a16f0228dc8c091205f40fbfe8b",
+    "bytes": 21919
+  },
+  {
+    "artifact": "testbranch-kafka/target/testbranch-kafka-0.1.0-SNAPSHOT-sources.jar",
+    "sha256": "7e2b13e6e46d024ad3a59f079932e5ad5592bd253a4add66d874d8fb943d6138",
+    "bytes": 9914
+  },
+  {
+    "artifact": "testbranch-kafka/target/testbranch-kafka-0.1.0-SNAPSHOT-javadoc.jar",
+    "sha256": "377929af2ff73160502a6e78460760a93da5428deec1030f2f418341779f2692",
+    "bytes": 113403
+  },
+  {
+    "artifact": "testbranch-redis/target/testbranch-redis-0.1.0-SNAPSHOT.jar",
+    "sha256": "4eb212aa725704101782b079b6fc6d6f896c85351374133e9a167f7136f7da99",
+    "bytes": 17196
+  },
+  {
+    "artifact": "testbranch-redis/target/testbranch-redis-0.1.0-SNAPSHOT-sources.jar",
+    "sha256": "c173de369acfd83fb562fdf5e60d73057b960d1d3a1414b64563f063137bd9d8",
+    "bytes": 8409
+  },
+  {
+    "artifact": "testbranch-redis/target/testbranch-redis-0.1.0-SNAPSHOT-javadoc.jar",
+    "sha256": "35659bb5573d4630c786be9d740ad04556b6f57c57a203c2b53bafc829b80ea5",
+    "bytes": 113302
+  },
+  {
+    "artifact": "testbranch-coordinator/target/testbranch-coordinator-0.1.0-SNAPSHOT.jar",
+    "sha256": "20397f83b1a142721c27c5d0bde4fb826940283bd5af32afc9229fbcf89976db",
+    "bytes": 50844
+  },
+  {
+    "artifact": "testbranch-coordinator/target/testbranch-coordinator-0.1.0-SNAPSHOT-sources.jar",
+    "sha256": "71067bafbb8fb4b966d2b9b0a7de0021a10f9306fafd19d15854309f02226567",
+    "bytes": 18250
+  },
+  {
+    "artifact": "testbranch-coordinator/target/testbranch-coordinator-0.1.0-SNAPSHOT-javadoc.jar",
+    "sha256": "19ebaaca7504b0ec50c83116ffa72ab06b2d34f98702c4c3b435b51edd12cb83",
+    "bytes": 143877
+  },
+  {
+    "artifact": "testbranch-junit5/target/testbranch-junit5-0.1.0-SNAPSHOT.jar",
+    "sha256": "c01c56672a8b1b8ffde27f0aad6f9f07da73d446d880cc8e4f6bd858d6585557",
+    "bytes": 12023
+  },
+  {
+    "artifact": "testbranch-junit5/target/testbranch-junit5-0.1.0-SNAPSHOT-sources.jar",
+    "sha256": "c9f92f2ce205dcb67db829d09776e37066d1b36c21697d99e9e00a18f0ea1936",
+    "bytes": 5992
+  },
+  {
+    "artifact": "testbranch-junit5/target/testbranch-junit5-0.1.0-SNAPSHOT-javadoc.jar",
+    "sha256": "4f138dc1bd4a73c50f5d0bf77175effe089a5f51bdf9ee646b5b64c98169b85b",
+    "bytes": 99484
+  },
+  {
+    "artifact": "testbranch-spring-boot/target/testbranch-spring-boot-0.1.0-SNAPSHOT.jar",
+    "sha256": "7e2c8a034ad002572f300da38c1e6f90ad2edfb9e08326c34c4c9c3d265ac927",
+    "bytes": 18033
+  },
+  {
+    "artifact": "testbranch-spring-boot/target/testbranch-spring-boot-0.1.0-SNAPSHOT-sources.jar",
+    "sha256": "ea5a4038c148b916bda8c2b681f30118448a53aadecd0dd63580d8b8b4de2660",
+    "bytes": 8906
+  },
+  {
+    "artifact": "testbranch-spring-boot/target/testbranch-spring-boot-0.1.0-SNAPSHOT-javadoc.jar",
+    "sha256": "57d66db1b3512a73e09c03ebdc306a5a10fd8793510dce29319cba87033cf1ac",
+    "bytes": 109617
+  },
+  {
+    "artifact": "testbranch-maven-extension/target/testbranch-maven-extension-0.1.0-SNAPSHOT.jar",
+    "sha256": "361aa13fddd85861c702bbfbdcfd6715b6058d0755f878137be4b56ee6590343",
+    "bytes": 6479
+  },
+  {
+    "artifact": "testbranch-maven-extension/target/testbranch-maven-extension-0.1.0-SNAPSHOT-sources.jar",
+    "sha256": "e1455a55a287a7bc6f13ae8867909f73ca6ab8fbed8a1c6a59d58768ee9a1804",
+    "bytes": 4436
+  },
+  {
+    "artifact": "testbranch-maven-extension/target/testbranch-maven-extension-0.1.0-SNAPSHOT-javadoc.jar",
+    "sha256": "a01997e5b7d3c2d66f19ab7e0fb00dc3071301b449580b3d904e3c0de70d6c5a",
+    "bytes": 96427
+  }
+]

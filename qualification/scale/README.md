@@ -72,3 +72,12 @@ row and aborts; missing or failed trials cannot pass the CSV validator.
 Default Kafka heaps/images and normal provider behavior are retained. Spring
 and client startup remain part of workload time. Synthetic scope and a small
 number of independent trials constrain conclusions.
+
+After downloading every artifact from a full run, use
+`python scripts/summarize-scale-matrix.py <artifact-directory> <summary.json> --run <run-id> --commit <source-sha>`.
+This revalidates every expected timing/resource trial and raw sample before
+writing descriptive means, sample standard deviations, medians and ranges.
+It fails on missing/failed trials and does not pool smoke or earlier failed
+attempts. Sample standard deviation describes these owner repetitions in one
+JVM; it is not an independent-process confidence interval or evidence of a
+general crossover. Preserve raw CSVs and environment identities with the report.
