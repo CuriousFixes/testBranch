@@ -57,3 +57,15 @@ authentication payload or admin password is recorded. Independent failed
 iterations remain counted as failures; later attempts do not retry that lease.
 This is diagnostic instrumentation, not a correction for either unresolved
 Windows protocol-establishment failure.
+
+`ProvisioningProbe <new-output-directory> 3 1,2,4,8` evaluates direct provider
+calls with one versus two acquisition requests in flight. It records individual
+PostgreSQL/Kafka/Redis and total acquisition/cleanup latencies plus batch time,
+verifies distinct resource identities, seed data, Redis contents and empty
+provider registries, then verifies exact owned-container absence. Each trial
+starts a new shared infrastructure set, warms one lease, and randomizes mode
+order. This is a small prepared baseline, one JVM, and provider provisioning
+only: it excludes Spring startup, Kafka publishing/consumption and coordinator
+throughput. Existing Kafka/Redis manager serialization is retained. A request
+concurrency bound is not a claim of physically parallel Redis startup. No
+production concurrency policy or architecture changes are made by this probe.
