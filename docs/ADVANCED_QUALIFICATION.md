@@ -17,7 +17,7 @@ Existing evidence remains in [product qualification](PRODUCT_QUALIFICATION.md).
 | Mutation/property testing | Initial PIT: 20 killed/4 survived/3 uncovered; strengthened tests: 27/27 default mutants killed; 200 generated histories plus 100 failure-subset cases; 21 core report-listed tests passed |
 | Advanced fault injection | Six PostgreSQL faults passed, including bounded connection exhaustion and container restart; shutdown compensation defect fixed; broader matrix pending |
 | Profiles and scale benchmarks | 140-second Redis JFR recorded thread churn/allocation samples; whole-stack profiles and expanded scale experiments pending |
-| Bounded soak | Windows two-allocation smoke passed; full 120-allocation attempt stopped before allocation by host-headroom guard; Linux execution pending |
+| Bounded soak | Linux: 120/120 allocations, six owners, 247.345s; Windows: two-allocation smoke plus 20-allocation cycle, larger attempts stopped by host-headroom guard |
 | External adoption | Three pinned independent applications passed 22 original tests after adaptation; three additional peer-isolation checks passed; full upstream suites remain unqualified |
 | Final security/fresh checkout | Pending exact final candidate |
 
@@ -230,6 +230,45 @@ reports are `.audit/soak/windows-smoke.json` and
 preserves measured samples, counts and raw-report hashes. Standalone harness
 dependencies and Java sources have been added to OSV/CodeQL workflow scope;
 their actual scanner outcomes remain pending the new workflow execution.
+
+The inspected [Linux run at affd1ac](https://github.com/CuriousFixes/testBranch/actions/runs/47362033816)
+then completed **120/120 allocations across six owners in 247.345s**. This
+includes 480 committed Kafka messages, per-worker PostgreSQL commit/rollback
+and Redis checks, 120 duplicate requests and 120 stale-request rejections.
+All 132 exact owned container IDs were verified absent at the final boundary.
+After each closed owner, thread count was 13 and open file descriptors 60;
+the initial pre-warmup values were 6 and 51. Active/pending entries were empty
+after each pair. The startup delta and short duration preclude a leak-freedom
+claim. Heap/NMT measurements remain sampled and NMT is not total process RSS.
+See [Linux/raw Windows follow-up evidence](evidence/advanced/soak-linux.json).
+
+Tracked native committed memory grew from 231,648 KiB after owner one to
+263,213 KiB after owner six. Category inspection attributes the largest deltas
+to Code (+14,586 KiB), Arena Chunk (+8,935 KiB), Metaspace (+4,388 KiB) and Java
+heap commitment (+2,048 KiB); Thread grew 8 KiB. JIT/class loading are plausible
+contributors, but the unexplained arena growth and short horizon prevent
+clearing native-memory growth as bounded. A longer controlled run is still
+needed; stable thread/descriptor counts alone are insufficient.
+
+At `affd1ac`, the [expanded security run](https://github.com/CuriousFixes/testBranch/actions/runs/47362034619)
+completed OSV (including the three standalone qualification dependency sets),
+four exact image scans and CodeQL (including standalone sources). CodeQL's
+first attempt failed during dependency resolution with Maven Central HTTP 429,
+before analysis; its failed-job rerun succeeded. Neither attempt is hidden.
+The [Maven run](https://github.com/CuriousFixes/testBranch/actions/runs/47362033608)
+also completed successfully. New scale sources/dependencies require their own
+subsequent security execution.
+
+A second Windows full-target attempt, started after measured host headroom
+recovered, completed one cycle/20 allocations and verified all 22 owned
+containers absent before the guard stopped the next owner. It remains
+**incomplete at 20/120**, not a full Windows soak pass. No guard was relaxed.
+
+The new scale harness compiles and its Windows memory guard was exercised
+(3 GiB required for one duplicated worker; approximately 2.14 GiB available).
+Its 1/2/4/8-worker, three-size Flyway/Spring comparisons remain pending actual
+Linux execution. Generated migration histories and the Spring application
+are synthetic; external-application timings above remain a separate scope.
 
 ## Executed abstract and implementation checks
 

@@ -1,0 +1,82 @@
+name: Scale qualification
+on:
+  workflow_dispatch:
+    inputs:
+      workers:
+        description: JSON worker-count list; 16 requires measured headroom
+        default: '[1,2,4,8]'
+        required: true
+      sizes:
+        description: JSON suite-size list
+        default: '["SMALL","MEDIUM","LARGE"]'
+        required: true
+      repetitions:
+        description: Independent repetitions (at least 3 outside smoke)
+        default: '3'
+        required: true
+      mode:
+        type: choice
+        description: Full timing/resource qualification or explicitly labelled smoke
+        options: [full, smoke]
+        default: full
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        workers: ${{ fromJSON(inputs.workers) }}
+        size: ${{ fromJSON(inputs.sizes) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B -ntp -DskipTests -Dinvoker.skip=true install
+      - run: mvn -B -ntp -f qualification/scale/pom.xml package dependency:build-classpath -Dmdep.outputFile=target/probe-classpath.txt
+      - name: Record environment and generate sanitized JFR configuration
+        run: |
+          mkdir -p .audit/scale
+          free -b > .audit/scale/host-memory.txt
+          docker info --format '{{json .}}' | python3 -c 'import sys,json;d=json.load(sys.stdin);print(json.dumps({k:d[k] for k in ["ServerVersion","NCPU","MemTotal","OperatingSystem","Architecture"]}))' > .audit/scale/docker-environment.json
+          python3 scripts/create-safe-jfr.py .audit/scale/profile.jfc
+      - name: Run independent randomized fresh and warm comparisons
+        env:
+          WORKERS: ${{ matrix.workers }}
+          SIZE: ${{ matrix.size }}
+          REPETITIONS: ${{ inputs.repetitions }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          classpath="qualification/scale/target/classes:$(cat qualification/scale/target/probe-classpath.txt)"
+          if [ "$MODE" = smoke ]; then
+            java -Dapi.version=1.44 -XX:ActiveProcessorCount=2 -Xmx768m "-XX:StartFlightRecording=filename=.audit/scale/smoke.jfr,settings=.audit/scale/profile.jfc,dumponexit=true,maxsize=64m" -cp "$classpath" qualification.ScaleBenchmark .audit/scale/smoke.csv "$REPETITIONS" "$WORKERS" true "$SIZE" smoke | tee .audit/scale/smoke.log
+          else
+            java -Dapi.version=1.44 -XX:ActiveProcessorCount=2 -Xmx768m -cp "$classpath" qualification.ScaleBenchmark .audit/scale/timing.csv "$REPETITIONS" "$WORKERS" false "$SIZE" | tee .audit/scale/timing.log
+            java -Dapi.version=1.44 -XX:ActiveProcessorCount=2 -Xmx768m -cp "$classpath" qualification.ScaleBenchmark .audit/scale/resources.csv "$REPETITIONS" "$WORKERS" true "$SIZE" | tee .audit/scale/resources.log
+          fi
+      - name: Verify profile excludes sensitive snapshot events
+        if: inputs.mode == 'smoke'
+        run: |
+          jfr summary .audit/scale/smoke.jfr > .audit/scale/jfr-summary.txt
+          jfr print --json --events jdk.InitialEnvironmentVariable,jdk.InitialSystemProperty,jdk.SystemProcess .audit/scale/smoke.jfr > .audit/scale/sensitive-events.json
+          python3 -c 'import json;d=json.load(open(".audit/scale/sensitive-events.json"));assert not d["recording"]["events"]'
+      - uses: actions/upload-artifact@v4
+        if: success() && inputs.mode == 'smoke'
+        with:
+          name: profile-${{ matrix.workers }}-${{ matrix.size }}
+          path: .audit/scale/smoke.jfr
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scale-${{ matrix.workers }}-${{ matrix.size }}-${{ inputs.mode }}
+          path: |
+            .audit/scale/
+            !.audit/scale/*.jfr
+          if-no-files-found: error
