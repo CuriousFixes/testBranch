@@ -1,0 +1,166 @@
+# Advanced adversarial qualification
+
+Classification: **EXPERIMENTAL**. Work in progress; unevaluated sections are not passes.
+
+Frozen functional baseline: `959ebaf91f546b344e007087914fbae7e3055742`.
+The request is adversarial qualification and release hardening, not feature expansion.
+Existing evidence remains in [product qualification](PRODUCT_QUALIFICATION.md).
+
+## Execution ledger
+
+| Area | Actual state |
+|---|---|
+| Independent baseline reproduction | Frozen 959ebaf Windows reactor passed: 24 Surefire + 66 Failsafe tests, 10 Invoker scenarios, all 11 projects; 7m39s |
+| Redis failure investigation | 1,250 successful connection lifecycles across four attempts; one attempt incomplete after a Toxiproxy control refusal; original protocol error remains unreproduced/unresolved |
+| Abstract model checking | TLC completed 56,674 coordinator and 121 ledger states; six intended negative-control counterexamples detected |
+| Java concurrency | JCStress: two tests, 28 configurations, 38,339,820 acceptable observations, zero forbidden outcomes/errors on Windows |
+| Mutation/property testing | Initial PIT: 20 killed/4 survived/3 uncovered; strengthened tests: 27/27 default mutants killed; 200 generated histories plus 100 failure-subset cases; 21 core report-listed tests passed |
+| Advanced fault injection | Existing seams inspected; additional executions pending |
+| Profiles and scale benchmarks | 140-second Redis JFR recorded thread churn/allocation samples; whole-stack profiles and expanded scale experiments pending |
+| Bounded soak | Pending |
+| External adoption | Three pinned independent repositories acquired and inspected; actual integrations/tests pending |
+| Final security/fresh checkout | Pending exact final candidate |
+
+## Scope and safeguards
+
+Windows 11, 16 GB host RAM and Docker Desktop Linux engine with approximately
+7.41 GiB available to Docker. Large configurations require measured headroom;
+16-worker full duplication is not automatically safe on this machine.
+Only test-owned handles/IDs may be destroyed. No upstream repository writes or
+Maven Central publication are authorized. Retain unresolved diagnostics.
+
+Models establish properties of their bounded abstractions, not of Java, Docker,
+HTTP, filesystem permissions or external providers. Physical provisioning that
+was already in flight may finish after shutdown begins and then compensate;
+the coordinator model checks absence of successful late publication.
+
+## Tool provenance
+
+TLC: TLA+ tools stable release 1.7.4 from the upstream release asset,
+SHA-256 `936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88`.
+The upstream asset API supplies no digest; this hash records the HTTPS-downloaded
+binary identity rather than an independently authenticated upstream checksum.
+JCStress 0.16, PIT 1.30.2 and PIT JUnit 5 plugin 1.2.3 were resolved from Maven
+Central metadata. Selection/download is not execution evidence.
+
+## Executed Redis investigation
+
+The 500 ms command timeout is unchanged. No acquisition retry or arbitrary
+sleep was added. Each actual manager iteration creates a dedicated server,
+checks its `run_id` through the client and inside the owned container, then
+releases it. Concurrent startup is bounded to two managers. Separate direct
+RESP2/RESP3 clients and Toxiproxy fragmentation exercise protocol initialization.
+
+| Attempt | Successful connections | Completion | Outcome |
+|---|---:|---|---|
+| Initial matrix | 400 | Complete, 1m55.085s | 100 manager + 100 RESP2 + 100 RESP3 + 100 fragmented RESP3 |
+| Fixed-port matrix | 325 of 425 | **Incomplete** | 100 manager + 25 same-port starts + 200 direct clients; control API refused toxic creation |
+| Focused proxy run | 100 | Complete, 42.515s | Fragmented RESP3; zero connection failures |
+| Profiled matrix | 425 | Complete, 2m20.190s | Full matrix including 25 same-port starts; zero connection failures |
+
+Across the two fixed-port attempts, 48 successive reuses of a previously
+test-owned port were observed and client/container Redis identities matched.
+The original `Invalid first byte: 5` was not reproduced. These successes do
+not establish a root cause or clear its unresolved classification.
+
+The control refusal is a distinct unresolved infrastructure failure. Its
+original pre-teardown server logs were lost; this is an evidence gap, not
+evidence of a healthy proxy. The harness now records proxy logs, Docker state,
+image/port metadata, and incomplete status before teardown. A focused run
+and the later complete run passed without retrying failed POSTs.
+
+Primary source inspection found zero slicer size variation explicitly supported
+and tested, and no control-port substitution between proxy creation and toxic
+creation. The pinned server can log a failed HTTP listener while its main
+process remains alive; container-running status alone is insufficient.
+[Slicer implementation](https://github.com/Shopify/toxiproxy/blob/3ccd6a79cbc6c6a72b884d295ad314b75cdf3962/toxics/slicer.go),
+[server lifecycle](https://github.com/Shopify/toxiproxy/blob/3ccd6a79cbc6c6a72b884d295ad314b75cdf3962/cmd/server/server.go).
+
+[Attempt counts, stage counts and raw-report hashes](evidence/advanced/redis-investigation.json)
+preserve the incomplete attempt. Raw reports remain under `.audit/advanced-redis`.
+Three subsequent complete Windows Redis-provider runs passed: 14 tests per run,
+zero failures/errors/skips. Repeated full candidate reactors are still pending.
+
+## Executed abstract and implementation checks
+
+[TLC results](evidence/advanced/models.json) include the exact binary identity,
+state counts and intended invariant violations. Models/configurations and
+[assumptions](../qualification/models/README.md) are versioned separately.
+They establish bounded abstract safety only, with no Java refinement or
+liveness proof. Model mutations are separate from PIT mutations.
+
+[JCStress results](evidence/advanced/jcstress.json) record 31,542,991 close/close
+and 6,796,829 close/retry observations, all acceptable. Configurations exercise
+interpreter/C1/C2 combinations with two CPU slots, one fork, five 100 ms
+iterations, affinity disabled and bounded JVM heaps. This is probabilistic
+implementation stress evidence, not a linearizability proof.
+
+[PIT before/after results](evidence/advanced/mutation.json) retain the initial
+survivors. Missing assertions covered original/suppressed acquisition and
+cleanup errors, unresolved-resource diagnostics, shared exception instances,
+typed/legacy lease identity and registry size. New tests killed the seven
+previously surviving/uncovered mutations. No production behavior changed.
+The result covers 27 default mutations in `WorkerEnvironment*` with PIT's
+default compiler/record filters; it does not qualify every mutation operator,
+Docker provider, coordinator or external application.
+
+The added jqwik property compares up to 100-operation histories against an
+independent retained-ledger state model (failure toggles, cleanup, retries and
+observations), including final recovery. Core Surefire executed 21 report-listed
+tests with zero failures/errors/skips. Generated trials are not additional
+JUnit report-listed tests.
+
+## Initial performance profile
+
+[JFR summary](evidence/advanced/redis-jfr.json): 140 seconds, 5,245 thread starts,
+5,227 thread ends, and 4,109 allocation samples. Lettuce I/O/executor thread
+names account for 4,668 starts. This supports investigating per-lease client
+resource churn; it does not establish a leak or the original protocol fault's
+cause. Allocation weights are sampled estimates. No Java monitor-enter events
+were recorded in this scenario, which does not establish absence of contention.
+
+Environment-variable, initial-system-property and system-process events were
+explicitly disabled and verified absent before retaining the JFR. The raw
+recording is `.audit/advanced-redis/probe-profile.jfr`; no whole-stack or Spring
+performance conclusion is supported yet.
+
+## Reproduction of this increment
+
+Use Java 21 and the Windows Docker variables in AGENTS.md. Commands are from
+the repository root unless a working directory is explicitly given.
+
+```powershell
+mvn --batch-mode --no-transfer-progress clean verify
+python scripts/summarize-test-reports.py
+$qualificationTools=Join-Path $env:TEMP 'testbranch-advanced-tools'
+New-Item -ItemType Directory -Path $qualificationTools -Force | Out-Null
+Invoke-WebRequest -UseBasicParsing 'https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar' -OutFile (Join-Path $qualificationTools 'tla2tools-1.7.4.jar')
+python scripts/check-ownership-models.py --jar "$env:TEMP/testbranch-advanced-tools/tla2tools-1.7.4.jar"
+mvn -B -ntp -pl testbranch-core -Pmutation test org.pitest:pitest-maven:mutationCoverage
+mvn -B -ntp install -DskipTests "-Dinvoker.skip=true"
+mvn -B -ntp -f qualification/concurrency/pom.xml package
+java -Xmx256m -jar qualification/concurrency/target/ledger-jcstress.jar -m quick -c 2 -f 1 -fsm 1 -iters 5 -time 100 -hs 128 -af NONE -r .audit/jcstress -t 'qualification.*'
+mvn -B -ntp -f qualification/redis/pom.xml package dependency:build-classpath "-Dmdep.outputFile=target/probe-classpath.txt"
+$probeClasspath=(Join-Path (Get-Location) 'qualification/redis/target/classes')+';'+(Get-Content qualification/redis/target/probe-classpath.txt -Raw).Trim()
+java '-Dapi.version=1.44' '-Dtestbranch.qualification.toxiproxyImage=sha256:75f09dda546d6a74a9125cd548265a351042f20538eb8bb4db362cccc56adb0c' -Xmx512m -cp $probeClasspath io.curiousfixes.testbranch.redis.RedisLifecycleProbe .audit/advanced-redis/reproduction.json 100
+```
+
+The last command uses the exact local sidecar image from the baseline security
+qualification. Other machines build the versioned Toxiproxy Dockerfile and pass
+their resulting immutable image ID; image identity/security scope must be recorded
+separately. `.github/workflows/advanced.yml` contains the Linux procedure and
+uploads full reports. Its configuration is not proof of Linux execution until
+the exact CI run is inspected.
+
+For a fresh machine, build the sidecar before the last command and substitute
+its returned ID instead of assuming the local baseline image exists:
+
+```powershell
+docker build --tag testbranch/toxiproxy-qualification:local testbranch-redis/src/test/resources/testbranch/images/toxiproxy
+$proxyImage=(docker image inspect --format '{{.Id}}' testbranch/toxiproxy-qualification:local).Trim()
+java '-Dapi.version=1.44' "-Dtestbranch.qualification.toxiproxyImage=$proxyImage" -Xmx512m -cp $probeClasspath io.curiousfixes.testbranch.redis.RedisLifecycleProbe .audit/advanced-redis/fresh-machine.json 100
+```
+
+References: [TLA+ upstream](https://github.com/tlaplus/tlaplus),
+[JCStress upstream](https://github.com/openjdk/jcstress),
+[PIT Maven configuration](https://pitest.org/quickstart/maven/).

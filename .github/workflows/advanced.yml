@@ -1,0 +1,54 @@
+name: Advanced qualification
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bounded-qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Install the frozen API artifacts locally
+        run: mvn -B -ntp -DskipTests -Dinvoker.skip=true install
+      - name: Check abstract models and intended counterexamples
+        run: |
+          mkdir -p .audit/tools
+          curl --fail --location --retry 0 https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar -o .audit/tools/tla2tools.jar
+          python3 scripts/check-ownership-models.py --jar .audit/tools/tla2tools.jar
+      - name: Mutation and generated-history qualification
+        run: mvn -B -ntp -pl testbranch-core -Pmutation test org.pitest:pitest-maven:mutationCoverage
+      - name: Build the Java concurrency tests
+        run: mvn -B -ntp -f qualification/concurrency/pom.xml package
+      - name: Run bounded JCStress configurations
+        working-directory: qualification/concurrency/target
+        run: java -Xmx256m -jar ledger-jcstress.jar -m quick -c 2 -f 1 -fsm 1 -iters 5 -time 100 -hs 128 -af NONE -r "$GITHUB_WORKSPACE/.audit/jcstress" -t 'qualification.*'
+      - name: Build the Redis investigation harness
+        run: mvn -B -ntp -f qualification/redis/pom.xml package dependency:build-classpath -Dmdep.outputFile=target/probe-classpath.txt
+      - name: Build the exact Toxiproxy sidecar
+        run: docker build --tag testbranch/toxiproxy-qualification:local testbranch-redis/src/test/resources/testbranch/images/toxiproxy
+      - name: Run the connection matrix without acquisition retries
+        run: |
+          mkdir -p .audit/advanced-redis
+          proxy_image=$(docker image inspect --format '{{.Id}}' testbranch/toxiproxy-qualification:local)
+          classpath="qualification/redis/target/classes:$(cat qualification/redis/target/probe-classpath.txt)"
+          java -Dapi.version=1.44 -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -Dsun.net.client.defaultConnectTimeout=3000 -Dsun.net.client.defaultReadTimeout=3000 "-Dtestbranch.qualification.toxiproxyImage=$proxy_image" -Xmx512m -cp "$classpath" io.curiousfixes.testbranch.redis.RedisLifecycleProbe .audit/advanced-redis/linux.json 100
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: advanced-qualification
+          path: |
+            .audit/tlc/
+            .audit/jcstress/
+            .audit/advanced-redis/
+            qualification/concurrency/target/jcstress-results-*.bin.gz
+            testbranch-core/target/pit-reports/
+            testbranch-core/target/surefire-reports/
+          if-no-files-found: error

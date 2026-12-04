@@ -1,0 +1,38 @@
+[
+  {
+    "run": 1,
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "xml_report_hashes": {
+      "TEST-io.curiousfixes.testbranch.redis.RedisNetworkIT.xml": "13cc1eec899c90168f7be2ba56a130137ac5224bb8fdf93cc58aa9aae4ac03f5",
+      "TEST-io.curiousfixes.testbranch.redis.RedisOwnershipIT.xml": "6233e9fdb336366ca54f89f24b852d87a6a44f57c26b82ebec62f3a53946993b",
+      "TEST-io.curiousfixes.testbranch.redis.RedisTestBranchIT.xml": "e68826803ba61a744fa1585c7d6a70448645c527ed33e6adecccb8ef70be3258"
+    }
+  },
+  {
+    "run": 2,
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "xml_report_hashes": {
+      "TEST-io.curiousfixes.testbranch.redis.RedisNetworkIT.xml": "a232593b2766c5b8775bae45508f97a21bdb7910283ef116b32ea2c9c24cb4cf",
+      "TEST-io.curiousfixes.testbranch.redis.RedisOwnershipIT.xml": "84bc2ef5c268ad1d3f5e83a53c5ea0e5331e18d8b282b22810b759ba9ba36e6d",
+      "TEST-io.curiousfixes.testbranch.redis.RedisTestBranchIT.xml": "fcbf2611cea74bcfa7bbdb53c06b5629e5f8021716adcc0cc8ac41744c86f6b3"
+    }
+  },
+  {
+    "run": 3,
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "xml_report_hashes": {
+      "TEST-io.curiousfixes.testbranch.redis.RedisNetworkIT.xml": "d29ee1ea86b3ff4e7211eab2fbaf0c0d4b9de2a7ecd2d10b15fec031883af491",
+      "TEST-io.curiousfixes.testbranch.redis.RedisOwnershipIT.xml": "4f8254b7a532d8f2d8e79477cd4abdc89cb826c7face5403ca21ad1e0cf5fcab",
+      "TEST-io.curiousfixes.testbranch.redis.RedisTestBranchIT.xml": "77387dd134c212148fac18784acec446e3d9e3ce984548196e69d74e68c00c5f"
+    }
+  }
+]

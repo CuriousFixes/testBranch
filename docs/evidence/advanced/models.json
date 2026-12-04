@@ -1,0 +1,85 @@
+{
+  "tlc_sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+  "cases": [
+    {
+      "case": "coordinator",
+      "model": "CoordinatorOwnership",
+      "passed": true,
+      "exit_code": 0,
+      "expected_counterexample": null,
+      "log_sha256": "c033f0f7178dcd64c0f06e65f76222568484b3c75abbdd713a10f6a5e5f4ed2d",
+      "states_generated": 220346,
+      "distinct_states": 56674
+    },
+    {
+      "case": "ledger",
+      "model": "ResourceLedger",
+      "passed": true,
+      "exit_code": 0,
+      "expected_counterexample": null,
+      "log_sha256": "897dc59fe14dcf29b4884ce535c7ccceb28fb355c1380d3605ebe94e3926d2f7",
+      "states_generated": 127,
+      "distinct_states": 121
+    },
+    {
+      "case": "bad-release",
+      "model": "CoordinatorOwnership",
+      "passed": true,
+      "exit_code": 12,
+      "expected_counterexample": "NoUnauthorizedRelease",
+      "log_sha256": "3e83057809cf398ed70a668dee42302a91e47dbd26d52ee538b992fedb8bafef",
+      "states_generated": 1852,
+      "distinct_states": 1027
+    },
+    {
+      "case": "late-publication",
+      "model": "CoordinatorOwnership",
+      "passed": true,
+      "exit_code": 12,
+      "expected_counterexample": "NoPublicationAfterShutdown",
+      "log_sha256": "0b0d4299bea185f6a219d6dee52546668cad85c46abd1f07e802ed474243d557",
+      "states_generated": 2044,
+      "distinct_states": 1068
+    },
+    {
+      "case": "stale-identity",
+      "model": "CoordinatorOwnership",
+      "passed": true,
+      "exit_code": 12,
+      "expected_counterexample": "SingleIdentity",
+      "log_sha256": "e420d08aac4277a82188d821e12fc7d684b47899f634f805666ca654baf66dd7",
+      "states_generated": 732,
+      "distinct_states": 452
+    },
+    {
+      "case": "lost-coordinator-handle",
+      "model": "CoordinatorOwnership",
+      "passed": true,
+      "exit_code": 12,
+      "expected_counterexample": "PreserveUnresolved",
+      "log_sha256": "e8094e7ab84dc5b43a88620b8c61b970c86d64d89bbfa1f4e5709d139ba61cd7",
+      "states_generated": 473,
+      "distinct_states": 319
+    },
+    {
+      "case": "lost-ledger-handle",
+      "model": "ResourceLedger",
+      "passed": true,
+      "exit_code": 12,
+      "expected_counterexample": "RetainFailedHandles",
+      "log_sha256": "16c549085b874b79cecb7126f035dd23c72a80b3140f5d607976ae1ee90b74d7",
+      "states_generated": 9,
+      "distinct_states": 9
+    },
+    {
+      "case": "repeated-successful-cleanup",
+      "model": "ResourceLedger",
+      "passed": true,
+      "exit_code": 12,
+      "expected_counterexample": "SuccessfulCloseOnce",
+      "log_sha256": "cd5b12e23edb6851d5107232c46f898b6b191bc7d7536c68ba9997f4efcd4570",
+      "states_generated": 84,
+      "distinct_states": 50
+    }
+  ]
+}

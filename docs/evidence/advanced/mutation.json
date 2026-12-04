@@ -1,0 +1,61 @@
+{
+  "initial": {
+    "counts": {
+      "KILLED": 20,
+      "SURVIVED": 4,
+      "NO_COVERAGE": 3
+    },
+    "xml_sha256": "9364c12c2c567b2deaa4a7911dc11ce9a4da7f51f0a344b606770238f0a2e65a",
+    "not_killed": [
+      {
+        "status": "SURVIVED",
+        "method": "acquire",
+        "line": "24",
+        "description": "removed call to io/curiousfixes/testbranch/core/WorkerEnvironment$WorkerEnvironmentException::addSuppressed"
+      },
+      {
+        "status": "SURVIVED",
+        "method": "close",
+        "line": "75",
+        "description": "negated conditional"
+      },
+      {
+        "status": "SURVIVED",
+        "method": "close",
+        "line": "75",
+        "description": "removed call to java/lang/Exception::addSuppressed"
+      },
+      {
+        "status": "SURVIVED",
+        "method": "close",
+        "line": "82",
+        "description": "removed call to io/curiousfixes/testbranch/core/WorkerEnvironment$WorkerEnvironmentException::addSuppressed"
+      },
+      {
+        "status": "NO_COVERAGE",
+        "method": "lease",
+        "line": "35",
+        "description": "replaced return value with null for io/curiousfixes/testbranch/core/WorkerEnvironment::lease"
+      },
+      {
+        "status": "NO_COVERAGE",
+        "method": "lease",
+        "line": "38",
+        "description": "replaced return value with null for io/curiousfixes/testbranch/core/WorkerEnvironment::lease"
+      },
+      {
+        "status": "NO_COVERAGE",
+        "method": "leaseCount",
+        "line": "40",
+        "description": "replaced int return with 0 for io/curiousfixes/testbranch/core/WorkerEnvironment::leaseCount"
+      }
+    ]
+  },
+  "strengthened": {
+    "counts": {
+      "KILLED": 27
+    },
+    "xml_sha256": "7a4436c889909968f0fb5089955a0b4d5e4f9dad6c6f385b7e383e03acc50ba0",
+    "not_killed": []
+  }
+}
