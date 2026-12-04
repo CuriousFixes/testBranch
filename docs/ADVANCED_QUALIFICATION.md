@@ -17,7 +17,7 @@ Existing evidence remains in [product qualification](PRODUCT_QUALIFICATION.md).
 | Mutation/property testing | Initial PIT: 20 killed/4 survived/3 uncovered; strengthened tests: 27/27 default mutants killed; 200 generated histories plus 100 failure-subset cases; 21 core report-listed tests passed |
 | Advanced fault injection | Six PostgreSQL faults passed, including bounded connection exhaustion and container restart; shutdown compensation defect fixed; broader matrix pending |
 | Profiles and scale benchmarks | 140-second Redis JFR recorded thread churn/allocation samples; whole-stack profiles and expanded scale experiments pending |
-| Bounded soak | Pending |
+| Bounded soak | Windows two-allocation smoke passed; full 120-allocation attempt stopped before allocation by host-headroom guard; Linux execution pending |
 | External adoption | Three pinned independent applications passed 22 original tests after adaptation; three additional peer-isolation checks passed; full upstream suites remain unqualified |
 | Final security/fresh checkout | Pending exact final candidate |
 
@@ -68,6 +68,16 @@ original pre-teardown server logs were lost; this is an evidence gap, not
 evidence of a healthy proxy. The harness now records proxy logs, Docker state,
 image/port metadata, and incomplete status before teardown. A focused run
 and the later complete run passed without retrying failed POSTs.
+
+The later PostgreSQL establishment failure's exact message comes from JDBC
+42.7.12's unexpected SSL negotiation byte branch, rather than its socket I/O
+exception branch ([pinned driver source](https://github.com/pgjdbc/pgjdbc/blob/REL42.7.12/pgjdbc/src/main/java/org/postgresql/core/v3/ConnectionFactoryImpl.java#L624-L658)).
+The failing byte was not captured. A new diagnostic probe completed 20
+independent PostgreSQL container lifecycles and 1,000 unauthenticated SSLRequest
+sockets in 56.587s on Windows: zero failure events, followed by successful
+baseline initialization in every container. This does not identify a cause
+or establish a common cause with Redis. Raw per-socket byte/port records are
+`.audit/postgres-connections/windows.json`.
 
 Primary source inspection found zero slicer size variation explicitly supported
 and tested, and no control-port substitution between proxy creation and toxic
@@ -137,6 +147,18 @@ zero failures/errors/skips**, in 1m16s. The intermittent establishment failure
 remains unresolved; a passing rerun does not erase it or establish a connection
 to the earlier Redis protocol error.
 
+Kafka's new partial-creation experiment pauses the exact owned broker before
+the second topic request. A real administrative timeout occurs; compensation
+cannot clear the ambiguous request while the broker is paused. After unpause,
+the pre-existing peer retains its immutable topic ID and can publish. The
+failed request remains stale/tracked until private broker destruction, after
+which the registry is empty and the exact broker ID is absent. The new test
+passed in 13.220s (successful Maven reactor: 18.334s). An initial test-helper
+configuration failed before fault injection because its API timeout was below
+Kafka's default request timeout; both helper bounds are now explicit. This
+does not qualify broker termination/restart or the complete Kafka fault matrix.
+See [Kafka fault evidence](evidence/advanced/kafka-faults.json).
+
 ## Independent external application experiments
 
 Three independent pinned applications now have executed local adaptations.
@@ -185,6 +207,29 @@ remain. An earlier research recommendation to run rejection alone was corrected.
 The three extra checks establish the stated sibling isolation properties;
 they do not qualify all upstream tests, concurrent multi-instance deployments,
 custom framework configurations or an external Redis application.
+
+## Bounded reliability harness
+
+The [standalone harness](../qualification/reliability/README.md) compiled and
+passed a Windows smoke execution: one owner, two allocations, transactional
+PostgreSQL/Kafka work, Redis operations, duplicate/stale request checks, empty
+active/pending registry after release and absence of all four exact owned
+containers after shutdown. Duration 22.530s; this is a smoke check, not a soak.
+Heap/thread/Windows handle counts, NMT output and exact owned Docker stats
+were recorded. Active observed container memory was approximately 424 MiB
+in that sample; these observations are not peak measurements or leak proof.
+
+The subsequent six-owner/120-allocation Windows attempt was **incomplete**:
+the 1280 MiB host-headroom guard stopped it before any allocation. Its JSON
+records zero of 120 allocations and a failing exit. No user's processes were
+stopped and the guard was not relaxed to force a run. Linux CI has a separate
+bounded-soak job; configuration alone is not execution evidence. Windows raw
+reports are `.audit/soak/windows-smoke.json` and
+`.audit/soak/windows-full/summary.json`.
+[Initial reliability evidence](evidence/advanced/reliability-initial.json)
+preserves measured samples, counts and raw-report hashes. Standalone harness
+dependencies and Java sources have been added to OSV/CodeQL workflow scope;
+their actual scanner outcomes remain pending the new workflow execution.
 
 ## Executed abstract and implementation checks
 

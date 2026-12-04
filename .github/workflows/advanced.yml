@@ -52,3 +52,33 @@ jobs:
             testbranch-core/target/pit-reports/
             testbranch-core/target/surefire-reports/
           if-no-files-found: error
+  bounded-soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Install exact candidate artifacts
+        run: mvn -B -ntp -DskipTests -Dinvoker.skip=true install
+      - name: Build the bounded mixed-provider harness
+        run: mvn -B -ntp -f qualification/reliability/pom.xml package dependency:build-classpath -Dmdep.outputFile=target/probe-classpath.txt
+      - name: Run six owner lifecycles and 120 worker allocations
+        run: |
+          classpath="qualification/reliability/target/classes:$(cat qualification/reliability/target/probe-classpath.txt)"
+          java -Dapi.version=1.44 -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -XX:ActiveProcessorCount=2 -XX:NativeMemoryTracking=summary -Xmx384m -cp "$classpath" qualification.BoundedSoak .audit/soak/linux.json 6 10
+      - name: Probe PostgreSQL connection establishment independently
+        run: |
+          classpath="qualification/reliability/target/classes:$(cat qualification/reliability/target/probe-classpath.txt)"
+          java -Dapi.version=1.44 -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -XX:ActiveProcessorCount=2 -Xmx256m -cp "$classpath" qualification.PostgresConnectionProbe .audit/postgres-connections/linux.json 20
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bounded-reliability
+          path: |
+            .audit/soak/
+            .audit/postgres-connections/
+          if-no-files-found: error
