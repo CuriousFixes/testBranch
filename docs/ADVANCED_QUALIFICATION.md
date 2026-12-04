@@ -19,7 +19,7 @@ Existing evidence remains in [product qualification](PRODUCT_QUALIFICATION.md).
 | Profiles and scale benchmarks | 140-second Redis JFR recorded thread churn/allocation samples; whole-stack profiles and expanded scale experiments pending |
 | Bounded soak | Linux: 120/120 allocations, six owners, 247.345s; Windows: two-allocation smoke plus 20-allocation cycle, larger attempts stopped by host-headroom guard |
 | External adoption | Three pinned independent applications passed 22 original tests after adaptation; three additional peer-isolation checks passed; full upstream suites remain unqualified |
-| Final security/fresh checkout | Pending exact final candidate |
+| Final security/fresh checkout | Clean Linux consumer and 24 artifacts passed at d99fc0d; new fixture PATH findings corrected locally; final security rerun pending |
 
 ## Scope and safeguards
 
@@ -320,6 +320,44 @@ rows are preserved. Host headroom is checked per owner and Docker engine capacit
 is also checked. These are conservative planning guards, not capacity proofs.
 All repetitions remain in one JVM; workers are threads with separate contexts,
 not real Maven forks. Three repetitions support exploratory comparisons only.
+
+The corrected `d99fc0d` SMALL one-worker smoke passed all eight rows and the
+independent phase/raw-sample validators. Its later 12-case matrix retained all
+attempts: the three single-worker sizes passed; all nine multiworker cases
+failed during concurrent Spring Boot/Logback initialization. The synthetic
+harness reinitialized a global logging system from independent contexts in one
+JVM. No multiworker performance conclusion is supported by those failed cases.
+The failure rows and original logs remain available in run
+[47371343908](https://github.com/CuriousFixes/testBranch/actions/runs/47371343908).
+
+The longer [960-allocation attempt](https://github.com/CuriousFixes/testBranch/actions/runs/47369449759)
+failed at **646/960 after 837.940s** with coordinator HTTP 503. This is an
+unexpected acquisition failure, not a completed soak. Existing diagnostics did
+not expose its provider exception; the cause remains unresolved. The successful
+120-allocation evidence does not supersede this failed attempt.
+
+At `d99fc0d`, OSV and all four image gates passed, but CodeQL reported two
+relative Docker CLI invocations in the new process-fault fixture. They have
+been replaced with Docker API exec callbacks, removing host PATH resolution
+and the fixture's Docker CLI prerequisite. Both corrected process tests passed
+locally; a new CodeQL execution is required before clearing that gate.
+
+The [clean Linux consumer run](https://github.com/CuriousFixes/testBranch/actions/runs/47369457370)
+used an initially absent Maven repository, generated/inspected 24 library
+binary/source/Javadoc artifacts, and passed all nine standalone consumer tests,
+two real forks per phase and verified session cleanup. A fresh Windows checkout
+also generated/installed all 24 artifacts using the existing dependency cache;
+its clean git status and adoption-patch hashes were checked. Artifact generation
+with tests disabled is not counted as a reactor test pass.
+
+[Native profiler run](https://github.com/CuriousFixes/testBranch/actions/runs/47369464734):
+async-profiler 4.6 completed four 30-second CPU, wall, allocation and lock
+attempts with exit zero against only the job's JVM. Its profiled workload
+completed 120 allocations in 263.001s. Profiles are separate from unprofiled
+soak timings/memory evidence. Tool provenance is the pinned upstream asset
+SHA-256 `1e79ed54d8952889a2e74f993d22ee925e3322460d4f37a2ed95bfb88585da36`;
+the Linux archive hash was independently checked locally. Captured profiles
+are not themselves a general performance or leak-freedom result.
 
 ## Executed abstract and implementation checks
 

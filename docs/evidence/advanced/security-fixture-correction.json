@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-05",
+  "classification": "EXPERIMENTAL",
+  "finding_candidate": "d99fc0d7aca45257b6c38f986ae886e3b00e0634",
+  "codeql_run": "https://github.com/CuriousFixes/testBranch/actions/runs/47369245797",
+  "initial_findings": [
+    {
+      "rule": "java/relative-path-command",
+      "message": "Command with a relative path 'docker' is executed.",
+      "location": {
+        "artifactLocation": {
+          "uri": "testbranch-coordinator/src/test/java/io/curiousfixes/testbranch/coordinator/ProvisioningProcessFaultIT.java",
+          "uriBaseId": "%SRCROOT%",
+          "index": 0
+        },
+        "region": {
+          "startLine": 114,
+          "startColumn": 35,
+          "endColumn": 43
+        }
+      }
+    },
+    {
+      "rule": "java/relative-path-command",
+      "message": "Command with a relative path 'docker' is executed.",
+      "location": {
+        "artifactLocation": {
+          "uri": "testbranch-coordinator/src/test/java/io/curiousfixes/testbranch/coordinator/ProvisioningProcessFaultIT.java",
+          "uriBaseId": "%SRCROOT%",
+          "index": 0
+        },
+        "region": {
+          "startLine": 137,
+          "startColumn": 46,
+          "endColumn": 54
+        }
+      }
+    }
+  ],
+  "correction": "Replace relative Docker CLI ProcessBuilder calls with Docker API exec callbacks; keep Java child executable absolute",
+  "local_regression_log": {
+    "path": "coordinator-provisioning-docker-api.log",
+    "sha256": "1f076d8d56c7ae9a5e66bccca87ff701f715d5b9e591e5873d2c118966cd10c3"
+  },
+  "regression_tests": {
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "post_correction_codeql": "pending"
+}
