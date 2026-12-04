@@ -210,6 +210,15 @@ Application/container peak resource sampling and integration person-hours were
 not measured. The file-level patch census records actual code/configuration
 effort; it is not a claim of measured human setup time.
 
+The original payment tests use Spring's embedded Kafka broker inside the test
+JVM; the adapter replaces it with the owned Docker broker. Its timing comparison
+therefore also changes broker placement/configuration. Petclinic's original
+Compose setup and JHipster's original Testcontainers setup each use one
+PostgreSQL container; their adapters each use one owned PostgreSQL container
+with sibling database clones. Payment changes from zero Docker broker containers
+to one; its sibling-topic check shares that broker. These infrastructure counts
+describe the executed topology, not sampled aggregate memory/CPU consumption.
+
 Petclinic retains PostgreSQL SQL initialization and its HTTP/repository tests.
 JHipster retains JPA, its real Liquibase history, transactional REST assertions,
 Spring test configurations and `test,testprod` profiles. The original SQL
@@ -434,6 +443,16 @@ six: Code +15,450, Metaspace +4,364, heap commitment +3,072 and Arena Chunk
 handle leak-freedom. Earlier Windows guard stops remain incomplete attempts.
 [Windows evidence](evidence/advanced/soak-windows-63.json) retains all NMT hashes.
 An additional bounded longer Windows attempt is separate from this result.
+
+The earlier soak recorded registries/threads but did not directly count server
+connections. A later qualification-only instrument queries `pg_stat_activity`
+inside the exact owned container, excluding its own backend and recording only
+aggregate states. Its initial live-server check returned one idle connection,
+zero active and zero idle-in-transaction connections; this is not a post-release
+or leak-bound result. Separate enhanced runs must qualify those sample points.
+No provider lifecycle policy or public API changes. References to manifest
+deletion in the soak mean lease manifests and secret bootstrap cleanup;
+nonsecret owner diagnostics can remain after the owned containers are absent.
 
 The fresh [Linux consumer at 63de625](https://github.com/CuriousFixes/testBranch/actions/runs/47414459023)
 again used an initially absent Maven repository, passed all nine tests, evidenced

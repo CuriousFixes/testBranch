@@ -37,6 +37,16 @@ No explicit GC, stabilization sleep, operation retry or exception tolerance is
 added. Diagnostic command overhead is included in duration. Failed/incomplete
 JSON remains incomplete and the process fails; preserve unresolved manifests.
 
+Active/released samples also query `pg_stat_activity` inside the exact owned
+PostgreSQL container via the Docker API. Counters record all other client
+backends and their active/idle/idle-in-transaction states; the sampler's own
+backend is excluded. No SQL text, usernames, passwords or connection strings
+are recorded. Diagnostic failure fails the attempt. These are point samples
+after application work and release, not continuously measured connection peaks
+or Kafka/Redis socket counts. Lease manifests and the secret bootstrap are
+deleted on their documented cleanup paths; nonsecret `owner.json` diagnostics
+can remain after graceful owner destruction.
+
 Completed worker lifecycles include release and stale-request rejection; acquired
 allocations are counted separately. On failure, the current phase/request,
 whitelisted manifest fields and owned Docker state are captured before cleanup

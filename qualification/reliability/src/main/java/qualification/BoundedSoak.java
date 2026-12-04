@@ -36,9 +36,9 @@ public final class BoundedSoak {
         Files.createDirectories(output.toAbsolutePath().getParent());
         started = System.nanoTime();
         try {
-            sample("before", 0, Set.of(), null);
+            sample("before", 0, Set.of(), null, null);
             for (int cycle = 1; cycle <= cycles; cycle++) runCycle(cycle, pairs);
-            sample("after", cycles, Set.of(), null);
+            sample("after", cycles, Set.of(), null, null);
             save(true, cycles * pairs * 2, null);
         } catch (Exception | AssertionError failure) {
             save(false, cycles * pairs * 2, failure.getClass().getName());
@@ -89,7 +89,7 @@ public final class BoundedSoak {
                         for (var lease : leases) results.add(workers.submit(() -> { workload(lease); return null; }));
                         for (var result : results) result.get(60, TimeUnit.SECONDS);
                     }
-                    if (pair == 0 || pair == pairs - 1) sample("active", cycle, active, client);
+                    if (pair == 0 || pair == pairs - 1) sample("active", cycle, active, client, ownership.get("postgresContainerId").asText());
                     for (var lease : leases) {
                         lastPhase="release";lastRequestId=lease.requestId();
                         client.release(lease);
@@ -123,7 +123,7 @@ public final class BoundedSoak {
                     if(cleanupFailure!=null)throw cleanupFailure;
                 }
             }
-            sample("released", cycle, infrastructure, client);
+            sample("released", cycle, infrastructure, client, ownership.get("postgresContainerId").asText());
         }
         var docker = DockerClientFactory.instance().client();
         for (String id : OWNED) {
@@ -132,7 +132,7 @@ public final class BoundedSoak {
         }
         CYCLES.add(Map.of("cycle", cycle, "elapsedMillis", (System.nanoTime() - start) / 1_000_000,
                 "completedAllocations", completed, "ownedContainersAbsent", OWNED.size()));
-        sample("closed", cycle, Set.of(), null);
+        sample("closed", cycle, Set.of(), null, null);
     }
 
     private static void captureFailure(PostgreSqlCoordinator owner, Set<String> infrastructure,
@@ -220,7 +220,8 @@ public final class BoundedSoak {
         }
     }
 
-    private static void sample(String phase, int cycle, Set<String> containers, CoordinatorClient client) throws Exception {
+    private static void sample(String phase, int cycle, Set<String> containers, CoordinatorClient client,
+                               String postgresContainerId) throws Exception {
         var sample = new LinkedHashMap<String,Object>();
         sample.put("phase", phase); sample.put("cycle", cycle); sample.put("elapsedMillis", (System.nanoTime()-started)/1_000_000);
         sample.put("heapUsedBytes", ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed());
@@ -245,7 +246,36 @@ public final class BoundedSoak {
             arguments.addAll(containers); sample.put("dockerStats", command(arguments.toArray(String[]::new)).lines().toList());
         }
         if (client != null) sample.put("activeOrPendingEntries", JSON.readTree(client.inspect()).get("leases").size());
+        if (postgresContainerId != null) sample.put("postgresClientConnections", postgresConnections(postgresContainerId));
         SAMPLES.add(sample);
+    }
+
+    private static Map<String,Long> postgresConnections(String ownedContainerId) throws Exception {
+        String sql="SELECT count(*),count(*) FILTER (WHERE state='active'),count(*) FILTER (WHERE state='idle'),"
+                +"count(*) FILTER (WHERE state='idle in transaction') FROM pg_stat_activity "
+                +"WHERE backend_type='client backend' AND pid<>pg_backend_pid();";
+        var docker=DockerClientFactory.instance().client();
+        var exec=docker.execCreateCmd(ownedContainerId).withAttachStdout(true).withAttachStderr(true).withUser("postgres")
+                .withCmd("psql","-U","postgres","-d","postgres","-At","-v","ON_ERROR_STOP=1","-c",sql).exec();
+        var stdout=new java.io.ByteArrayOutputStream();
+        try(var callback=new com.github.dockerjava.api.async.ResultCallback.Adapter<com.github.dockerjava.api.model.Frame>() {
+            @Override public void onNext(com.github.dockerjava.api.model.Frame frame) { stdout.writeBytes(frame.getPayload()); }
+        }) {
+            docker.execStartCmd(exec.getId()).exec(callback);
+            require(callback.awaitCompletion(5,TimeUnit.SECONDS),"Owned PostgreSQL connection diagnostic timed out");
+        }
+        require(Long.valueOf(0).equals(docker.inspectExecCmd(exec.getId()).exec().getExitCodeLong()),
+                "Owned PostgreSQL connection diagnostic failed");
+        String[] counts=stdout.toString(java.nio.charset.StandardCharsets.UTF_8).trim().split("\\|",-1);
+        require(counts.length==4,"Unexpected PostgreSQL connection diagnostic shape");
+        var result=new LinkedHashMap<String,Long>();
+        String[] names={"total","active","idle","idleInTransaction"};
+        for(int index=0;index<names.length;index++) {
+            long count=Long.parseLong(counts[index]);require(count>=0,"Negative connection count");result.put(names[index],count);
+        }
+        require(result.get("active")+result.get("idle")+result.get("idleInTransaction")<=result.get("total"),
+                "Inconsistent PostgreSQL connection counts");
+        return result;
     }
 
     static String command(String... arguments) throws Exception {
