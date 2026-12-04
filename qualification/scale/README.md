@@ -78,6 +78,9 @@ After downloading every artifact from a full run, use
 This revalidates every expected timing/resource trial and raw sample before
 writing descriptive means, sample standard deviations, medians and ranges.
 It fails on missing/failed trials and does not pool smoke or earlier failed
-attempts. Sample standard deviation describes these owner repetitions in one
+attempts. Validation also requires finite nonnegative timing/CPU values and
+the complete expected provider-container peak (3 sequential, 3 per duplicated
+worker, or workers + 2 with sharing), checked against raw observations.
+Sample standard deviation describes these owner repetitions in one
 JVM; it is not an independent-process confidence interval or evidence of a
 general crossover. Preserve raw CSVs and environment identities with the report.

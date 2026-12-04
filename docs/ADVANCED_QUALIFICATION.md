@@ -464,6 +464,17 @@ separate Windows images from distinct CI builds. External adoption applications,
 host/Maven/plugin/native-tool security and custom images are outside this scope.
 These are point-in-time scanner results, not absence-of-vulnerability proofs.
 
+The implementation candidate `63de625` subsequently passed its own
+[Maven run](https://github.com/CuriousFixes/testBranch/actions/runs/47414066148)
+with the same 108 root tests and nine independent consumer tests, plus all ten
+Invoker qualification scenarios. Its [security run](https://github.com/CuriousFixes/testBranch/actions/runs/47414067737)
+also passed, now compiling the new direct-provider probe for CodeQL. The six
+exact candidate BOMs were independently rescanned locally with full package
+count agreement and zero vulnerable packages. Candidate-specific
+[reactor evidence](evidence/advanced/reactor-63.json) and
+[security evidence](evidence/advanced/security-63.json) preserve hashes;
+earlier candidate results remain separately identified.
+
 ## Executed abstract and implementation checks
 
 [TLC results](evidence/advanced/models.json) include the exact binary identity,
@@ -543,6 +554,46 @@ docker build --tag testbranch/toxiproxy-qualification:local testbranch-redis/src
 $proxyImage=(docker image inspect --format '{{.Id}}' testbranch/toxiproxy-qualification:local).Trim()
 java '-Dapi.version=1.44' "-Dtestbranch.qualification.toxiproxyImage=$proxyImage" -Xmx512m -cp $probeClasspath io.curiousfixes.testbranch.redis.RedisLifecycleProbe .audit/advanced-redis/fresh-machine.json 100
 ```
+
+The real provider/process fault selections can be rerun separately (these
+selected runs are not complete-reactor evidence):
+
+```powershell
+mvn -B -ntp -pl testbranch-postgres -am verify '-Dit.test=PostgreSqlFaultIT' '-Dfailsafe.failIfNoSpecifiedTests=false'
+mvn -B -ntp -pl testbranch-kafka -am verify '-Dit.test=KafkaFaultIT' '-Dfailsafe.failIfNoSpecifiedTests=false'
+mvn -B -ntp -pl testbranch-coordinator -am verify '-Dit.test=ProvisioningProcessFaultIT' '-Dfailsafe.failIfNoSpecifiedTests=false'
+mvn -B -ntp -f qualification/reliability/pom.xml package dependency:build-classpath '-Dmdep.outputFile=target/probe-classpath.txt'
+$reliabilityClasspath=(Join-Path (Get-Location) 'qualification/reliability/target/classes')+';'+(Get-Content qualification/reliability/target/probe-classpath.txt -Raw).Trim()
+java '-Dapi.version=1.44' '-Dorg.slf4j.simpleLogger.defaultLogLevel=warn' '-XX:ActiveProcessorCount=2' '-XX:NativeMemoryTracking=summary' -Xmx384m -cp $reliabilityClasspath qualification.BoundedSoak .audit/soak/new-attempt/summary.json 12 40
+java '-Dapi.version=1.44' '-XX:ActiveProcessorCount=2' -Xmx384m -cp $reliabilityClasspath qualification.ProvisioningProbe .audit/provisioning-new-attempt 3 1,2,4,8
+```
+
+Use fresh output directories and retain failures. Host guards remain enabled.
+The standalone main programs are additional executed workloads, not JUnit
+report-listed tests. Their [README](../qualification/reliability/README.md)
+describes counts, safe limits and diagnostic scope. External application patch
+preparation and exact pinned revisions are in the
+[adoption procedure](../qualification/adoption/README.md).
+
+Linux reproductions use the versioned workflows, with exact source/run identities
+recorded beside results:
+
+```powershell
+gh workflow run advanced.yml --ref main -f soak_cycles=12 -f soak_pairs=40
+gh workflow run provisioning.yml --ref main
+gh workflow run profiles.yml --ref main
+gh workflow run clean-consumer.yml --ref main
+@'
+{"ref":"main","inputs":{"workers":"[1,2,4,8]","sizes":"[\"SMALL\",\"MEDIUM\",\"LARGE\"]","repetitions":"3","mode":"full"}}
+'@ | gh api repos/CuriousFixes/testBranch/actions/workflows/scale.yml/dispatches --method POST --input -
+```
+
+The 16-worker duplicated case requires at least 18 GiB by the unchanged planning
+guard; the observed public runner Docker capacity was 15.61 GiB. No 16-worker
+pass or crossover is claimed. Full matrix analysis uses
+`scripts/summarize-scale-matrix.py`; the [scale procedure](../qualification/scale/README.md)
+specifies exact validation and measurement boundaries. Repeating a workflow on
+moving `main` creates new evidence, not a reproduction of an old immutable run.
 
 References: [TLA+ upstream](https://github.com/tlaplus/tlaplus),
 [JCStress upstream](https://github.com/openjdk/jcstress),

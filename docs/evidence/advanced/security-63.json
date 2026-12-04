@@ -1,0 +1,123 @@
+{
+  "sourceCommit": "63de625783649ab69673458ee4c33a32d8ba1e4d",
+  "securityRun": 47414067737,
+  "scanners": {
+    "osv": "2.7.1",
+    "trivy": "0.77.0",
+    "codeqlQueries": "security-extended"
+  },
+  "inventories": [
+    {
+      "scope": "reactor",
+      "packages": 194,
+      "vulnerablePackages": 0,
+      "bomSha256": "dd330cae627d5a6d6c28d16c89ac2d299994c4637ca20dd9602144c666a19049",
+      "reportSha256": "01743cf5839bd68a0e6e1e2380793cf34630a4650d22610ea49e9c079260bfe8"
+    },
+    {
+      "scope": "qualification-concurrency",
+      "packages": 5,
+      "vulnerablePackages": 0,
+      "bomSha256": "6da1e1b1268fe83f7f71ff408158df28ddd3f612d49e6d1163d61f8abe467169",
+      "reportSha256": "54c176481bc60501f9dee120aa679657511b5eb5bce5728396d9883535595faa"
+    },
+    {
+      "scope": "qualification-redis",
+      "packages": 36,
+      "vulnerablePackages": 0,
+      "bomSha256": "1897bee18415d8ad651eae82a9daf3a7db161c4e414414240b57ac11e8c7e53a",
+      "reportSha256": "d6c41e10f3d7e8357c1e023aacb259562aa0a781a8a3d0f6071757722498386c"
+    },
+    {
+      "scope": "qualification-reliability",
+      "packages": 47,
+      "vulnerablePackages": 0,
+      "bomSha256": "cb4ace1e5eff6d6aa38c30f93b754ab2c86519ba09ae61675b46411becbf000f",
+      "reportSha256": "e72575269d58014a763be36fc34cf0c410a66dc73556184b189f52c8dac3d4de"
+    },
+    {
+      "scope": "qualification-scale",
+      "packages": 71,
+      "vulnerablePackages": 0,
+      "bomSha256": "686928d12fe6b41baf9d0ec48fef2b4c850f4962b1b22bbd4f7f2e38aff10d33",
+      "reportSha256": "c77334ea23ae41d465267396c86db0f843d393e193c70d42efae3b820d1bc64a"
+    },
+    {
+      "scope": "reference",
+      "packages": 130,
+      "vulnerablePackages": 0,
+      "bomSha256": "43ce7e3adba020eea891fff5739e6b4f0884ff0ca163499b4a5ab27a43659c45",
+      "reportSha256": "d45418366ee363871ac6c50ba0234ea66208564a30bd5ddc0aecde2256120727"
+    }
+  ],
+  "windowsImages": [
+    {
+      "name": "postgres",
+      "imageId": "sha256:31414dfaa03179478ae0469421574e8698289b8c525bf89727bc0bd968329819",
+      "createdAt": "2026-12-04T21:24:02.9489282+05:30",
+      "findings": 0,
+      "reportSha256": "07ab1deb58c19a1e2edde9e48b612c5bccab96f114aaefc9078f331630a52fc5"
+    },
+    {
+      "name": "redis",
+      "imageId": "sha256:653f8447b08747d418f129fa732b841fd15500060c793ea823b37efc23eb4f20",
+      "createdAt": "2026-12-05T01:30:44.9337334+05:30",
+      "findings": 0,
+      "reportSha256": "31d996d21bd57d45f575367e7fa8be925c5ad4ff3640643406f679dbf9e32966"
+    },
+    {
+      "name": "kafka",
+      "imageId": "sha256:4792685aa7a4a7549ef7361b7bccb98574117b61565423f77395c01ee4e9f2c8",
+      "createdAt": "2026-12-05T01:31:18.2091854+05:30",
+      "findings": 0,
+      "reportSha256": "b541c6ce89f1dbdb7395da9892f370cd12177ef5faeda0a6e652a7a9cd0d6523"
+    },
+    {
+      "name": "toxiproxy",
+      "imageId": "sha256:75f09dda546d6a74a9125cd548265a351042f20538eb8bb4db362cccc56adb0c",
+      "createdAt": "2026-12-05T01:31:18.3660568+05:30",
+      "findings": 0,
+      "reportSha256": "b1ca0bd72e0cf79f8dc554c01dc8c4938c7f7a93dc189aea54c3286de8361333"
+    }
+  ],
+  "ciImages": [
+    {
+      "name": "postgres",
+      "imageId": "sha256:ef74b35c873ce3b4449d9a21fb20a1a31c7f1c85f6fcb3ab2576b695551166d8",
+      "createdAt": "2026-12-04T20:00:40.426862896Z",
+      "findings": 0,
+      "reportSha256": "01a37f1e7c830120121bd86048e0b21c6b754967c2c50bb018436cadcb158401"
+    },
+    {
+      "name": "redis",
+      "imageId": "sha256:424587ccb9e3e49dfa41df6c010ccf197e18991b93330913dee36160b363bc50",
+      "createdAt": "2026-12-04T20:00:29.326221839Z",
+      "findings": 0,
+      "reportSha256": "226f5d02f537ff86e1e2f9122ce17a7dc0f8cb78e98a5f86abe6f65df0b3215b"
+    },
+    {
+      "name": "kafka",
+      "imageId": "sha256:6c764f9a7bca087765feaef416497e5744e248d9344ecbe6fafa2fcb899338f0",
+      "createdAt": "2026-12-04T20:01:09.238619877Z",
+      "findings": 0,
+      "reportSha256": "4b642a2bc0e678a0216e595dd2221e49c94552911c995235582a60107eaeec18"
+    },
+    {
+      "name": "toxiproxy",
+      "imageId": "sha256:d44762eb6e609f5a9ef135229d8297e7852da328aaa57d277b8b1016f71cd619",
+      "createdAt": "2026-12-04T20:01:40.969515316Z",
+      "findings": 0,
+      "reportSha256": "efc2364ea67966f27ed0fe107df4b81ab1045bffc031a2a7790167e72c0a8d4f"
+    }
+  ],
+  "codeql": {
+    "findings": 0,
+    "reportSha256": "8e9323853772eb3563e047e7403df8fd286f01aac731d0d9daf53d46abbce2ef"
+  },
+  "limits": [
+    "Overlapping inventories are not additive unique package counts",
+    "External adoption application dependencies and host/Maven/plugin/native-tool security are outside these scans",
+    "CI and Windows image identities are distinct; custom images and future rebuilds require new scans",
+    "Zero findings are point-in-time scanner results, not proof of absence of vulnerabilities"
+  ]
+}
