@@ -1,0 +1,41 @@
+{
+  "source_commit": "b698b99f9055805c9bde2f748c38b3300e0bf464",
+  "security_ci_run": 47162505481,
+  "security_ci_conclusion": "success",
+  "maven_inventory_counts": {
+    "reactor": 194,
+    "reference_application": 130
+  },
+  "codeql_findings": 0,
+  "images": [
+    {
+      "image": "postgres",
+      "image_id": "sha256:989562899544b7ce23f85c32812355c349c656aadcd457a2ebc940ac0942b4c4",
+      "findings": 0,
+      "report_sha256": "645671e37f8f74cce9d59b76b8a40b8a4dc635cea67f948d2650432efb34d2ec"
+    },
+    {
+      "image": "redis",
+      "image_id": "sha256:967c4d811dfa5fb6ad88c934d478f214b72117221c1e3bf3279660963a07f042",
+      "findings": 0,
+      "report_sha256": "7168a3f5404f7e0fb1de4e24967c8fff3eaa9f551b449a3cf1aba88989334f92"
+    },
+    {
+      "image": "kafka",
+      "image_id": "sha256:57297f2e1fa60a6652d9251df7e827c9ac09018bc226cfb917a4a1ff2c9eb859",
+      "findings": 0,
+      "report_sha256": "23e31db7ef7aa8502f2bf7af1c78c0fa28455d7db8040d23bfc0f9eba6d6e10b"
+    },
+    {
+      "image": "toxiproxy",
+      "image_id": "sha256:1976664e5bdbb4d74d6362e3140926dd4de0245c5874aee85e0f75f537856b82",
+      "findings": 0,
+      "report_sha256": "78b563ad5361c60ffe35b29b85b0f6ffa338298ef58193a3ec82c47068200379"
+    }
+  ],
+  "osv_findings": 0,
+  "osv_scanned_package_counts": {
+    "reactor": 194,
+    "reference_application": 130
+  }
+}

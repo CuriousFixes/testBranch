@@ -1,0 +1,174 @@
+{
+  "baseline": "21a415530017ed5f1b67bf72209962192e70a05d",
+  "platform": "Windows Docker Desktop Linux engine",
+  "completeProviders": {
+    "postgresIntegrationTests": 27,
+    "redisIntegrationTests": 16,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "attempts": [
+    {
+      "path": ".audit\\reliability-closure\\redis-evidence-before.log",
+      "sha256": "e3cadf11c6841f5dc4ff739b0d148ea62416173fa13cad2213b751d704e9fd34"
+    },
+    {
+      "path": ".audit\\reliability-closure\\redis-evidence-before-2.log",
+      "sha256": "8ec1017dc50df4ecec80cd2ba8b99882d969a002e2ecfdb25c8be181e9e1d72d"
+    },
+    {
+      "path": ".audit\\reliability-closure\\redis-evidence-after.log",
+      "sha256": "ad5d116b0d3a90a134769ef5cf37f1e376c8ac6ce4a9cba9e7adaa3c02531dd5"
+    },
+    {
+      "path": ".audit\\reliability-closure\\protocol-cleanup-targeted.log",
+      "sha256": "bb6933c7da75c43443d4a24759431a21957a8f07cca7b67b3a3922614e014174"
+    },
+    {
+      "path": ".audit\\reliability-closure\\protocol-cleanup-targeted-2.log",
+      "sha256": "bae4de7b1f2f91d84cf021ac2705b09eab4b6ba58b833fd58fead3e7279056ec"
+    },
+    {
+      "path": ".audit\\reliability-closure\\providers-diagnostics-full.log",
+      "sha256": "02acc0ddd2214bae0eb869be1acd78640bb7baa1a6bff967f9fc16698a0ff191"
+    },
+    {
+      "path": ".audit\\reliability-closure\\diagnostics-final-targeted.log",
+      "sha256": "b5daa79ed21d3307494f1aa8ce424ac67613c5d032d28eb6e6d0b0d5efef8131"
+    }
+  ],
+  "targetedSuites": [
+    {
+      "suite": "io.curiousfixes.testbranch.postgres.NegotiationEvidenceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "acb98f3d82a00e6c9f3bb1d43f95fd94784f1e73e5efe1c0a82b4073b2ef0f02"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.postgres.PostgreSqlFaultIT",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "5045bebf5b36aa9933535b368a07f44d1d67285b1a71b9480b173f7761bdd0b7"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.redis.RedisHandshakeEvidenceIT",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "810c555f1b35e60989e08d0442719258ecdc65655c53847fd293903dbdd2c67d"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.redis.RedisNetworkIT",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "defd86d4b3eff9b32156833317e7da3ff6ef09c139e1b3be4c0fe4a599de98b5"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.coordinator.FailureDiagnosticsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "49e1bfc51e24fa8cf75a92206f629fff55fd701285ed6e85679024064fb02dec"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.coordinator.ProtocolTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "9db12f048e01bb999ae4c8399c3b829f2e1adbb7c50e845d4ac1dca46df63b22"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.coordinator.CoordinatorOwnershipIT",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "c00736092f34fe8f9b82e904cfb2ce5223dcb562434b807bb639a75cee521400"
+    }
+  ],
+  "sanitizedProtocolEvidence": [
+    {
+      "category": "redis",
+      "marker": "53",
+      "sha256": "73822e55f9491c817958ca6071c4a4a011eb425c9bf67be3ebc3895189ff9a92",
+      "selectedProperties": {
+        "containerId": "82fc797e89c28fa74eaa659d159563a2b28a089c0d6d86b86c872efc6ec66373",
+        "firstInboundByte": "53",
+        "imageId": "sha256\\:653f8447b08747d418f129fa732b841fd15500060c793ea823b37efc23eb4f20",
+        "localSocket": "/127.0.0.1\\:62812",
+        "publishedPorts": "{6379/tcp\\=[Lcom.github.dockerjava.api.model.Ports$Binding;@47248a48}",
+        "remoteSocket": "localhost/127.0.0.1\\:62810",
+        "sqlStates": "[]",
+        "startedAt": "2026-12-05T11\\:00\\:19.272089922Z",
+        "state": "running",
+        "timestamp": "2026-12-05T11\\:00\\:19.590621800Z"
+      }
+    },
+    {
+      "category": "redis",
+      "marker": "5",
+      "sha256": "7a264233aebd5e08fec1040f8d9ce0131dd83634ff3d2f040ed1cbcf9b50ea82",
+      "selectedProperties": {
+        "containerId": "600c55c74f946cffae4c0627f7451a51a89244fbafe3cecdaea6bb36966a707b",
+        "firstInboundByte": "5",
+        "imageId": "sha256\\:653f8447b08747d418f129fa732b841fd15500060c793ea823b37efc23eb4f20",
+        "localSocket": "/127.0.0.1\\:62808",
+        "publishedPorts": "{6379/tcp\\=[Lcom.github.dockerjava.api.model.Ports$Binding;@2e62ead7}",
+        "remoteSocket": "localhost/127.0.0.1\\:62806",
+        "sqlStates": "[]",
+        "startedAt": "2026-12-05T11\\:00\\:17.772213118Z",
+        "state": "running",
+        "timestamp": "2026-12-05T11\\:00\\:18.787546100Z"
+      }
+    },
+    {
+      "category": "postgres-negative-control",
+      "marker": "88",
+      "sha256": "cc5a74139ddf08e6ca1a8fa7c3bfec73b577a99815741fee34ab051262f9146d",
+      "selectedProperties": {
+        "SSLRequest.responseByte": "88",
+        "fixtureClientSocket": "/127.0.0.1\\:50488",
+        "fixtureServerPort": "50487",
+        "sqlStates": "[08P01]",
+        "timestamp": "2026-12-05T11\\:02\\:51.062279100Z"
+      }
+    },
+    {
+      "category": "postgres-negative-control",
+      "marker": "5",
+      "sha256": "01ad5c69458344c7fa55233b22b965235f32aee362ad3fd2fa520d1621839ac5",
+      "selectedProperties": {
+        "SSLRequest.responseByte": "5",
+        "fixtureClientSocket": "/127.0.0.1\\:50486",
+        "fixtureServerPort": "50485",
+        "sqlStates": "[08P01]",
+        "timestamp": "2026-12-05T11\\:02\\:50.988504700Z"
+      }
+    },
+    {
+      "category": "toxiproxy-control",
+      "marker": "control",
+      "sha256": "6dee834d9ba73a4e46be78b41bc862b70da4e0e6cdd91fabb5fedcd744a166af",
+      "selectedProperties": {
+        "containerId": "0ac60969f05a29663eee08fdba967937df83ceab22cb7a3677d50b0c45717e97",
+        "controlPort": "32901",
+        "imageId": "sha256\\:75f09dda546d6a74a9125cd548265a351042f20538eb8bb4db362cccc56adb0c",
+        "publishedPorts": "{}",
+        "sqlStates": "[]",
+        "startedAt": "2026-12-05T11\\:00\\:21.813417471Z",
+        "state": "exited",
+        "timestamp": "2026-12-05T11\\:00\\:26.716194400Z"
+      }
+    }
+  ]
+}

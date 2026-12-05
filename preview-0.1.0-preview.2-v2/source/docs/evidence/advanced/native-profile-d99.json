@@ -1,0 +1,236 @@
+{
+  "run": 47369464734,
+  "commit": "d99fc0d7aca45257b6c38f986ae886e3b00e0634",
+  "captures": {
+    "cpu": {
+      "rootProfileWeight": 422,
+      "weightUnits": "samples (original HTML)",
+      "frames": 2194,
+      "topExclusiveWeights": [
+        [
+          "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          16
+        ],
+        [
+          "__tls_get_addr",
+          12
+        ],
+        [
+          "PhaseChaitin::interfere_with_live",
+          10
+        ],
+        [
+          "IndexSetIterator::advance_and_next",
+          7
+        ],
+        [
+          "PhaseChaitin::Split",
+          7
+        ],
+        [
+          "PhaseChaitin::elide_copy",
+          7
+        ],
+        [
+          "PhaseLive::compute",
+          5
+        ],
+        [
+          "PhaseIdealLoop::build_loop_late",
+          5
+        ],
+        [
+          "PhaseIdealLoop::build_loop_late_post_work",
+          5
+        ],
+        [
+          "Node::pinned",
+          4
+        ],
+        [
+          "PhaseLive::add_liveout",
+          4
+        ],
+        [
+          "IndexSet::alloc_block_containing",
+          4
+        ]
+      ],
+      "artifact_sha256": "b910584a84cd1dbec7359df9679af61e1023ae195ae1712c9a274c80a93480c3"
+    },
+    "wall": {
+      "rootProfileWeight": 25860,
+      "weightUnits": "samples (original HTML)",
+      "frames": 2394,
+      "topExclusiveWeights": [
+        [
+          "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          25798
+        ],
+        [
+          "PhaseChaitin::Split",
+          3
+        ],
+        [
+          "IndexSetIterator::advance_and_next",
+          2
+        ],
+        [
+          "PhaseCCP::analyze",
+          2
+        ],
+        [
+          "PhaseIdealLoop::build_loop_late",
+          2
+        ],
+        [
+          "BarrierSetNMethod::nmethod_stub_entry_barrier",
+          2
+        ],
+        [
+          "InstanceKlass::find_local_field",
+          1
+        ],
+        [
+          "ArenaObj::operator new",
+          1
+        ],
+        [
+          "State::MachNodeGenerator",
+          1
+        ],
+        [
+          "checkCastPPNode::out_RegMask",
+          1
+        ],
+        [
+          "IndexSet::initialize",
+          1
+        ],
+        [
+          "PhaseLive::add_liveout",
+          1
+        ]
+      ],
+      "artifact_sha256": "7da801232b872d6bf524f365b7619803524d83eaa17747438f885d3c7fc04050"
+    },
+    "alloc": {
+      "rootProfileWeight": 227,
+      "weightUnits": "samples (original HTML)",
+      "frames": 2422,
+      "topExclusiveWeights": [
+        [
+          "byte[]",
+          90
+        ],
+        [
+          "int[]",
+          21
+        ],
+        [
+          "java.lang.Object[]",
+          11
+        ],
+        [
+          "java.lang.String",
+          11
+        ],
+        [
+          "java.util.HashMap$Node[]",
+          7
+        ],
+        [
+          "java.util.HashMap$Node",
+          7
+        ],
+        [
+          "javax.management.MBeanAttributeInfo",
+          6
+        ],
+        [
+          "java.util.regex.Matcher",
+          5
+        ],
+        [
+          "char[]",
+          5
+        ],
+        [
+          "java.util.ArrayList$Itr",
+          4
+        ],
+        [
+          "java.util.LinkedHashMap$Entry",
+          4
+        ],
+        [
+          "java.util.regex.Pattern",
+          3
+        ]
+      ],
+      "artifact_sha256": "6d3a208a75232011cf3be6ae388fa15363bd408dba0b1fec295bec98bab862e6"
+    },
+    "lock": {
+      "rootProfileWeight": 309,
+      "weightUnits": "samples (original HTML)",
+      "frames": 545,
+      "topExclusiveWeights": [
+        [
+          "java.lang.Object",
+          280
+        ],
+        [
+          "java.util.concurrent.locks.ReentrantLock$NonfairSync",
+          12
+        ],
+        [
+          "org.apache.kafka.clients.producer.internals.TransactionManager",
+          8
+        ],
+        [
+          "java.lang.Class",
+          3
+        ],
+        [
+          "java.util.ArrayDeque",
+          2
+        ],
+        [
+          "io.netty.util.concurrent.FastThreadLocalThread",
+          1
+        ],
+        [
+          "java.util.IdentityHashMap",
+          1
+        ],
+        [
+          "org.apache.kafka.common.metrics.Metrics",
+          1
+        ],
+        [
+          "org.apache.kafka.common.utils.KafkaThread",
+          1
+        ],
+        [
+          "all",
+          0
+        ],
+        [
+          "java/lang/Thread.run",
+          0
+        ],
+        [
+          "java/lang/Thread.runWith",
+          0
+        ]
+      ],
+      "artifact_sha256": "0ff18bdbe222c7e599837ff0fbaf88b0a8b59bc8fbd3e6ffb14d18bd3aff4f95"
+    }
+  },
+  "limits": [
+    "Four sequential 30-second windows observe different phases",
+    "Own controlling JVM only, not provider processes",
+    "Allocation sample counts are not bytes; lock samples are not durations",
+    "Sparse CPU samples do not justify strong method rankings"
+  ]
+}

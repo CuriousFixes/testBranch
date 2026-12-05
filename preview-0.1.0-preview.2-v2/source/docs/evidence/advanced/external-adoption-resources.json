@@ -1,0 +1,315 @@
+{
+  "date": "2026-12-05",
+  "classification": "EXPERIMENTAL",
+  "completeResourcePasses": 6,
+  "incompleteObserverAttempts": 2,
+  "originalTests": 22,
+  "adaptedTestsIncludingPeerAssertions": 25,
+  "attempts": [
+    {
+      "application": "jhipster",
+      "mode": "adapted",
+      "upstreamCommit": "6f961d00ba3591f02cdf6d2b523c7aec86470171",
+      "testbranchLibrarySourceCommit": "2624f2f69770f7cdf829dc452817540a895cd9da",
+      "observerSha256": "4237173a464ffff4ab9820a19ea47fa04151018193a82e894aca4c45e88546fd",
+      "complete": true,
+      "failureClass": null,
+      "commandExit": 0,
+      "commandElapsedMillis": 54641,
+      "tests": {
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "javaMaxObservedWorkingSetSumBytes": 1096163328,
+      "javaMaxObservedPrivateBytesSum": 1172844544,
+      "javaObservedCpuSeconds": 144.84375,
+      "providerMaxObservedMemoryBytes": 64005079,
+      "providerMaxObservedCpuPercent": 84.2,
+      "attempt": "jhipster-adapted-1",
+      "javaSampleCount": 61,
+      "providerSampleCount": 98,
+      "ownedContainerIds": [
+        "1f0374a89ccbfd2f6359cba4595bdcb5c710dd0b21f22b258e255fcce7e2c095"
+      ],
+      "imageIds": [
+        "sha256:31414dfaa03179478ae0469421574e8698289b8c525bf89727bc0bd968329819"
+      ],
+      "ownedContainersVerifiedAbsent": [
+        "1f0374a89ccbfd2f6359cba4595bdcb5c710dd0b21f22b258e255fcce7e2c095"
+      ],
+      "rawSummarySha256": "e02ac6f7cb2d46a6161dfc8df125ae63ac0d993d78e50df5ef62043eb8861942",
+      "rawLogSha256": "406eeb21e4414f6e47e5663e1937ec2c21dc0c48a6fd057cb5df553dd193f53a"
+    },
+    {
+      "application": "jhipster",
+      "mode": "original",
+      "upstreamCommit": "6f961d00ba3591f02cdf6d2b523c7aec86470171",
+      "testbranchLibrarySourceCommit": "2624f2f69770f7cdf829dc452817540a895cd9da",
+      "observerSha256": "4237173a464ffff4ab9820a19ea47fa04151018193a82e894aca4c45e88546fd",
+      "complete": true,
+      "failureClass": null,
+      "commandExit": 0,
+      "commandElapsedMillis": 59984,
+      "tests": {
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "javaMaxObservedWorkingSetSumBytes": 1043435520,
+      "javaMaxObservedPrivateBytesSum": 1111715840,
+      "javaObservedCpuSeconds": 156.46875,
+      "providerMaxObservedMemoryBytes": 68524442,
+      "providerMaxObservedCpuPercent": 61.27,
+      "attempt": "jhipster-original-1",
+      "javaSampleCount": 68,
+      "providerSampleCount": 48,
+      "ownedContainerIds": [
+        "1ae7b6bb8b55bf847ed1d89793c2729e31c9f542fb2d72c4c0e8538050866f5f"
+      ],
+      "imageIds": [
+        "sha256:304ab813518754228f9f792f79d6da36359b82d8ecf418096c636725f8c930ad"
+      ],
+      "ownedContainersVerifiedAbsent": [
+        "1ae7b6bb8b55bf847ed1d89793c2729e31c9f542fb2d72c4c0e8538050866f5f"
+      ],
+      "rawSummarySha256": "90111fc752185dc52bb449b69449f57d0e4c902fcba6af7ecff0b1ddb1d37105",
+      "rawLogSha256": "27493d7f7d7bc968b165db9bbfe81ad7214c40d3752f5ad832bc7a976806e06c"
+    },
+    {
+      "application": "kafka-microservices",
+      "mode": "adapted",
+      "upstreamCommit": "cd43972b69a97fefea4dcbac721e9d4731776ad3",
+      "testbranchLibrarySourceCommit": "2624f2f69770f7cdf829dc452817540a895cd9da",
+      "observerSha256": "4237173a464ffff4ab9820a19ea47fa04151018193a82e894aca4c45e88546fd",
+      "complete": true,
+      "failureClass": null,
+      "commandExit": 0,
+      "commandElapsedMillis": 23453,
+      "tests": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "javaMaxObservedWorkingSetSumBytes": 507334656,
+      "javaMaxObservedPrivateBytesSum": 590020608,
+      "javaObservedCpuSeconds": 26.90625,
+      "providerMaxObservedMemoryBytes": 363541299,
+      "providerMaxObservedCpuPercent": 301.97,
+      "attempt": "payment-adapted-1",
+      "javaSampleCount": 26,
+      "providerSampleCount": 28,
+      "ownedContainerIds": [
+        "1f83092a6983e95d43cdb6c5b9d3e61fda01caf01571bec7af8051377ee8fe4f"
+      ],
+      "imageIds": [
+        "sha256:4792685aa7a4a7549ef7361b7bccb98574117b61565423f77395c01ee4e9f2c8"
+      ],
+      "ownedContainersVerifiedAbsent": [
+        "1f83092a6983e95d43cdb6c5b9d3e61fda01caf01571bec7af8051377ee8fe4f"
+      ],
+      "rawSummarySha256": "a190d8bc749b00054cc5b500d94acdae06664a9c8b7389a128cd62933b5cb0cf",
+      "rawLogSha256": "e5a84af1b3a7ea785d5f4f0c35bfb2072b48adf3f5ef3e71140afbb1493cf482"
+    },
+    {
+      "application": "kafka-microservices",
+      "mode": "original",
+      "upstreamCommit": "cd43972b69a97fefea4dcbac721e9d4731776ad3",
+      "testbranchLibrarySourceCommit": "2624f2f69770f7cdf829dc452817540a895cd9da",
+      "observerSha256": "4237173a464ffff4ab9820a19ea47fa04151018193a82e894aca4c45e88546fd",
+      "complete": true,
+      "failureClass": null,
+      "commandExit": 0,
+      "commandElapsedMillis": 22266,
+      "tests": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "javaMaxObservedWorkingSetSumBytes": 598683648,
+      "javaMaxObservedPrivateBytesSum": 680116224,
+      "javaObservedCpuSeconds": 34.765625,
+      "providerMaxObservedMemoryBytes": 0,
+      "providerMaxObservedCpuPercent": 0,
+      "attempt": "payment-original-1",
+      "javaSampleCount": 25,
+      "providerSampleCount": 0,
+      "ownedContainerIds": [],
+      "imageIds": [],
+      "ownedContainersVerifiedAbsent": [],
+      "rawSummarySha256": "43ee26eb5076ebedbde928155f2814e31debd47879c5ec325616a5585705746f",
+      "rawLogSha256": "e6dd93a98b9e1592ed62a3e9a032db5f73cda2a2dbdf3eb83a5c575a3b624bd6"
+    },
+    {
+      "application": "petclinic",
+      "mode": "adapted",
+      "upstreamCommit": "67643c4137eb75bfeb177b427f8459c471bdcbd8",
+      "testbranchLibrarySourceCommit": "2624f2f69770f7cdf829dc452817540a895cd9da",
+      "observerSha256": "d0ef1c5264a056f566cc22f33aa7851ed39b7612655b52251d2c8c6fa60123fb",
+      "complete": false,
+      "failureClass": "IncompleteResourceObservationOrCleanup",
+      "commandExit": 0,
+      "commandElapsedMillis": 35750,
+      "tests": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "javaMaxObservedWorkingSetSumBytes": 775868416,
+      "javaMaxObservedPrivateBytesSum": 876904448,
+      "javaObservedCpuSeconds": 62.625,
+      "providerMaxObservedMemoryBytes": 0,
+      "providerMaxObservedCpuPercent": 0,
+      "attempt": "petclinic-adapted-1",
+      "javaSampleCount": 41,
+      "providerSampleCount": 0,
+      "ownedContainerIds": [
+        "936dd104421c86d909e9b94556e4a5976393a17682a49a578970e005de676ed3"
+      ],
+      "imageIds": [
+        "sha256:31414dfaa03179478ae0469421574e8698289b8c525bf89727bc0bd968329819"
+      ],
+      "ownedContainersVerifiedAbsent": [],
+      "rawSummarySha256": "c765b33986efa56689b61807e737f2990d7d50f869a6d34f0fb04a4f2f97772d",
+      "rawLogSha256": "0f3897e30cf23f8ea1a2e7b6a3fa5de0b5aedbeb05105d454fcf0d6e6019318b"
+    },
+    {
+      "application": "petclinic",
+      "mode": "adapted",
+      "upstreamCommit": "67643c4137eb75bfeb177b427f8459c471bdcbd8",
+      "testbranchLibrarySourceCommit": "2624f2f69770f7cdf829dc452817540a895cd9da",
+      "observerSha256": "a766d14807cf58d9ae99694b073951c61585701484286092dd181c616adddd33",
+      "complete": false,
+      "failureClass": "IncompleteResourceObservationOrCleanup",
+      "commandExit": 0,
+      "commandElapsedMillis": 36875,
+      "tests": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "javaMaxObservedWorkingSetSumBytes": 748867584,
+      "javaMaxObservedPrivateBytesSum": 801763328,
+      "javaObservedCpuSeconds": 66.171875,
+      "providerMaxObservedMemoryBytes": 85060485,
+      "providerMaxObservedCpuPercent": 42.65,
+      "attempt": "petclinic-adapted-2",
+      "javaSampleCount": 40,
+      "providerSampleCount": 61,
+      "ownedContainerIds": [
+        "7704444ae89df3947bf574ad6054c3fc577733659c99c18588c9e419a7c51afb"
+      ],
+      "imageIds": [
+        "sha256:31414dfaa03179478ae0469421574e8698289b8c525bf89727bc0bd968329819"
+      ],
+      "ownedContainersVerifiedAbsent": [
+        "7704444ae89df3947bf574ad6054c3fc577733659c99c18588c9e419a7c51afb"
+      ],
+      "rawSummarySha256": "ce0174ed546e46b06a6a76599e61491777408b96cd040ea1745491627b0dc936",
+      "rawLogSha256": "5e3527ef21eb2ea4317c6aad7726af55cb583a19d814e62b362c48a3a61a6130"
+    },
+    {
+      "application": "petclinic",
+      "mode": "adapted",
+      "upstreamCommit": "67643c4137eb75bfeb177b427f8459c471bdcbd8",
+      "testbranchLibrarySourceCommit": "2624f2f69770f7cdf829dc452817540a895cd9da",
+      "observerSha256": "4237173a464ffff4ab9820a19ea47fa04151018193a82e894aca4c45e88546fd",
+      "complete": true,
+      "failureClass": null,
+      "commandExit": 0,
+      "commandElapsedMillis": 34344,
+      "tests": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "javaMaxObservedWorkingSetSumBytes": 767029248,
+      "javaMaxObservedPrivateBytesSum": 819867648,
+      "javaObservedCpuSeconds": 62.3125,
+      "providerMaxObservedMemoryBytes": 84546683,
+      "providerMaxObservedCpuPercent": 45.05,
+      "attempt": "petclinic-adapted-3",
+      "javaSampleCount": 39,
+      "providerSampleCount": 55,
+      "ownedContainerIds": [
+        "e47bda6f917f810b5b555efb51adcf953daee8df49a8edde8b5cf4d475cfdfc3"
+      ],
+      "imageIds": [
+        "sha256:31414dfaa03179478ae0469421574e8698289b8c525bf89727bc0bd968329819"
+      ],
+      "ownedContainersVerifiedAbsent": [
+        "e47bda6f917f810b5b555efb51adcf953daee8df49a8edde8b5cf4d475cfdfc3"
+      ],
+      "rawSummarySha256": "56ebfd0ffe43418b15b78e0301fdcdf57a7a1291b5a92bbc9675c6439841c0f2",
+      "rawLogSha256": "0b0beb8566be1902fb76b21bd06dc441488416921ef4cf246c4998aed2e8a70a"
+    },
+    {
+      "application": "petclinic",
+      "mode": "original",
+      "upstreamCommit": "67643c4137eb75bfeb177b427f8459c471bdcbd8",
+      "testbranchLibrarySourceCommit": "2624f2f69770f7cdf829dc452817540a895cd9da",
+      "observerSha256": "4237173a464ffff4ab9820a19ea47fa04151018193a82e894aca4c45e88546fd",
+      "complete": true,
+      "failureClass": null,
+      "commandExit": 0,
+      "commandElapsedMillis": 35093,
+      "tests": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "javaMaxObservedWorkingSetSumBytes": 719765504,
+      "javaMaxObservedPrivateBytesSum": 770396160,
+      "javaObservedCpuSeconds": 63.75,
+      "providerMaxObservedMemoryBytes": 78443971,
+      "providerMaxObservedCpuPercent": 49.65,
+      "attempt": "petclinic-original-1",
+      "javaSampleCount": 37,
+      "providerSampleCount": 26,
+      "ownedContainerIds": [
+        "df1b510f72fe540f75b042ac27dc88bd6b806c8468856ad0b65ad0ac4b839b82"
+      ],
+      "imageIds": [
+        "sha256:aadf2c0696f5ef357aa7a68da995137f0cf17bad0bf6e1f17de06ae5c769b302"
+      ],
+      "ownedContainersVerifiedAbsent": [
+        "df1b510f72fe540f75b042ac27dc88bd6b806c8468856ad0b65ad0ac4b839b82"
+      ],
+      "rawSummarySha256": "88f9480886ea5b8fda1f113ab5a0d1d024f4607f7546c083de39a3b90a594831",
+      "rawLogSha256": "37a50d0ead6c8c2143d6b42ed290a580f8f7ea044357dc99b4708cd50dbb6afd"
+    }
+  ],
+  "incompleteReason": "First observer mishandled Windows Docker ANSI output, lowercase absence errors, and stopped-container placeholder rows; application tests passed, collector attempts remain incomplete",
+  "method": {
+    "processScope": "Observed Java descendants of the launched Maven command; sum of working sets and private bytes recorded separately",
+    "providerScope": "Streaming Docker observations for exact new IDs from owned manifests/process output or explicit Compose project, matched to immutable image identity and creation time",
+    "originalPayment": "Embedded Kafka in the test JVM; zero Docker providers expected",
+    "cleanup": "Only recorded new full IDs with matching image/creation/labels; Compose networks require recorded ID, project label and no endpoints"
+  },
+  "limits": [
+    "One complete resource pass per setup; not a statistical or causal performance comparison",
+    "Fresh original worktrees compile their sources; adapted worktrees reuse existing build outputs",
+    "Adapted classes include one additional peer assertion",
+    "Separate sampled maxima cannot be summed into an aligned total peak; Java working sets can double-count shared pages",
+    "Last-observed Java CPU is not exact full-lifetime CPU; observer overhead affects timing",
+    "PostgreSQL versions differ; original payment uses embedded Kafka versus adapted Docker Kafka",
+    "Earlier unprofiled adoption timing trials remain separate"
+  ],
+  "finalExactOwnedContainerAbsenceVerification": [
+    "1ae7b6bb8b55bf847ed1d89793c2729e31c9f542fb2d72c4c0e8538050866f5f",
+    "1f0374a89ccbfd2f6359cba4595bdcb5c710dd0b21f22b258e255fcce7e2c095",
+    "1f83092a6983e95d43cdb6c5b9d3e61fda01caf01571bec7af8051377ee8fe4f",
+    "7704444ae89df3947bf574ad6054c3fc577733659c99c18588c9e419a7c51afb",
+    "936dd104421c86d909e9b94556e4a5976393a17682a49a578970e005de676ed3",
+    "df1b510f72fe540f75b042ac27dc88bd6b806c8468856ad0b65ad0ac4b839b82",
+    "e47bda6f917f810b5b555efb51adcf953daee8df49a8edde8b5cf4d475cfdfc3"
+  ]
+}

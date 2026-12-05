@@ -1,0 +1,101 @@
+{
+  "baseline": "23361e174b1b77f29fd84057adbe637d8af2b0a8",
+  "classification": "EXPERIMENTAL",
+  "correction": "Docker-managed port ranges exclude native Windows TCP, reserved and dynamic ranges; immutable startup acknowledgements retained before Testcontainers compensation",
+  "targetedTests": [
+    {
+      "suite": "io.curiousfixes.testbranch.core.HostPortsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "ab2f8590be199622617583ccfc0521727182e42290e55b10a400aee5197698eb"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.postgres.PostgreSqlFaultIT",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "be6a6db12e9930b23c10267a05ef0bfb6f99bab97c4a684c94c13b842a214040"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.postgres.PostgreSqlServerIdentityIT",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "3fedd6b7e505c2443ca3936f2d931044f98b0b323769be5f1688d069f86b48c2"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.redis.DockerPortAllocationIT",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "b023f9c0648799cbbe6933e477fa5bfa3dd4cc5c3da33a46bf4f4fdb111d8cdf"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.redis.HostPortCollisionIT",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "6afd280da2ae58ae7e7602180f15fa2a6fff71bfa68a12459f1a0261394d4084"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.redis.RedisServerIdentityIT",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "a43f33e180998f2f32afcc672b78f5c8169450f474d6281aee72640341cbf77f"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.kafka.KafkaOwnershipIT",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "bd27d426d30eee34393f47ac3c521564367f91ec285dd71cd2fd02536a67862f"
+    }
+  ],
+  "attempts": [
+    {
+      "file": "windows-final-23361-reactor.log",
+      "sha256": "54ebb8e1f4b3f3c965cbd7d47b96833259069839814767c56b4c5aaab7e91306"
+    },
+    {
+      "file": "docker-vm-allocation-before.log",
+      "sha256": "fa9feab7dd2fdf27e99975a06def2db3f52d75bbb97d1bac67ec33fbf9925b07"
+    },
+    {
+      "file": "docker-vm-allocation-after.log",
+      "sha256": "1dcb92a3c8978934ad30eaa1dea4efde392f11852b785d52c03d1f7f6df2f59e"
+    },
+    {
+      "file": "allocation-acknowledgement-targeted.log",
+      "sha256": "60e356f61ea6dbbda5a8d54e9a319ac45b649402cf8c898adbeea8b7451f05c4"
+    },
+    {
+      "file": "docker-port-range-probe.json",
+      "sha256": "8af792cb5998dbb8ef5349e079e5f531a5e9378b9b8b7782e13b921652863d9f"
+    },
+    {
+      "file": "docker-range-restart-probe.json",
+      "sha256": "d0338a9f289202c158c53d2737b9271702f6cf9c872f28d66eb261641452e72b"
+    }
+  ],
+  "failedReactor": {
+    "elapsed": "9m25s",
+    "failure": "forks-2/TwoTest: Docker failed to bind 127.0.0.1:59136; exact incumbent unknown",
+    "laterRootModules": "not executed; not passes"
+  },
+  "negativeControl": "Single-port allocator scaffold matching previous host-only policy forced onto a real owned Docker publication; failed before range policy, no product retry",
+  "startupTests": "Force bind collision with a separately owned peer; acknowledged immutable ID retained and verified absent; peer remains usable",
+  "limits": [
+    "Native inventory is not atomic with unrelated native service startup",
+    "Historical Linux release-646 and Toxiproxy refusal causes remain open",
+    "Automatic abnormal termination cleanup unsupported"
+  ]
+}

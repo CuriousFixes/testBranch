@@ -1,0 +1,12 @@
+{
+  "sourceCommit": "1b2f08da9770efdebafbcee5532e65c5ee0c5c60",
+  "version": "0.1.0-preview.2",
+  "classification": "EXPERIMENTAL",
+  "published": false,
+  "completed": false,
+  "transforms": [],
+  "artifacts": [],
+  "preparationScriptSha256": "af7f9beb29ee5499224188b68f002082073ff8ac928555d15f98618ed00e474a",
+  "reliabilityReport": "https://github.com/CuriousFixes/testBranch/blob/main/docs/RELIABILITY_CLOSURE.md",
+  "releaseRecommendation": "Manual maintainer testing only; retain unresolved incidents in the current reliability report"
+}

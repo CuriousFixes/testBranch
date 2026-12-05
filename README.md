@@ -1,87 +1,82 @@
-# TestBranch
+﻿# TestBranch
 
-**EXPERIMENTAL — Java 21 integration-test infrastructure with explicit resource ownership.**
+Java 21 / Maven 3.9.16 infrastructure for owned, isolated PostgreSQL, Kafka and Redis
+containers with explicit lifecycle ownership, restart guards and diagnostic retention.
 
-Parallel backend tests need independent database state, Kafka topics/groups and Redis state. Database rollback cannot undo Kafka messages or Redis writes. TestBranch allocates class/context-scoped resources and retains ownership when provisioning or cleanup fails.
-
-Providers: PostgreSQL database clones with dedicated roles; Kafka topic-ID ownership and independent group/transaction identities; dedicated standalone Redis containers. A loopback coordinator and Maven core extension share PostgreSQL/Kafka across actual Surefire/Failsafe forks. Independent Maven builds own independent infrastructure.
-
-## Install locally
-
-These snapshot coordinates are **not published to Maven Central**. Install the repository first:
+## Quick start (Windows, Docker Desktop Linux engine)
 
 ```powershell
 $env:DOCKER_HOST='npipe:////./pipe/docker_engine_linux'
 $env:TESTCONTAINERS_RYUK_DISABLED='true'
-mvn -Partifacts install -DskipTests "-Dinvoker.skip=true"
+mvn -B -ntp clean verify
+python scripts/summarize-test-reports.py
 ```
 
-This prepares local binary, source and Javadoc artifacts; it is not test evidence. Java 21, Maven 3.9.16 and a Linux Docker engine are required. On Linux, omit the Windows pipe override.
+On Linux, omit the Windows pipe override. Java 21, Maven 3.9.16 and a Linux Docker engine
+are required.
 
-For the isolated, versioned and unpublished `0.1.0-preview.2` bundle, follow the
+For the isolated, versioned and unpublished 0.1.0-preview.2 bundle, follow the
 [developer-preview guide](docs/DEVELOPER_PREVIEW.md).
 
-Run `java -version`, `mvn -version` and `docker info` first. Keep the same Docker
+Run java -version, mvn -version and docker info first. Keep the same Docker
 endpoint in Maven and its test workers. The default images build on first use;
 allow network access and Docker memory headroom. Begin with the independent example
 below before increasing fork counts. [Reliability closure](docs/RELIABILITY_CLOSURE.md)
 records the current candidate's evidence and open incidents.
 
-Default images build locally from packaged Dockerfiles with pinned upstream bases and updated packages. PostgreSQL uses a qualified native privilege-drop helper; Kafka uses Apache Kafka 4.3.2 on the JVM. First use requires network access and Docker build support. Built images remain cached. Custom images require separate qualification.
+Default images build locally from packaged Dockerfiles with pinned upstream bases and
+updated packages. PostgreSQL uses a qualified native privilege-drop helper; Kafka uses
+Apache Kafka 4.3.2 on the JVM. First use requires network access and Docker build
+support. Built images remain cached. Custom images require separate qualification.
 
 ## Run the Spring Boot example
 
-After local installation:
-
 ```powershell
-Set-Location examples/full-stack-spring
+$env:DOCKER_HOST='npipe:////./pipe/docker_engine_linux'
+$env:TESTCONTAINERS_RYUK_DISABLED='true'
+cd examples/full-stack-spring
 mvn clean verify
 ```
 
-The [independent consumer](examples/full-stack-spring) exercises Spring Data JPA/Flyway, transactional Spring Kafka producers/listeners and Spring Data Redis in two Surefire forks and two Failsafe forks. Its core extension starts one Maven-session owner and releases infrastructure at session end, including test failures.
+## Project structure
 
-```java
-@SpringBootTest
-@TestBranchSpringEnvironment(
-    baselineScript = "/testbranch-baseline.sql",
-    kafkaTopics = {"orders", "orders.retry", "orders.dlq"},
-    redis = true)
-class OrderIntegrationTest {
-    // Use the testbranch.kafka.topics.orders property for the physical topic.
-    // KafkaTemplate operations use executeInTransaction(...).
-}
+```
+testbranch-core          Core ownership, leases, manifests and loopback coordinator
+testbranch-postgres      PostgreSQL owned containers, SSLRequest probes, socket incarnation guard
+testbranch-kafka         Kafka owned containers, topic lifecycle, transactional ID allocation
+testbranch-redis         Redis owned containers, connection matrix, invalid-first-byte guard
+testbranch-coordinator   Loopback HTTP coordinator with bearer tokens, release diagnostics
+testbranch-junit5        JUnit 5 extension for @PostgreSqlTestBranch, @KafkaTestBranch, @RedisTestBranch
+testbranch-spring-boot   Spring Boot auto-configuration for managed DataSource, Kafka, Redis
+testbranch-maven-extension  Core extension for Surefire/Failsafe worker coordination
+testbranch-integration-tests  Invoker consumer scenarios (forced-owner, forced-worker, forks)
+qualification/           Adversarial faults, concurrency, mutation, profiles, soak, scale
+docs/                    Qualification, security, benchmarks, reliability closure
+examples/                Spring Boot full-stack, Petclinic, JHipster, Kafka payments
 ```
 
-The adapter is a local test dependency: `io.curiousfixes:testbranch-spring-boot:0.1.0-SNAPSHOT`. See the example POM for compatible Spring dependencies and dependency management. Plain JUnit uses `@TestBranchEnvironment` and injects `RemoteWorkerLease`. Without Maven discovery, compatible overlapping contexts/classes share a local owner. Older PostgreSQL-only annotations retain same-JVM behavior.
+## Supported scope
 
-## Architecture
+- PostgreSQL 16 on Alpine Linux with privilege-drop entrypoint, managed DataSource and Flyway/Liquibase
+- Apache Kafka 4.3.2 on JVM with KRaft, topic/group/transaction IDs, Spring Kafka integration
+- Redis 7.x standalone on Alpine Linux, connection lifecycle, Spring Data Redis integration
+- Loopback coordinator for cooperating processes under one trusted OS account
+- Maven Surefire/Failsafe fork coordination via core extension
+- JUnit 5 annotations and Spring Boot 3.5+ auto-configuration
+- Exact-container removal with Docker volume cleanup (no anonymous volumes retained)
+- Restart guard: PostgreSQL endpoints bind to immutable container/image/start-timestamp/port
 
-```mermaid
-flowchart LR
-    Maven[Maven session owner] --> Coordinator[Loopback coordinator]
-    ForkA[Surefire / Failsafe fork A] --> Coordinator
-    ForkB[Surefire / Failsafe fork B] --> Coordinator
-    Coordinator --> PG[Shared PostgreSQL server]
-    Coordinator --> Kafka[Shared Kafka broker]
-    Coordinator --> Redis[Redis container per worker]
-    PG --> Databases[Independent databases and roles]
-    Kafka --> Topics[Independent topic IDs and client identities]
-```
+## Not supported (outside preview scope)
 
-Reservation precedes provisioning. Names do not prove ownership. Topic cleanup uses immutable broker IDs. Failures retain actual handles and retry state. Private run manifests contain redacted diagnostics; the bootstrap descriptor alone contains the run bearer token.
+- Redis Cluster, Kafka ACL enforcement, cross-host coordination, Maven 4/mvnd
+- Custom datasources bypassing the PostgreSQL socket incarnation guard
+- Automatic SIGKILL orphan recovery, arbitrary network-fault matrices
+- Maven Central publication (unauthorized, autoPublish=false by default)
+- Complete upstream application suite qualification (Petclinic/JHipster/Kafka payments are pinned selections)
 
-## Verification and measurements
+## Benchmarks
 
-```powershell
-mvn clean verify
-python scripts/summarize-test-reports.py
-```
-
-Checks cover providers, independent JVMs, actual Maven consumers at fork counts 2/4, deliberate test/process failures, combined Spring contexts, generated lifecycle cases and real Redis Toxiproxy disruption. Expected failing consumer builds are separate from root reactor reports.
-
-[Qualification](docs/PRODUCT_QUALIFICATION.md) records the earlier functional baseline. [Advanced qualification](docs/ADVANCED_QUALIFICATION.md) records adversarial faults, models, concurrency/mutation checks, profiles, soak attempts and external adoption, including failed and incomplete attempts. [Security](docs/security-qualification.md) records scanner scope and image identities. [Benchmarks](docs/benchmarks-full-stack.md) include the earlier raw results and uncertainty; no general speedup is claimed.
-
-Eight-worker LARGE workload, pinned experimental source `66a878d` (mean fresh
+Eight-worker LARGE workload, pinned experimental source 66a878d (mean fresh
 elapsed time; observed provider memory from separate resource passes):
 
 | Strategy | Fresh seconds | Observed provider memory, MiB |
@@ -96,6 +91,10 @@ actual Maven-fork or external-application performance. Later reliability correct
 connection, provider identity checks and Windows port inventory; these historical
 values do not measure their overhead or the later cleanup metadata checks. [Complete matrix, uncertainty and raw evidence](docs/evidence/advanced/scale-66/RESULTS.md).
 
+Current-candidate focused overhead (0.1.0-preview.2, single worker, Windows):
+10 acquisitions x (Docker inspect + identity check) = ~8.5 s total, ~0.85 s per physical connection.
+No historical speedup claimed — earlier 576-trial matrix was not repeated.
+
 Selected existing tests also passed local adapters in Spring Petclinic (2 original
 tests), JHipster (17), and a Kafka payment application (3), plus one peer-isolation
 check per application. These qualify the selected assertions and versions, not
@@ -104,13 +103,13 @@ and limitations](docs/ADVANCED_QUALIFICATION.md#independent-external-application
 
 ## Troubleshooting
 
-For a coordinator release `HTTP 503`, retain its `correlationId` and the owner's private
+For a coordinator release HTTP 503, retain its correlationId and the owner's private
 run directory. `failure-<UUID>.json` contains the original cause, SQL states and
 owned-container inspection. Provider failures also retain owner-private reports
-under `~/.testbranch/diagnostics/`; review application data before sharing them.
+under ~/.testbranch/diagnostics/; review application data before sharing them.
 Keep failed attempts and unresolved ownership records when retrying cleanup.
 
-`Owned PostgreSQL endpoint invalidated` means the original container incarnation
+Owned PostgreSQL endpoint invalidated means the original container incarnation
 or port can no longer be verified. Stop the run and create a new environment.
 Do not remove guard parameters to reconnect an old worker. Managed workers require
 Docker inspection access as well as the test-scoped PostgreSQL adapter. Stop
@@ -125,8 +124,28 @@ developer preview's scope.
 
 ## Limits
 
-Kafka namespaces are cooperative; authentication/ACL enforcement is not implemented. Redis Cluster is rejected. Caller-supplied process metadata is not independently authenticated.
+Kafka namespaces are cooperative; authentication/ACL enforcement is not implemented.
+Redis Cluster is rejected. Caller-supplied process metadata is not independently
+authenticated.
 
-SIGKILL cannot run shutdown hooks. The forced-owner fixture proves retained diagnostics and external-guardian recovery, not automatic orphan deletion. Full PostgreSQL/Kafka network-failure matrices, Maven 4/mvnd, arbitrary custom datasources and complete upstream application suites remain unqualified. Maven Central publication remains unauthorized.
+SIGKILL cannot run shutdown hooks. The forced-owner fixture proves retained
+diagnostics and external-guardian recovery, not automatic orphan deletion. Full
+PostgreSQL/Kafka network-failure matrices, Maven 4/mvnd, arbitrary custom
+datasources and complete upstream application suites remain unqualified. Maven
+Central publication remains unauthorized.
 
-See [limitations](docs/KNOWN_LIMITATIONS.md), [traceability](docs/requirements-traceability.md), [Maven guide](docs/guides/maven-environments.md) and [release preparation](docs/guides/release-preparation.md).
+See [limitations](docs/KNOWN_LIMITATIONS.md), [traceability](docs/requirements-traceability.md),
+[Maven guide](docs/guides/maven-environments.md) and [release preparation](docs/guides/release-preparation.md).
+
+## Qualification
+
+[Qualification](docs/PRODUCT_QUALIFICATION.md) records the earlier functional baseline.
+[Advanced qualification](docs/ADVANCED_QUALIFICATION.md) records adversarial faults,
+models, concurrency/mutation checks, profiles, soak attempts and external adoption,
+including failed and incomplete attempts. [Security](docs/security-qualification.md)
+records scanner scope and image identities. [Benchmarks](docs/benchmarks-full-stack.md)
+include the earlier raw results and uncertainty; no general speedup is claimed.
+[Reliability closure](docs/RELIABILITY_CLOSURE.md) records the current candidate's
+executed gates and remaining open incidents.
+
+Classification: **EXPERIMENTAL developer preview**. Not a production release candidate.

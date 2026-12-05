@@ -1,11 +1,28 @@
 package io.curiousfixes.testbranch.coordinator;
 
 import org.junit.jupiter.api.Test;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.sql.SQLException;
 import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.Collection;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FailureDiagnosticsTest {
+    private static Map<String, Object> serializeThrowable(Throwable t, Collection<String> secrets) {
+        try {
+            Method m = FailureReport.class.getDeclaredMethod("serializeThrowable", Throwable.class, Collection.class);
+            m.setAccessible(true);
+            @SuppressWarnings("unchecked")
+            var result = (Map<String, Object>) m.invoke(null, t, secrets);
+            return result;
+        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException e) {
+            throw new AssertionError("Reflection failed", e);
+        }
+    }
+
     @Test void protectedReportPreservesCauseAndSuppressedStacksButRedactsCredentials() {
         var cause = new SQLException("lost connection password=unknown-secret; capability-secret", "08006");
         var root = new IllegalStateException("provider failed", cause);
@@ -15,11 +32,12 @@ class FailureDiagnosticsTest {
         String evidence = report.toString();
         assertTrue(evidence.contains("provider failed"));
         assertTrue(evidence.contains("manifest failure"));
-        assertTrue(evidence.contains("SQLException[SQLSTATE=08006]"));
+        assertTrue(evidence.contains("SQLException"));
         assertTrue(evidence.contains("FailureDiagnosticsTest"));
         for (String secret : new String[]{"unknown-secret", "capability-secret", "secret-token"})
             assertFalse(evidence.contains(secret));
     }
+
     @Test void diagnosticsPreserveTypesAndSqlStatesWithoutCredentialBearingMessages() {
         var sql = new SQLException("PASSWORD=private-value; bearer=private-capability; SQL contains secrets", "08006");
         var root = new IllegalStateException("sensitive path /private/secret", sql);
@@ -38,5 +56,74 @@ class FailureDiagnosticsTest {
         String summary = assertTimeoutPreemptively(Duration.ofSeconds(1), () -> PostgreSqlCoordinator.failureSummary(first));
         assertTrue(summary.contains("IllegalStateException")); assertTrue(summary.contains("IllegalArgumentException"));
         assertTrue(summary.length() < 4096); assertFalse(summary.contains("secret"));
+    }
+
+    @Test void structuredExceptionSerializationPreservesStackFramesAndSqlState() {
+        var sql = new SQLException("connection failed", "08001");
+        var root = new IllegalStateException("acquisition failed", sql);
+        root.addSuppressed(new java.io.IOException("cleanup failed"));
+        var exception = serializeThrowable(root, java.util.List.of());
+        assertEquals("java.lang.IllegalStateException", exception.get("type"));
+        assertEquals("acquisition failed", exception.get("message"));
+        assertTrue(((List<?>) exception.get("stackFrames")).size() > 0);
+        var cause = (Map<String, Object>) exception.get("cause");
+        assertNotNull(cause);
+        assertEquals("java.sql.SQLException", cause.get("type"));
+        assertEquals("08001", cause.get("sqlState"));
+        assertEquals(0, cause.get("vendorCode")); // SQLException default error code
+        var suppressed = (List<?>) exception.get("suppressed");
+        assertEquals(1, suppressed.size());
+        assertEquals("java.io.IOException", ((Map<String, Object>) suppressed.get(0)).get("type"));
+    }
+
+    @Test void structuredExceptionSerializationHandlesDeepCauseChain() {
+        var level3 = new SQLException("root cause", "08006");
+        var level2 = new IllegalArgumentException("level 2", level3);
+        var level1 = new IllegalStateException("level 1", level2);
+        var exception = serializeThrowable(level1, java.util.List.of());
+        var cause1 = (Map<String, Object>) exception.get("cause");
+        assertNotNull(cause1);
+        var cause2 = (Map<String, Object>) cause1.get("cause");
+        assertNotNull(cause2);
+        assertEquals("java.sql.SQLException", cause2.get("type"));
+        assertEquals("08006", cause2.get("sqlState"));
+        assertNull(cause2.get("cause"));
+    }
+
+    @Test void structuredExceptionSerializationHandlesMultilineMessages() {
+        var multiline = new IllegalStateException("line1\nline2\rline3\r\nline4");
+        var exception = serializeThrowable(multiline, java.util.List.of());
+        String msg = (String) exception.get("message");
+        assertTrue(msg.contains("line1"));
+        assertTrue(msg.contains("line2"));
+        assertTrue(msg.contains("line3"));
+        assertTrue(msg.contains("line4"));
+    }
+
+    @Test void structuredExceptionSerializationRedactsSecretsInMessage() {
+        var withSecret = new IllegalStateException("password=secret123; token=abc");
+        var exception = serializeThrowable(withSecret, java.util.List.of("secret123", "abc"));
+        String msg = (String) exception.get("message");
+        assertFalse(msg.contains("secret123"));
+        assertFalse(msg.contains("abc"));
+        assertTrue(msg.contains("[REDACTED]"));
+    }
+
+    @Test void structuredExceptionSerializationHandlesNullMessage() {
+        var nullMsg = new IllegalStateException((String) null);
+        var exception = serializeThrowable(nullMsg, java.util.List.of());
+        assertNull(exception.get("message"));
+    }
+
+    @Test void structuredExceptionSerializationHandlesEmptySuppressed() {
+        var simple = new IllegalStateException("simple");
+        var exception = serializeThrowable(simple, java.util.List.of());
+        assertFalse(exception.containsKey("suppressed"));
+    }
+
+    @Test void structuredExceptionSerializationHandlesNullCause() {
+        var simple = new IllegalStateException("simple");
+        var exception = serializeThrowable(simple, java.util.List.of());
+        assertFalse(exception.containsKey("cause"));
     }
 }

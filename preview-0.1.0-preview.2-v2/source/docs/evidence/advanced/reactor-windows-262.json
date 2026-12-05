@@ -1,0 +1,57 @@
+{
+  "root_reactor": {
+    "surefire": {
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 7
+    },
+    "failsafe": {
+      "tests": 77,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 21
+    }
+  },
+  "missing_modules": [],
+  "stale_reports": [],
+  "missing_report_kinds": [],
+  "note": "Invoker consumer failures/crashes are separate expected qualification scenarios.",
+  "sourceCommit": "2624f2f69770f7cdf829dc452817540a895cd9da",
+  "platform": "Windows 11",
+  "elapsedSeconds": 553,
+  "logSha256": "4171a1bd6c63116fcd3801b24344401c4c76d968b40ace9d797c6f8c07cc9efd",
+  "reportSha256": {
+    "testbranch-coordinator/target/failsafe-reports/TEST-io.curiousfixes.testbranch.coordinator.CoordinatorOwnershipIT.xml": "49d30c67ae9a9f6546a7c21b27e3307ffd959b3f5f3d7148d1b101f7752c0e18",
+    "testbranch-coordinator/target/failsafe-reports/TEST-io.curiousfixes.testbranch.coordinator.PostgreSqlCoordinatorIT.xml": "569beef395c0d869f79e3c2cdd3e194a3eb7c0ebe7666dffd8893ddf2ed0c17d",
+    "testbranch-coordinator/target/failsafe-reports/TEST-io.curiousfixes.testbranch.coordinator.ProvisioningProcessFaultIT.xml": "370ab5430a5c1383ee5f615055d0205aee47fc9f403b6a629674db7b7eecb03a",
+    "testbranch-coordinator/target/surefire-reports/TEST-io.curiousfixes.testbranch.coordinator.EnvironmentSessionTest.xml": "4e894a4e14f3d7f3fb4891acc730fc6dc028ce145890a66acde90cdad50f4af7",
+    "testbranch-coordinator/target/surefire-reports/TEST-io.curiousfixes.testbranch.coordinator.FailureDiagnosticsTest.xml": "130e08c7fd7eb5d8b4b5a455618d7f4f9b3c1cf4f0853dc3d6cb7611d4fa8e5f",
+    "testbranch-coordinator/target/surefire-reports/TEST-io.curiousfixes.testbranch.coordinator.MavenForkIdentityTest.xml": "96bf7853b46dfe43e0d7f67e3d31b712a3e3d9cfb661555d4fc5388a33c2f32d",
+    "testbranch-coordinator/target/surefire-reports/TEST-io.curiousfixes.testbranch.coordinator.ProtocolTest.xml": "318d3b9a4513a98baa05ed5aafed3781f5ddbe1c90034c1cff4ce25caff27623",
+    "testbranch-core/target/surefire-reports/TEST-io.curiousfixes.testbranch.core.ResourceLedgerPropertyTest.xml": "0bea9c03edd61d0c152aa76520f62d2593807f1856caf3176c25893e9507adbe",
+    "testbranch-core/target/surefire-reports/TEST-io.curiousfixes.testbranch.core.WorkerEnvironmentStressTest.xml": "4704ab9e2570fda6588d47dbab73f677b481633d6c075d014ec08a3dfb8ed859",
+    "testbranch-core/target/surefire-reports/TEST-io.curiousfixes.testbranch.core.WorkerEnvironmentTest.xml": "9b90fae6cad51be0cea83b9a3fc8b670e05736b590807ac0d9eb66f25b4f480a",
+    "testbranch-integration-tests/target/failsafe-reports/TEST-io.curiousfixes.testbranch.integration.CombinedInfrastructureCompensationIT.xml": "427e9e88687ae76093975044ac5af27071b9878fc14af96e3323ba8a2175cc66",
+    "testbranch-integration-tests/target/failsafe-reports/TEST-io.curiousfixes.testbranch.integration.CombinedInfrastructureIT.xml": "4f7f4c0892398c164c6cb3a475e1ae7d25bb34050fa6ad7714cd4b6528b6c6b3",
+    "testbranch-integration-tests/target/failsafe-reports/TEST-io.curiousfixes.testbranch.integration.ImageIdentityIT.xml": "5165edf843841b4a66bb73dfc4fd3530cb0ebe45499d94dcd3f22dec1cf4404f",
+    "testbranch-junit5/target/failsafe-reports/TEST-io.curiousfixes.testbranch.junit5.EnvironmentExtensionIT.xml": "57903996ff1e65a9e07d8fd98e2aca18fdfda4b5f9f3ad84368db6435aa360a8",
+    "testbranch-junit5/target/failsafe-reports/TEST-io.curiousfixes.testbranch.junit5.PostgreSqlExtensionIT.xml": "3510f7c2101cd18d8ecc4178ffb0d312f88160d8d213ab775f4a8a5511948d02",
+    "testbranch-kafka/target/failsafe-reports/TEST-io.curiousfixes.testbranch.kafka.KafkaFaultIT.xml": "d3b381a159c2b924f3506c761cb4047c93e66a9ea1ea0d57320bd2d6dac98743",
+    "testbranch-kafka/target/failsafe-reports/TEST-io.curiousfixes.testbranch.kafka.KafkaOwnershipIT.xml": "a6c1cb204d9ea2c4f973da21baedc7640327e7a81d0689e199345a0515ac7e3a",
+    "testbranch-kafka/target/failsafe-reports/TEST-io.curiousfixes.testbranch.kafka.KafkaTestBranchIT.xml": "ae0a14a2b1421686bf7b9fc1d9798b38574fff2c0559101825546affb66f55ae",
+    "testbranch-postgres/target/failsafe-reports/TEST-io.curiousfixes.testbranch.postgres.PostgreSqlFaultIT.xml": "fc68214ecd9680be5706731905aee3ea16c91488e5d657cc4b91b2791721384d",
+    "testbranch-postgres/target/failsafe-reports/TEST-io.curiousfixes.testbranch.postgres.PostgreSqlStressIT.xml": "9b3cdc056e5e422bbb6d210a5b6d805b8e270d26cc25def62e89dfbe512a694e",
+    "testbranch-postgres/target/failsafe-reports/TEST-io.curiousfixes.testbranch.postgres.PostgreSqlTestBranchIT.xml": "3b3a4f058c8563bb7d4279a7f6bb58fdb07a5eb1e2f6877b0786dbd1cb74064c",
+    "testbranch-redis/target/failsafe-reports/TEST-io.curiousfixes.testbranch.redis.RedisNetworkIT.xml": "289039c5e6ad6db98787a769ef8ff53394a0ed5089f8482fc1ea1297e379c2e7",
+    "testbranch-redis/target/failsafe-reports/TEST-io.curiousfixes.testbranch.redis.RedisOwnershipIT.xml": "7901d5ad61ac9bb12d3e2b3015884ba1628d2ed78e3276ba2d74bba668ab1911",
+    "testbranch-redis/target/failsafe-reports/TEST-io.curiousfixes.testbranch.redis.RedisTestBranchIT.xml": "9d97a8e86768d136b1c0a6e79c47070f6f8fa1fdc0135de5bc4bf71e90132691",
+    "testbranch-spring-boot/target/failsafe-reports/TEST-io.curiousfixes.testbranch.spring.boot.CombinedSpringEnvironmentIT.xml": "69e03d9450ff7c12b616a10c1deb13e1a317b76caf06ec44fb1a8019a0a9a8e3",
+    "testbranch-spring-boot/target/failsafe-reports/TEST-io.curiousfixes.testbranch.spring.boot.JpaFlywayIsolationIT.xml": "dcc9f2e18d299a600138c8de8e0ecfa8563480aac9039b0f1e49255928aa3be0",
+    "testbranch-spring-boot/target/failsafe-reports/TEST-io.curiousfixes.testbranch.spring.boot.LiquibaseIsolationIT.xml": "4c96f0ec5fd6fddbed6c60af02980d0c90331bd0de49b70c47de89c1d96e7d92",
+    "testbranch-spring-boot/target/failsafe-reports/TEST-io.curiousfixes.testbranch.spring.boot.SpringBootIsolationIT.xml": "25844c9f7f8306f854e5865de8bc828468ea381b09f2f5ccb7cfe0fe719ffc63"
+  },
+  "invokerScenarios": 10
+}

@@ -1,0 +1,99 @@
+--- a/pom.xml
++++ b/pom.xml
+@@ -16,6 +16,7 @@
+   <name>petclinic</name>
+ 
+   <properties>
++    <testbranch.enabled>true</testbranch.enabled>
+ 
+     <!-- Generic properties -->
+     <java.version>17</java.version>
+@@ -40,6 +41,12 @@
+   </properties>
+ 
+   <dependencies>
++    <dependency>
++      <groupId>io.curiousfixes</groupId>
++      <artifactId>testbranch-spring-boot</artifactId>
++      <version>0.1.0-SNAPSHOT</version>
++      <scope>test</scope>
++    </dependency>
+     <!-- Spring and Spring Boot dependencies -->
+     <dependency>
+       <groupId>org.springframework.boot</groupId>
+@@ -150,6 +157,11 @@
+ 
+   <build>
+     <plugins>
++      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId>
++        <configuration><systemPropertyVariables>
++          <testbranch.discoveryFile>${testbranch.discoveryFile}</testbranch.discoveryFile>
++        </systemPropertyVariables></configuration>
++      </plugin>
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-enforcer-plugin</artifactId>
+--- a/src/test/java/org/springframework/samples/petclinic/PostgresIntegrationTests.java
++++ b/src/test/java/org/springframework/samples/petclinic/PostgresIntegrationTests.java
+@@ -48,8 +48,8 @@
+ import org.springframework.web.client.RestTemplate;
+ import org.testcontainers.DockerClientFactory;
+ 
+-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = { "spring.docker.compose.skip.in-tests=false", //
+-		"spring.docker.compose.start.arguments=--force-recreate,--renew-anon-volumes,postgres" })
++@io.curiousfixes.testbranch.spring.boot.TestBranchSpringEnvironment(baselineScript = "testbranch-baseline.sql")
++@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = "spring.docker.compose.enabled=false")
+ @ActiveProfiles("postgres")
+ @DisabledInNativeImage
+ public class PostgresIntegrationTests {
+@@ -147,4 +147,42 @@
+ 
+ 	}
+ 
++	@org.junit.jupiter.api.Test
++	void qualificationIsolation(
++			@org.springframework.beans.factory.annotation.Autowired org.springframework.core.env.Environment environment)
++			throws Exception {
++		String url = environment.getRequiredProperty("spring.datasource.url");
++		String user = environment.getRequiredProperty("spring.datasource.username");
++		String password = environment.getRequiredProperty("spring.datasource.password");
++		try (var client = io.curiousfixes.testbranch.coordinator.CoordinatorClient
++			.fromDiscovery(java.nio.file.Path.of(System.getProperty("testbranch.discoveryFile")))) {
++			var process = ProcessHandle.current();
++			var peer = client.acquire(java.util.UUID.randomUUID().toString(), "external-adoption-isolation",
++					process.pid(), process.info().startInstant().orElseThrow().toEpochMilli());
++			try {
++				org.junit.jupiter.api.Assertions.assertNotEquals(url, peer.jdbcUrl());
++				try (var connection = java.sql.DriverManager.getConnection(url, user, password);
++						var statement = connection.createStatement();
++						var result = statement.executeQuery("SELECT to_regclass('public.owners')")) {
++					org.junit.jupiter.api.Assertions.assertTrue(result.next());
++					org.junit.jupiter.api.Assertions.assertNotNull(result.getString(1));
++				}
++				try (var connection = java.sql.DriverManager.getConnection(peer.jdbcUrl(), peer.username(),
++						peer.password());
++						var statement = connection.createStatement();
++						var result = statement.executeQuery("SELECT to_regclass('public.owners')")) {
++					org.junit.jupiter.api.Assertions.assertTrue(result.next());
++					org.junit.jupiter.api.Assertions.assertNull(result.getString(1),
++							"Application initialization must stay in its own database");
++				}
++				var rejected = org.junit.jupiter.api.Assertions.assertThrows(java.sql.SQLException.class,
++						() -> java.sql.DriverManager.getConnection(peer.jdbcUrl(), user, password));
++				org.junit.jupiter.api.Assertions.assertEquals("42501", rejected.getSQLState());
++			}
++			finally {
++				client.release(peer);
++			}
++		}
++	}
++
+ }
+--- /dev/null
++++ b/.mvn/extensions.xml
+@@ -0,0 +1 @@
++<extensions><extension><groupId>io.curiousfixes</groupId><artifactId>testbranch-maven-extension</artifactId><version>0.1.0-SNAPSHOT</version></extension></extensions>
+--- /dev/null
++++ b/src/test/resources/testbranch-baseline.sql
+@@ -0,0 +1 @@
++SELECT 1;

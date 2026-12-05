@@ -1,0 +1,79 @@
+{
+  "sourceCommit": "f1453770e0f8e129e699eea93e437676293c6f63",
+  "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/47554507116",
+  "result": "success",
+  "codeql": "security-extended; reactor, independent application and standalone qualification sources compiled",
+  "osv": "2.7.1; six Maven test-inclusive inventories plus plotting lockfile; zero findings",
+  "trivy": "0.77.0; all severities/unfixed included; four exact image IDs verified against scan metadata",
+  "files": [
+    {
+      "path": "codeql-results/java.sarif",
+      "sha256": "cf8d1de6d17332162e38bb894776350467f4e56ef9c165a2305911a70358d39f",
+      "findings": 0
+    },
+    {
+      "path": "image-scan-kafka/trivy.json",
+      "sha256": "2dcb9ae812a1ae5abe17c6ab208bcb4ab7ffd37a9226199ece8b97469fa9a581",
+      "imageId": "sha256:23eaeb196ee9847fc20e34a2304bbb5ad8760aed848c285afa302d4167d501e0",
+      "vulnerabilities": 0
+    },
+    {
+      "path": "image-scan-postgres/trivy.json",
+      "sha256": "b993ccd27dbd0cfbb2ad267f8411e8b5649706434f4f35826af571c4351b46ca",
+      "imageId": "sha256:b95d82e895f7dda35a58ba648fa044568a45090ffee933442bd4996e17fde0c5",
+      "vulnerabilities": 0
+    },
+    {
+      "path": "image-scan-redis/trivy.json",
+      "sha256": "740948756879580bd6e7ed20879686f0787915d86872ebbfebab36bb2f7cadda",
+      "imageId": "sha256:d0ff3daa54d229b0ee3eb413ce567e06130180155cc95c931d4cbd37aad00248",
+      "vulnerabilities": 0
+    },
+    {
+      "path": "image-scan-toxiproxy/trivy.json",
+      "sha256": "9233a7d9f13d3a1b6bc51b95b65f5d35dbfa4b2f48bc6e764e7ab7cfa4c8b8f6",
+      "imageId": "sha256:3e622ecfe6110717b586d73a02321ad7c8c54ea154f5a73d363dbd479e873e39",
+      "vulnerabilities": 0
+    },
+    {
+      "path": "OSV Scanner SARIF file/results.sarif",
+      "sha256": "324155acc400d19582284fdcbc2494c9071e21dc99d47056f6f8ed802c4ba8c0",
+      "findings": 0
+    },
+    {
+      "path": "resolved-sbom/bom.json",
+      "sha256": "548508f35ffddca2a2324d48e1d0a646ab48c1afc306b14cfd0a407c864ac864",
+      "components": 194
+    },
+    {
+      "path": "resolved-sbom/qualification/concurrency/bom.json",
+      "sha256": "7262bb9a3ab4659cb5e98c9512dcffeb7992ba65c45646c6bad4f56164745855",
+      "components": 5
+    },
+    {
+      "path": "resolved-sbom/qualification/plotting/requirements.txt",
+      "sha256": "1473b00b56cabee2363985d5adbafb9f763d93f6697fa490cdcca8ef6ec1d054",
+      "packageLines": 11
+    },
+    {
+      "path": "resolved-sbom/qualification/redis/bom.json",
+      "sha256": "f7cf068aca501dc5d2dc52a05d494c7d3cde9e5db228ada155337c1b4c5e0d86",
+      "components": 37
+    },
+    {
+      "path": "resolved-sbom/qualification/reliability/bom.json",
+      "sha256": "c2ebd2ac0c39aefce235589e9fd21bf16ea8afb4001c7c686eae3d3e85b48f13",
+      "components": 47
+    },
+    {
+      "path": "resolved-sbom/qualification/scale/bom.json",
+      "sha256": "5295f2cce5e50402953d57dbd8c35e235c85d4533a592fb62bec6df6c81079ac",
+      "components": 71
+    },
+    {
+      "path": "resolved-sbom/reference/bom.json",
+      "sha256": "1e925b381f63cdab191b4b98bc7ea80151e2185c455176630eddeb9265f0916c",
+      "components": 130
+    }
+  ]
+}

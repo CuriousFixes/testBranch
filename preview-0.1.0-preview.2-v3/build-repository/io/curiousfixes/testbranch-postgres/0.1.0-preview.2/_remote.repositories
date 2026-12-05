@@ -1,0 +1,6 @@
+#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
+#Sun Dec 06 01:44:59 IST 2026
+testbranch-postgres-0.1.0-preview.2-javadoc.jar>=
+testbranch-postgres-0.1.0-preview.2-sources.jar>=
+testbranch-postgres-0.1.0-preview.2.jar>=
+testbranch-postgres-0.1.0-preview.2.pom>=

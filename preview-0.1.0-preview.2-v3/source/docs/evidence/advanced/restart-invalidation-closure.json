@@ -1,0 +1,36 @@
+{
+  "baseline": "346382d5bab07c6a67a5af3e0eb564d7c15793c9",
+  "platform": "Windows Docker Desktop Linux engine",
+  "before": "Deterministic old URL reached an independent owned decoy and failed authentication; guard assertion failed",
+  "afterFullProvider": {
+    "tests": 27,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "extendedSamePortRegression": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "attempts": [
+    {
+      "path": ".audit\\reliability-closure\\restart-before.log",
+      "sha256": "0a5a9286144770457ea813a311eaae4280ffd96252d3c09b49a34c9030ffb56f"
+    },
+    {
+      "path": ".audit\\reliability-closure\\restart-after.log",
+      "sha256": "56854cefc324ce784aed96b7a91b61582e5194f0d065a26a8bb5279f4bb5b809"
+    },
+    {
+      "path": ".audit\\reliability-closure\\postgres-full-after.log",
+      "sha256": "30788b14fac235c2507e2c22269bc9551bfc6ff25f97b9bd9ed69e1b68072acb"
+    },
+    {
+      "path": ".audit\\reliability-closure\\restart-fixed-port-after.log",
+      "sha256": "1b50a7f2984a266fb8db9c0f6f83ef2ba688e3cd6c1dbfbb138041d8d53a7c71"
+    }
+  ],
+  "identities": "#Actual owned endpoint identities before teardown; no credentials\n#Sat Dec 05 16:17:17 IST 2026\ndecoyId=4972211e626b856683f45860c2a2229e8f94a58552ae2416ae3a5f25ffd9e0e5\nnewPort=32813\noldPort=32812\noriginalStartedAt=2026-12-05T10\\:47\\:12.526519656Z\nownedId=debb9d91f191128a86764e00dbd4ad73acd31e796336494044be628641147075\nrestartedAt=2026-12-05T10\\:47\\:17.457407376Z\n"
+}

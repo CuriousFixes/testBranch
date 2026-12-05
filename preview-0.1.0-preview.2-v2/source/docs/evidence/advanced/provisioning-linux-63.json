@@ -1,0 +1,182 @@
+{
+  "complete": true,
+  "commit": "63de625783649ab69673458ee4c33a32d8ba1e4d",
+  "run": 47414066804,
+  "cases": 24,
+  "measuredWorkerLifecycles": 90,
+  "warmupLifecycles": 24,
+  "summedOwnedContainerAbsenceChecks": 162,
+  "results": [
+    {
+      "workers": 1,
+      "concurrency": 1,
+      "batchMillis": [
+        424.950833,
+        416.617084,
+        365.387288
+      ],
+      "batchMeanMillis": 402.31840166666666,
+      "batchSampleSdMillis": 32.25357671009433,
+      "peakAcquisitionCalls": 1,
+      "workerMeanMillis": {
+        "postgres_ms": 67.36066666666667,
+        "kafka_ms": 39.15266666666667,
+        "redis_ms": 295.385,
+        "acquire_ms": 401.93666666666667,
+        "cleanup_ms": 216.47466666666665
+      },
+      "workerMaxAcquireMillis": 424.612
+    },
+    {
+      "workers": 1,
+      "concurrency": 2,
+      "batchMillis": [
+        471.621148,
+        401.40001,
+        417.650707
+      ],
+      "batchMeanMillis": 430.223955,
+      "batchSampleSdMillis": 36.760263593395095,
+      "peakAcquisitionCalls": 1,
+      "workerMeanMillis": {
+        "postgres_ms": 79.348,
+        "kafka_ms": 41.916666666666664,
+        "redis_ms": 308.11266666666666,
+        "acquire_ms": 429.4236666666667,
+        "cleanup_ms": 248.922
+      },
+      "workerMaxAcquireMillis": 469.981
+    },
+    {
+      "workers": 2,
+      "concurrency": 1,
+      "batchMillis": [
+        699.844839,
+        682.783506,
+        678.02333
+      ],
+      "batchMeanMillis": 686.8838916666666,
+      "batchSampleSdMillis": 11.474076682715006,
+      "peakAcquisitionCalls": 1,
+      "workerMeanMillis": {
+        "postgres_ms": 69.51166666666667,
+        "kafka_ms": 34.64266666666667,
+        "redis_ms": 239.025,
+        "acquire_ms": 343.2191666666667,
+        "cleanup_ms": 221.631
+      },
+      "workerMaxAcquireMillis": 411.194
+    },
+    {
+      "workers": 2,
+      "concurrency": 2,
+      "batchMillis": [
+        579.985566,
+        567.569227,
+        600.023731
+      ],
+      "batchMeanMillis": 582.5261746666666,
+      "batchSampleSdMillis": 16.375735915352358,
+      "peakAcquisitionCalls": 2,
+      "workerMeanMillis": {
+        "postgres_ms": 86.39333333333333,
+        "kafka_ms": 65.54633333333334,
+        "redis_ms": 347.10333333333335,
+        "acquire_ms": 499.0776666666667,
+        "cleanup_ms": 227.55066666666667
+      },
+      "workerMaxAcquireMillis": 599.618
+    },
+    {
+      "workers": 4,
+      "concurrency": 1,
+      "batchMillis": [
+        1220.235477,
+        1284.301605,
+        1201.688277
+      ],
+      "batchMeanMillis": 1235.408453,
+      "batchSampleSdMillis": 43.346336538758784,
+      "peakAcquisitionCalls": 1,
+      "workerMeanMillis": {
+        "postgres_ms": 65.63641666666666,
+        "kafka_ms": 38.68266666666667,
+        "redis_ms": 204.36233333333334,
+        "acquire_ms": 308.71933333333334,
+        "cleanup_ms": 243.31883333333334
+      },
+      "workerMaxAcquireMillis": 374.455
+    },
+    {
+      "workers": 4,
+      "concurrency": 2,
+      "batchMillis": [
+        1052.581668,
+        983.011637,
+        958.872306
+      ],
+      "batchMeanMillis": 998.1552036666667,
+      "batchSampleSdMillis": 48.65549136688065,
+      "peakAcquisitionCalls": 2,
+      "workerMeanMillis": {
+        "postgres_ms": 83.39766666666667,
+        "kafka_ms": 51.05716666666667,
+        "redis_ms": 319.51125,
+        "acquire_ms": 454.0035,
+        "cleanup_ms": 246.02983333333333
+      },
+      "workerMaxAcquireMillis": 603.75
+    },
+    {
+      "workers": 8,
+      "concurrency": 1,
+      "batchMillis": [
+        2470.792263,
+        2444.770164,
+        2542.212897
+      ],
+      "batchMeanMillis": 2485.925108,
+      "batchSampleSdMillis": 50.45318425999331,
+      "peakAcquisitionCalls": 1,
+      "workerMeanMillis": {
+        "postgres_ms": 65.064125,
+        "kafka_ms": 35.852041666666665,
+        "redis_ms": 209.701625,
+        "acquire_ms": 310.65458333333333,
+        "cleanup_ms": 238.720875
+      },
+      "workerMaxAcquireMillis": 361.949
+    },
+    {
+      "workers": 8,
+      "concurrency": 2,
+      "batchMillis": [
+        1953.079786,
+        1963.733546,
+        1872.773315
+      ],
+      "batchMeanMillis": 1929.8622156666665,
+      "batchSampleSdMillis": 49.726578255806054,
+      "peakAcquisitionCalls": 2,
+      "workerMeanMillis": {
+        "postgres_ms": 91.79433333333333,
+        "kafka_ms": 47.434041666666666,
+        "redis_ms": 310.9873333333333,
+        "acquire_ms": 450.2601666666667,
+        "cleanup_ms": 248.085125
+      },
+      "workerMaxAcquireMillis": 597.861
+    }
+  ],
+  "rawSha256": {
+    "summary.json": "d23d166b64cf7ac3edc704d1bac58ae1ffdb471d1e6af3106c4607de903c5f3e",
+    "workers.csv": "6e9717fda9bfb5208ff5c5860f6761e2bf06c2b11e0848613bf81cadc6e1fed6"
+  },
+  "limits": [
+    "Three owner replicates per mode/count in one JVM",
+    "Small prepared baseline; no Spring/coordinator throughput or Kafka I/O measurement",
+    "Existing provider serialization retained; request concurrency is not parallel Redis startup",
+    "No architecture or production concurrency policy change",
+    "Windows partial comparison remains incomplete"
+  ]
+}

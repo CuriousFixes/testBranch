@@ -1,0 +1,147 @@
+{
+  "classification": "EXPERIMENTAL",
+  "date": "2026-12-04",
+  "executions": [
+    {
+      "path": ".audit/postgres-connections/windows.json",
+      "sha256": "7c552ee370c8b71f67f624b41b5577e7b555baf8c85d9e22762b432a071b252f",
+      "failureEvents": 0,
+      "expectedContainers": 20,
+      "elapsedMillis": 56587,
+      "completedContainers": 20,
+      "response_byte_counts": {
+        "78": 1000
+      }
+    },
+    {
+      "path": ".audit/soak/windows-smoke.json",
+      "sha256": "113a6fcf07423c8449cb67308d61411af7f2ec69ad9b0b18e6e3bc6989b7a2cc",
+      "classification": "EXPERIMENTAL",
+      "complete": true,
+      "expectedAllocations": 2,
+      "completedAllocations": 2,
+      "elapsedMillis": 22530,
+      "platform": "Windows 11",
+      "javaVersion": "21.0.9",
+      "availableProcessors": 2,
+      "failureClass": null,
+      "cycles": [
+        {
+          "ownedContainersAbsent": 4,
+          "completedAllocations": 2,
+          "cycle": 1,
+          "elapsedMillis": 21029
+        }
+      ],
+      "samples": [
+        {
+          "phase": "before",
+          "cycle": 0,
+          "elapsedMillis": 0,
+          "heapUsedBytes": 11378720,
+          "heapCommittedBytes": 257949696,
+          "threads": 7,
+          "totalStartedThreads": 7,
+          "gcCollections": 1,
+          "windowsProcessHandles": "333",
+          "nativeMemoryReport": "native-0.txt",
+          "ownedContainerCount": 0
+        },
+        {
+          "phase": "active",
+          "cycle": 1,
+          "elapsedMillis": 14359,
+          "heapUsedBytes": 37654896,
+          "heapCommittedBytes": 49283072,
+          "threads": 36,
+          "totalStartedThreads": 92,
+          "gcCollections": 14,
+          "windowsProcessHandles": "663",
+          "nativeMemoryReport": "native-1.txt",
+          "ownedContainerCount": 4,
+          "dockerStats": [
+            "dadd287baf65,0.04%,63.59MiB / 7.41GiB,8",
+            "d0d40532b2c2,3.68%,353.2MiB / 7.41GiB,126",
+            "ccd5bae83d4f,0.35%,3.859MiB / 7.41GiB,6",
+            "a8f95d2c822b,0.40%,3.605MiB / 7.41GiB,6"
+          ],
+          "activeOrPendingEntries": 2
+        },
+        {
+          "phase": "released",
+          "cycle": 1,
+          "elapsedMillis": 18059,
+          "heapUsedBytes": 25444208,
+          "heapCommittedBytes": 49283072,
+          "threads": 31,
+          "totalStartedThreads": 120,
+          "gcCollections": 15,
+          "windowsProcessHandles": "611",
+          "nativeMemoryReport": "native-2.txt",
+          "ownedContainerCount": 2,
+          "dockerStats": [
+            "dadd287baf65,0.10%,60.6MiB / 7.41GiB,6",
+            "d0d40532b2c2,3.36%,323.2MiB / 7.41GiB,123"
+          ],
+          "activeOrPendingEntries": 0
+        },
+        {
+          "phase": "closed",
+          "cycle": 1,
+          "elapsedMillis": 21553,
+          "heapUsedBytes": 26492784,
+          "heapCommittedBytes": 49283072,
+          "threads": 16,
+          "totalStartedThreads": 125,
+          "gcCollections": 15,
+          "windowsProcessHandles": "526",
+          "nativeMemoryReport": "native-3.txt",
+          "ownedContainerCount": 0
+        },
+        {
+          "phase": "after",
+          "cycle": 1,
+          "elapsedMillis": 22108,
+          "heapUsedBytes": 26492784,
+          "heapCommittedBytes": 49283072,
+          "threads": 16,
+          "totalStartedThreads": 127,
+          "gcCollections": 15,
+          "windowsProcessHandles": "532",
+          "nativeMemoryReport": "native-4.txt",
+          "ownedContainerCount": 0
+        }
+      ]
+    },
+    {
+      "path": ".audit/soak/windows-full/summary.json",
+      "sha256": "4e6dafb3c6c3da63ffd6c782c6ab842e13cbb97282add1811cf4b37c7bb7137c",
+      "classification": "EXPERIMENTAL",
+      "complete": false,
+      "expectedAllocations": 120,
+      "completedAllocations": 0,
+      "elapsedMillis": 540,
+      "platform": "Windows 11",
+      "javaVersion": "21.0.9",
+      "availableProcessors": 2,
+      "failureClass": "java.lang.AssertionError",
+      "cycles": [],
+      "samples": [
+        {
+          "phase": "before",
+          "cycle": 0,
+          "elapsedMillis": 0,
+          "heapUsedBytes": 12438904,
+          "heapCommittedBytes": 257949696,
+          "threads": 7,
+          "totalStartedThreads": 7,
+          "gcCollections": 1,
+          "hostFreeMemoryBytes": 1401253888,
+          "windowsProcessHandles": "333",
+          "nativeMemoryReport": "native-0.txt",
+          "ownedContainerCount": 0
+        }
+      ]
+    }
+  ]
+}

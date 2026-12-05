@@ -1,0 +1,18 @@
+{
+  "source_commit": "b32e9a1e7fa284b7ba457bc302342ee898ec4a15",
+  "local_date": "2026-12-03",
+  "timezone": "Asia/Calcutta",
+  "os": "Microsoft Windows 11 Home Single Language",
+  "os_version": "10.0.26200",
+  "cpu": "AMD Ryzen 7 8845HS w/ Radeon 780M Graphics",
+  "physical_cores": 8,
+  "logical_processors": 16,
+  "host_memory_bytes": 16435761152,
+  "docker_shape": "16|7956787200|Docker Desktop|6.6.87.2-microsoft-standard-WSL2|29.9.3",
+  "java_heap": "512m",
+  "workers": 2,
+  "timing_trials": 5,
+  "resource_trials": 3,
+  "unrelated_idle_container": "ghcr.io/open-telemetry/demo:2.1.3-flagd-ui",
+  "java_version": "21.0.9.0"
+}

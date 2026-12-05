@@ -1,0 +1,33 @@
+{
+  "matplotlibVersion": "3.11.2",
+  "pythonVersion": "3.12.10",
+  "run": 47413407900,
+  "commit": "66a878d622b3401c4c93c18f0a3b335443ccc3a2",
+  "plotScriptSha256": "edf4e9f4e24c9a165f380aeba30200d30ed255392d847a84b7a0460e07cc4e29",
+  "summarySha256": "6e51801e806a1b6a21c7863135cf55c54403afdb6e76a5dfb7aa49ca7ed37abe",
+  "artifacts": [
+    {
+      "file": "timing.png",
+      "sha256": "29338313031ba4f51b711dd4f41e35c6115e3ded4a8c1f80a796a9223df3686f"
+    },
+    {
+      "file": "timing.svg",
+      "sha256": "4856696c78ad9cedc480b769528352051c30ec8e783c0a4aa00d063ef9fea73b"
+    },
+    {
+      "file": "memory.png",
+      "sha256": "dfe9f491dd00b12517db4a31e97b07a9448bc13d6feab19eefabf642d855a6f1"
+    },
+    {
+      "file": "memory.svg",
+      "sha256": "72b11680e68293dca1fb06981bd8bfd1dd6d25e4ed85669b453bffc7bbe65477"
+    }
+  ],
+  "limits": [
+    "Synthetic Spring/Flyway workloads; workers are threads, not Maven forks",
+    "Fresh modes precede warm modes; JIT/cache history is shared",
+    "Repetitions recreate owners in one JVM; sample SD is descriptive, not an independent-process confidence interval",
+    "Timing and resource passes are separate; observed container maxima exclude unsampled cleanup/JVM/daemon memory",
+    "Results apply to these exact environments and suite sizes; no general speedup claim"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "classification": "EXPERIMENTAL",
+  "date": "2026-12-04",
+  "suite": {
+    "name": "io.curiousfixes.testbranch.kafka.KafkaFaultIT",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "13.219"
+  },
+  "fault": "Pause exact owned broker before second topic creation, exercise real admin timeout, unpause, verify peer immutable identity and publish; ambiguous request retained until private broker destruction",
+  "limits": [
+    "Not broker termination/restart qualification",
+    "Not complete network-fault matrix"
+  ],
+  "attempts": [
+    {
+      "log": "kafka-partial-timeout-fault.log",
+      "sha256": "20e6e17380279d2d274bd550bb45385342a4149fb7b2f0af524def9e4d008032",
+      "outcome": "Test helper configuration error before injection"
+    },
+    {
+      "log": "kafka-partial-timeout-fault-2.log",
+      "sha256": "13597e44b5be110a28ace298b6742329c71e7a8d9827834bb771dcd646a8bfba",
+      "outcome": "Passed"
+    }
+  ]
+}

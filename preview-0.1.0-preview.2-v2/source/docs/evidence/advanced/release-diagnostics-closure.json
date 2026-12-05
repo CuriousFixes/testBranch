@@ -1,0 +1,41 @@
+{
+  "baseline": "e4bab1a9b41025038538f2b5843031db225a6406",
+  "platform": "Windows Docker Desktop Linux engine",
+  "regressionBefore": {
+    "log": ".audit\\reliability-closure\\release-before.log",
+    "sha256": "6f5662fed20f563bdfcefac7c6b5cc974f559969d68dd65da95ce971cc909c9d",
+    "result": "1 failure: HTTP 503 has no correlation identifier"
+  },
+  "after": [
+    {
+      "suite": "io.curiousfixes.testbranch.coordinator.FailureDiagnosticsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "8e2d2a94e4f781c34cc2813f9ff9d6b6fad36392cec267c823c33c4b9256ab65"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.coordinator.CoordinatorOwnershipIT",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "f36cce0acbd35d944bff99c99a25c1eeff1a4133e51c348960da4565f8eae3f9"
+    }
+  ],
+  "attempts": [
+    {
+      "path": ".audit\\reliability-closure\\release-after-expanded.log",
+      "sha256": "4684c9e9463deb56d3b36a4b57b981c5035f105531a1071b254e0313be855ab6"
+    },
+    {
+      "path": ".audit\\reliability-closure\\release-after.log",
+      "sha256": "b8a7385890f0430722244f4a9031b1b444e0dd43e1f4a7b549c39f715a1619e0"
+    },
+    {
+      "path": ".audit\\reliability-closure\\release-before.log",
+      "sha256": "6f5662fed20f563bdfcefac7c6b5cc974f559969d68dd65da95ce971cc909c9d"
+    }
+  ]
+}

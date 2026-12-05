@@ -1,0 +1,79 @@
+{
+  "baseline_commit": "959ebaf91f546b344e007087914fbae7e3055742",
+  "original_protocol_error_reproduced": false,
+  "classification": "UNRESOLVED",
+  "unexpected_infrastructure_failures": [
+    {
+      "run": "fixed-port-aborted",
+      "phase": "Toxiproxy slicer creation",
+      "exception": "java.net.ConnectException: Connection refused",
+      "pre_teardown_proxy_diagnostics_available": false
+    }
+  ],
+  "runs": [
+    {
+      "run": "initial-400",
+      "complete": true,
+      "expected_connections": 400,
+      "executed_connections": 400,
+      "failed_connections": 0,
+      "stages": {
+        "manager-sequential": 50,
+        "manager-concurrent-a": 25,
+        "manager-concurrent-b": 25,
+        "direct-resp2": 100,
+        "direct-resp3": 100,
+        "fragmented-resp3": 100
+      },
+      "reported_port_reuses": 0,
+      "report_sha256": "1147c6ed0fe09b09c1ca5c2c00cefe49c688d0ff2ddb374eee28bae3c632708a"
+    },
+    {
+      "run": "fixed-port-aborted",
+      "complete": false,
+      "expected_connections": 425,
+      "executed_connections": 325,
+      "failed_connections": 0,
+      "stages": {
+        "manager-sequential": 50,
+        "manager-concurrent-a": 25,
+        "manager-concurrent-b": 25,
+        "manager-fixed-port": 25,
+        "direct-resp2": 100,
+        "direct-resp3": 100
+      },
+      "reported_port_reuses": 24,
+      "report_sha256": "f025be0934774efaddbb9216256dfe71193c65a9d5d1e5e2bae782b41fefff36"
+    },
+    {
+      "run": "proxy-focused",
+      "complete": true,
+      "expected_connections": 100,
+      "executed_connections": 100,
+      "failed_connections": 0,
+      "stages": {
+        "fragmented-resp3": 100
+      },
+      "reported_port_reuses": 0,
+      "report_sha256": "dfe689a9a181ed49374e19b1e77592927f7fe7e0ddf31cac548dc34ee3e92074"
+    },
+    {
+      "run": "profiled",
+      "complete": true,
+      "expected_connections": 425,
+      "executed_connections": 425,
+      "failed_connections": 0,
+      "stages": {
+        "manager-sequential": 50,
+        "manager-concurrent-b": 25,
+        "manager-concurrent-a": 25,
+        "manager-fixed-port": 25,
+        "direct-resp2": 100,
+        "direct-resp3": 100,
+        "fragmented-resp3": 100
+      },
+      "reported_port_reuses": 24,
+      "report_sha256": "20d2079f40134b7482f4811d5da9ea78202088c9bb7ac72c41641564e45ae409"
+    }
+  ]
+}

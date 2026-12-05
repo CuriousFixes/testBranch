@@ -1,0 +1,109 @@
+{
+  "runtimeSource": "32fdd82c541004769abf8c8300ab0c68aa718a94",
+  "libraryRuntimeChanged": false,
+  "newFailure": {
+    "attempt": "windows-32fdd82-soak-2",
+    "completedLifecycles": 34,
+    "expected": 60,
+    "acquired": 35,
+    "phase": "acquire",
+    "requestId": "79e285f2-286d-407a-aef1-bbf79aaf9974",
+    "cause": "CoordinatorClient sendAsync future timed out at the unchanged 30-second deadline",
+    "rootCauseEstablished": false,
+    "snapshotLimitation": "Only preceding active lease manifest was present; no Java thread stacks/coordinator endpoint/published ports were retained in this first timeout snapshot",
+    "cleanup": "All three snapshot IDs absent from running containers afterward; fixture/owner performed cleanup; no broad deletion"
+  },
+  "captureCorrection": [
+    "Same-JVM thread states and source stacks before teardown",
+    "Coordinator URL, observation timestamp and exact fresh published ports/lifecycle state"
+  ],
+  "negativeControl": "Actual owned PostgreSQL fixture failed with missing thread/endpoint/port evidence against prior harness",
+  "after": "Same actual-owned-container fixture passed and verified exact-ID removal",
+  "files": [
+    {
+      "file": "windows-32fdd82-soak-2.json",
+      "sha256": "025ca0cb82a969866880fb4ab5ad132acd54185f5f96f7d9e4ae3ffda845d9a3"
+    },
+    {
+      "file": "windows-32fdd82-soak-2.json.failure-2-7.json",
+      "sha256": "28882d9e36be53f0def722d6beb6baa9f3243c480d58dc6837e644ef8fefc712"
+    },
+    {
+      "file": "windows-32fdd82-soak-2.log",
+      "sha256": "6bf68858ee6044c47d44f558147207994cfe214c8dbaaa74bb051d0ce3b3ae84"
+    },
+    {
+      "file": "capture-before.log",
+      "sha256": "36460eee2911e1c71a4787bd6a3a8304182e20bd9f9b7411178f3370d8153531"
+    },
+    {
+      "file": "capture-after.log",
+      "sha256": "df49472bf2962ee1180e03812616d426a9f5c57aae6700cceb50d4b77a9b30c4"
+    },
+    {
+      "file": "capture-before.failure-1-0.json",
+      "sha256": "c9a94fe03fc00de4b6c63cfeb4d37fbf9467c229dca4051bc19f6799814c4802"
+    },
+    {
+      "file": "capture-after.failure-1-0.json",
+      "sha256": "dfd48dc9a460b53b1b8208fe35f73337c49f85ba4c92955956bc7ea24862492b"
+    }
+  ],
+  "fixtureAfter": {
+    "coordinatorUrl": "http://127.0.0.1:62762",
+    "observedAt": "2026-12-05T18:06:18.755851900Z",
+    "threads": 15,
+    "dockerStates": [
+      {
+        "containerId": "9358b17b6f6134ea7f2359fc5bea054d364dd9fb9aa0fd7318b4597026d88bb5",
+        "imageId": "sha256:31414dfaa03179478ae0469421574e8698289b8c525bf89727bc0bd968329819",
+        "running": true,
+        "oomKilled": false,
+        "exitCode": 0,
+        "status": "running",
+        "startedAt": "2026-12-05T18:06:15.720015317Z",
+        "publishedPorts": "{5432/tcp=[127.0.0.1:11533]}"
+      }
+    ]
+  },
+  "failedAttemptKnownAbsence": {
+    "sha256": "106ba2872950c9c3326c83f1a6e8260f0a1d4978a17bfd67ad1f8b6e756f9a7a",
+    "records": [
+      {
+        "id": "17d6517de94feaf90013e382953e18b5a78b79cd940bc0734fef5458fe2288d4",
+        "verifiedAbsent": true,
+        "observedAt": "2026-12-05T18:09:48.522007+00:00"
+      },
+      {
+        "id": "c627ebbdd897adf03c048eedb8999490ff89eb4c28c446d63acd7e7508c104d6",
+        "verifiedAbsent": true,
+        "observedAt": "2026-12-05T18:09:48.571755+00:00"
+      },
+      {
+        "id": "47b98cbe19c82ef6c8d9f097c0deef13d30e7045e09b06b70cef64caf5d6552c",
+        "verifiedAbsent": true,
+        "observedAt": "2026-12-05T18:09:48.625847+00:00"
+      }
+    ]
+  },
+  "tracedAttempt": {
+    "file": "windows-32fdd82-soak-3-traced.json",
+    "completed": 60,
+    "expected": 60,
+    "complete": true,
+    "elapsedMillis": 179258,
+    "sha256": "265545f6cc084cad12fa1cd308475f829ab26b9186dc41fa0e8561c5119126c5",
+    "rootCauseResolved": false
+  },
+  "finalBoundedAttempt": {
+    "file": "windows-32fdd82-soak-4-diagnostics.json",
+    "complete": true,
+    "completedAllocations": 60,
+    "expectedAllocations": 60,
+    "elapsedMillis": 172500,
+    "failureClass": null,
+    "sha256": "f32bf8dbabefd7d092f9bd465cb5b69e76b23656faa6087b00e0b93c8b019781",
+    "requestLoggingEnabled": false,
+    "rootCauseResolved": false
+  }
+}

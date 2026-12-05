@@ -1,0 +1,63 @@
+{
+  "candidate": "919fb33d508af4c5bf6aae16610b2778938c1644",
+  "ci_run": "https://github.com/CuriousFixes/testBranch/actions/runs/47364288642",
+  "duration_seconds": 138,
+  "event_counts": {
+    "jdk.ObjectAllocationSample": 2831,
+    "jdk.ExecutionSample": 99,
+    "jdk.ThreadPark": 3700,
+    "jdk.JavaMonitorEnter": 28
+  },
+  "largest_sampled_allocation_weights_bytes": [
+    [
+      "[B",
+      326858232
+    ],
+    [
+      "[I",
+      44367672
+    ],
+    [
+      "java/lang/String",
+      36672632
+    ],
+    [
+      "[Ljava/util/concurrent/ConcurrentHashMap$Node;",
+      29188304
+    ],
+    [
+      "[Ljava/lang/Object;",
+      18091728
+    ],
+    [
+      "[Ljava/util/HashMap$Node;",
+      12282336
+    ],
+    [
+      "[Ljava/lang/Class;",
+      11308016
+    ],
+    [
+      "java/util/LinkedHashMap$Entry",
+      11211840
+    ],
+    [
+      "java/lang/reflect/Method",
+      9630120
+    ],
+    [
+      "java/util/LinkedHashMap",
+      8682576
+    ]
+  ],
+  "recorded_monitor_enter_top_frames": [
+    [
+      "qualification/ScaleBenchmark$Metrics.sample",
+      28
+    ]
+  ],
+  "sensitive_snapshot_events": 0,
+  "jfr_sha256": "f4058091d36db344da9b1e3a85587ba942e89fc98a67dfb11fa661fae7805097",
+  "csv_sha256": "c997431227d1f205ee9bd371131bfab7e5173b6f84b401a3bde606209da8161b",
+  "qualification": "Functional smoke only; workload_ms column included first explicit metrics sample. Total_ms remains raw; no speed inference. Full queued matrix 47365166735 cancelled before execution; corrected column requires new smoke."
+}

@@ -1,0 +1,12 @@
+{
+  "independent_application": {
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "actual_forks_per_phase": 2,
+  "distinct_evidenced_workers": 8,
+  "executable_jar_smoke_test": "passed",
+  "session_cleanup": "verified"
+}

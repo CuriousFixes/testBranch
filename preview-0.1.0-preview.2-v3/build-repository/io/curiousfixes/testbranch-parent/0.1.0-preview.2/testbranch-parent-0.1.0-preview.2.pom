@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>io.curiousfixes</groupId>
+  <artifactId>testbranch-parent</artifactId>
+  <version>0.1.0-preview.2</version>
+  <packaging>pom</packaging>
+  <name>TestBranch</name>
+  <description>Experimental lifecycle-managed PostgreSQL, Kafka and Redis isolation for integration tests.</description>
+  <url>https://github.com/CuriousFixes/testBranch</url>
+  <licenses><license><name>Apache License, Version 2.0</name><url>https://www.apache.org/licenses/LICENSE-2.0.txt</url><distribution>repo</distribution></license></licenses>
+  <developers><developer><id>CuriousFixes</id><name>CuriousFixes maintainers</name><url>https://github.com/CuriousFixes</url></developer></developers>
+  <scm><connection>scm:git:https://github.com/CuriousFixes/testBranch.git</connection><developerConnection>scm:git:ssh://git@github.com/CuriousFixes/testBranch.git</developerConnection><url>https://github.com/CuriousFixes/testBranch</url></scm>
+
+  <modules>
+    <module>testbranch-core</module>
+    <module>testbranch-postgres</module>
+    <module>testbranch-junit5</module>
+    <module>testbranch-spring-boot</module>
+    <module>testbranch-redis</module>
+    <module>testbranch-kafka</module>
+    <module>testbranch-coordinator</module>
+    <module>testbranch-maven-extension</module>
+    <module>testbranch-integration-tests</module>
+    <module>examples/postgres-java</module>
+  </modules>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>21</maven.compiler.release>
+    <junit.version>5.13.4</junit.version>
+    <testcontainers.version>1.21.4</testcontainers.version>
+    <netty.version>4.1.141.Final</netty.version>
+    <jackson.version>2.21.9</jackson.version>
+    <postgresql.version>42.7.12</postgresql.version>
+    <log4j.version>2.25.5</log4j.version>
+    <testbranch.central.skipUpload>true</testbranch.central.skipUpload>
+  </properties>
+
+  <dependencyManagement><dependencies>
+    <dependency><groupId>org.junit</groupId><artifactId>junit-bom</artifactId><version>${junit.version}</version><type>pom</type><scope>import</scope></dependency>
+    <dependency><groupId>io.netty</groupId><artifactId>netty-bom</artifactId><version>${netty.version}</version><type>pom</type><scope>import</scope></dependency>
+    <dependency><groupId>com.fasterxml.jackson</groupId><artifactId>jackson-bom</artifactId><version>${jackson.version}</version><type>pom</type><scope>import</scope></dependency>
+    <dependency><groupId>org.apache.logging.log4j</groupId><artifactId>log4j-bom</artifactId><version>${log4j.version}</version><type>pom</type><scope>import</scope></dependency>
+    <dependency><groupId>org.apache.commons</groupId><artifactId>commons-compress</artifactId><version>1.28.0</version></dependency>
+    <dependency><groupId>org.apache.commons</groupId><artifactId>commons-lang3</artifactId><version>3.18.0</version></dependency>
+    <dependency><groupId>com.google.guava</groupId><artifactId>guava</artifactId><version>33.7.2-jre</version></dependency>
+    <dependency><groupId>org.xerial.snappy</groupId><artifactId>snappy-java</artifactId><version>1.1.10.9</version></dependency>
+    <dependency><groupId>at.yawk.lz4</groupId><artifactId>lz4-java</artifactId><version>1.11.4</version></dependency>
+    <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><version>${postgresql.version}</version></dependency>
+  </dependencies></dependencyManagement>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.14.1</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>3.5.4</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-failsafe-plugin</artifactId>
+          <version>3.5.4</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+  <profiles>
+    <profile><id>artifacts</id><build><plugins>
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-source-plugin</artifactId><version>3.4.0</version><executions><execution><goals><goal>jar-no-fork</goal></goals></execution></executions></plugin>
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-javadoc-plugin</artifactId><version>3.12.0</version><configuration><doclint>all,-missing</doclint></configuration><executions><execution><goals><goal>jar</goal></goals></execution></executions></plugin>
+    </plugins></build></profile>
+    <profile><id>central-release</id><build><plugins>
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-gpg-plugin</artifactId><version>3.2.8</version><executions><execution><id>sign</id><phase>verify</phase><goals><goal>sign</goal></goals></execution></executions></plugin>
+      <plugin><groupId>org.sonatype.central</groupId><artifactId>central-publishing-maven-plugin</artifactId><version>0.12.0</version><extensions>true</extensions><configuration><publishingServerId>central</publishingServerId><autoPublish>false</autoPublish><skipUpload>${testbranch.central.skipUpload}</skipUpload></configuration></plugin>
+    </plugins></build></profile>
+  </profiles>
+</project>

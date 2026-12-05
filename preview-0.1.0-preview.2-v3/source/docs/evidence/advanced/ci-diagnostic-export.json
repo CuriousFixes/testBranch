@@ -1,0 +1,19 @@
+{
+  "runtimeSource": "32fdd82c541004769abf8c8300ab0c68aa718a94",
+  "correction": "Always export allowlisted coordinator cause types/source frames and immutable infrastructure metadata before CI runner termination; no exception messages, application payloads, passwords or tokens exported",
+  "localExportedReports": 27,
+  "localExportSha256": "046270b2535396eca7296b987d9365f6800d2bbba8f809be806980f499aaee1d",
+  "selectedRealCorrelation": "e7b33482-3398-4b4e-8615-ad785486da6c",
+  "originalPrivateReportSha256": "92ab4cc242eb0b0fd253cfe9bc62d69a1c6c946757d97e109e661608bf717eca",
+  "expectedRealFramePresent": true,
+  "privacyFixture": "Passed: secret-shaped request ID, exception text and extra password/token fields omitted; exception type, source frame, SQLSTATE and nanosecond timestamp retained",
+  "exportScriptSha256": "c4c04e471d29db68960ccc6a260aac0be2f09f726bcd48a15787a39b429d3615",
+  "originalPayloadRetention": "Original exception payload stays in owner-private storage. CI artifacts retain only allowlisted diagnostics, not the original private message payload; ephemeral runner storage is not permanent.",
+  "ciAttempt": {
+    "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/47551094084",
+    "exportedReports": 3,
+    "artifactContainedExport": false,
+    "cause": "actions/upload-artifact include-hidden-files=false omitted the output under .audit",
+    "correction": "Move only the allowlisted output to visible target/release-diagnostics.json; keep hidden files excluded"
+  }
+}

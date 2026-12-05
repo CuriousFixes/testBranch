@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-05",
+  "scanner": "OSV-Scanner 2.7.1",
+  "packages": 11,
+  "vulnerablePackages": 0,
+  "requirementsSha256": "1473b00b56cabee2363985d5adbafb9f763d93f6697fa490cdcca8ef6ec1d054",
+  "reportSha256": "44090a8f3a85994d3c4619de32e308c3a5a4644d8b984846744ef0a30033fb7c",
+  "scope": "Exact resolved optional plotting environment, separate from six Maven inventories"
+}

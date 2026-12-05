@@ -1,0 +1,93 @@
+name: Maven CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Verify build and Docker-backed integration tests
+        run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Require complete reactor reports without skipped tests
+        run: python3 scripts/summarize-test-reports.py
+      - name: Retain allowlisted release failure evidence
+        if: always()
+        run: python3 scripts/export-release-diagnostics.py --output target/release-diagnostics.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualification-reports
+          path: |
+            target/release-diagnostics.json
+            */target/surefire-reports/
+            */target/failsafe-reports/
+            testbranch-maven-extension/target/invoker-reports/
+            testbranch-maven-extension/target/it/*/build.log
+            testbranch-maven-extension/target/it/*/target/evidence/
+            testbranch-maven-extension/target/it/*/target/testbranch-results/
+            testbranch-maven-extension/target/it/*/target/guardian-cleanup.txt
+            testbranch-coordinator/target/fault-evidence/**/result.properties
+            testbranch-coordinator/target/fault-evidence/**/*.log
+          if-no-files-found: error
+
+  reference-application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: |
+            **/pom.xml
+            .github/workflows/maven.yml
+      - name: Install binary, source and Javadoc artifacts locally
+        run: mvn -B -ntp -Partifacts install -DskipTests -Dinvoker.skip=true
+      - name: Verify independent Spring application and executable JAR
+        working-directory: examples/full-stack-spring
+        run: mvn -B -ntp clean verify
+      - name: Require complete independent reports and real fork evidence
+        run: python3 scripts/verify-reference-application.py
+      - name: Retain allowlisted release failure evidence
+        if: always()
+        run: python3 scripts/export-release-diagnostics.py --output target/release-diagnostics.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-application-reports
+          path: |
+            target/release-diagnostics.json
+            examples/full-stack-spring/target/surefire-reports/
+            examples/full-stack-spring/target/failsafe-reports/
+            examples/full-stack-spring/target/runtime-smoke.log
+            examples/full-stack-spring/target/evidence/
+            examples/full-stack-spring/target/testbranch-results/
+            testbranch-*/target/testbranch-*-SNAPSHOT.jar
+            testbranch-*/target/*-sources.jar
+            testbranch-*/target/*-javadoc.jar
+          if-no-files-found: error
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4

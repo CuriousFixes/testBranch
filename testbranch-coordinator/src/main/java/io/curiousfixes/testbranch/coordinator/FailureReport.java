@@ -15,9 +15,7 @@ final class FailureReport {
         report.put("operation", operation);
         report.put("ownership", ownership);
         report.put("causeTypesAndSqlStates", PostgreSqlCoordinator.failureSummary(failure));
-        StringWriter stack = new StringWriter();
-        failure.printStackTrace(new PrintWriter(stack));
-        report.put("exception", redact(stack.toString(), secrets));
+        report.put("exception", serializeThrowable(failure, secrets));
         var containers = new ArrayList<Map<String, Object>>();
         for (var entry : ownership.entrySet()) {
             if (!entry.getKey().endsWith("ContainerId") || !(entry.getValue() instanceof String id)) continue;
@@ -41,14 +39,49 @@ final class FailureReport {
                 }
                 container.put("publishedPorts", ports);
             } catch (RuntimeException inspectionFailure) {
-                StringWriter diagnostic = new StringWriter();
-                inspectionFailure.printStackTrace(new PrintWriter(diagnostic));
-                container.put("inspectionFailure", redact(diagnostic.toString(), secrets));
+                container.put("inspectionFailure", serializeThrowable(inspectionFailure, secrets));
             }
             containers.add(container);
         }
         report.put("containers", containers);
         return report;
+    }
+
+    static Map<String, Object> serializeThrowable(Throwable t, Collection<String> secrets) {
+        var result = new LinkedHashMap<String, Object>();
+        if (t == null) return result;
+        result.put("type", t.getClass().getName());
+        var msg = t.getMessage();
+        result.put("message", msg != null ? redact(msg, secrets) : null);
+        var frames = new ArrayList<Map<String, Object>>();
+        for (StackTraceElement frame : t.getStackTrace()) {
+            var f = new LinkedHashMap<String, Object>();
+            f.put("class", frame.getClassName());
+            f.put("method", frame.getMethodName());
+            f.put("file", frame.getFileName());
+            f.put("line", frame.getLineNumber());
+            f.put("native", frame.isNativeMethod());
+            frames.add(f);
+        }
+        result.put("stackFrames", frames);
+        if (t.getCause() != null) {
+            result.put("cause", serializeThrowable(t.getCause(), secrets));
+        }
+        if (t.getSuppressed().length > 0) {
+            var suppressed = new ArrayList<Map<String, Object>>();
+            for (Throwable s : t.getSuppressed()) {
+                suppressed.add(serializeThrowable(s, secrets));
+            }
+            result.put("suppressed", suppressed);
+        }
+        if (t instanceof java.sql.SQLException sql) {
+            String state = sql.getSQLState();
+            if (state != null && state.matches("[A-Z0-9]{5}")) {
+                result.put("sqlState", state);
+            }
+            result.put("vendorCode", sql.getErrorCode());
+        }
+        return result;
     }
 
     static String redact(String value, Collection<String> secrets) {

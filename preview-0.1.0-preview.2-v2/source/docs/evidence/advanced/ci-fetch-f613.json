@@ -1,0 +1,19 @@
+{
+  "sourceCommit": "f613df67e2bf5f1e5c81da214a76b6eb77f4e81c",
+  "run": 47431400371,
+  "initialAttempt": {
+    "rootVerify": "passed; 108 root tests",
+    "referenceApplication": "failed before tests during artifact installation",
+    "reason": "Maven Central HTTP 429 while resolving maven-source-plugin 3.4.0 POM",
+    "consumerTestsExecuted": 0,
+    "consumerArtifactsMissing": true
+  },
+  "failedJobRerun": {
+    "status": "success",
+    "reason": "External dependency fetch failure, not a failed product assertion",
+    "consumerTests": 9,
+    "rootVerifyRerun": false
+  },
+  "logSha256": "fe0eaf3c127f96038eb9ff2dd035a8041c30bfea5cb4d94a2ccfe7f790055600",
+  "cacheChange": "Artifact-profile consumer gets a distinct dependency-cache key; this reduces repeated plugin fetches after successful population and does not guarantee Maven Central availability"
+}
