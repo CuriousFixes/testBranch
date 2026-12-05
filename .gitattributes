@@ -2,6 +2,7 @@ qualification/adoption/*.patch text eol=lf
 docs/evidence/advanced/**/*.json text eol=lf
 docs/evidence/advanced/**/*.csv text eol=lf
 docs/evidence/advanced/**/*.properties text eol=lf
+docs/evidence/advanced/**/*.txt text eol=lf
 docs/evidence/advanced/**/*.svg text eol=lf
 docs/evidence/advanced/**/*.png -text
 scripts/verify-scale-results.py text eol=lf
