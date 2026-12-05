@@ -45,7 +45,10 @@ remains in owner-private storage and is not retained in public CI artifacts.
 A real zero-ID decoder report and a secret-shaped fixture verify the export;
 [export evidence](evidence/advanced/ci-diagnostic-export.json). This closes the
 source-location retention gap without claiming permanent storage of private
-payloads on ephemeral CI runners.
+payloads on ephemeral CI runners. The first CI delivery generated three reports
+but omitted the hidden `.audit` output during artifact upload. Moving only that
+allowlisted output to visible `target/release-diagnostics.json` corrects retention;
+hidden files remain excluded. Artifact contents are verified separately.
 
 ## Restart correction
 

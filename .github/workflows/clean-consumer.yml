@@ -45,13 +45,13 @@ jobs:
           PY
       - name: Retain allowlisted release failure evidence
         if: always()
-        run: python3 scripts/export-release-diagnostics.py --output .audit/release-diagnostics.json
+        run: python3 scripts/export-release-diagnostics.py --output target/release-diagnostics.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: clean-consumer-evidence
           path: |
-            .audit/release-diagnostics.json
+            target/release-diagnostics.json
             clean-consumer-summary.json
             clean-artifacts.json
             examples/full-stack-spring/target/surefire-reports/

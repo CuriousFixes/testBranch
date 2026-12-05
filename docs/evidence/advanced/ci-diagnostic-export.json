@@ -8,5 +8,12 @@
   "expectedRealFramePresent": true,
   "privacyFixture": "Passed: secret-shaped request ID, exception text and extra password/token fields omitted; exception type, source frame, SQLSTATE and nanosecond timestamp retained",
   "exportScriptSha256": "c4c04e471d29db68960ccc6a260aac0be2f09f726bcd48a15787a39b429d3615",
-  "originalPayloadRetention": "Original exception payload stays in owner-private storage. CI artifacts retain only allowlisted diagnostics, not the original private message payload; ephemeral runner storage is not permanent."
+  "originalPayloadRetention": "Original exception payload stays in owner-private storage. CI artifacts retain only allowlisted diagnostics, not the original private message payload; ephemeral runner storage is not permanent.",
+  "ciAttempt": {
+    "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/47551094084",
+    "exportedReports": 3,
+    "artifactContainedExport": false,
+    "cause": "actions/upload-artifact include-hidden-files=false omitted the output under .audit",
+    "correction": "Move only the allowlisted output to visible target/release-diagnostics.json; keep hidden files excluded"
+  }
 }
