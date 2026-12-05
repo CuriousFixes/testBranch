@@ -10,6 +10,54 @@ import java.util.concurrent.atomic.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RedisOwnershipIT {
+    @Test void cleanupWithALostTestcontainersHandleAlsoRemovesItsOwnedAnonymousVolume() throws Exception {
+        var docker = org.testcontainers.DockerClientFactory.instance().client(); var loseHandle = new AtomicBoolean();
+        try (var peerOwner = RedisTestBranch.builder().start(); var peer = peerOwner.acquire("volume-peer");
+             var branch = RedisTestBranch.builder().stop(container -> {
+                 if (loseHandle.getAndSet(false)) {
+                     try { var field = GenericContainer.class.getDeclaredField("containerId"); field.setAccessible(true); field.set(container, null); }
+                     catch (ReflectiveOperationException failure) { throw new IllegalStateException(failure); }
+                     throw new IllegalStateException("Docker removal failed after Testcontainers cleared its handle");
+                 }
+                 container.stop();
+             }).start(); var lease = branch.acquire("lost-handle-volume")) {
+            var owned = docker.inspectContainerCmd(lease.containerId()).exec();
+            var mount = owned.getMounts().stream().filter(item -> "/data".equals(item.getDestination().getPath())).findFirst().orElseThrow();
+            String volume = mount.getName(); assertTrue(volume.matches("[a-f0-9]{64}"));
+            var original = docker.inspectVolumeCmd(volume).exec();
+            Object created = original.getRawValues().get("CreatedAt"); assertNotNull(created, "Require a volume incarnation before recovery");
+            var ledger = new Properties(); ledger.setProperty("containerId", owned.getId()); ledger.setProperty("imageId", owned.getImageId());
+            ledger.setProperty("containerCreated", owned.getCreated()); ledger.setProperty("daemonId", docker.infoCmd().exec().getId());
+            ledger.setProperty("observedAt", java.time.Instant.now().toString());
+            ledger.setProperty("creatorSession", owned.getConfig().getLabels().get("org.testcontainers.sessionId"));
+            ledger.setProperty("volume", volume); ledger.setProperty("volumeCreated", created.toString());
+            ledger.setProperty("volumeDriver", original.getDriver()); ledger.setProperty("volumeMountpoint", original.getMountpoint());
+            try {
+                loseHandle.set(true); assertThrows(RedisTestBranchException.class, lease::close);
+                assertTrue(lease.isCleanupPending()); assertTrue(branch.unresolvedRequestIds().contains(lease.requestId()));
+                lease.close(); lease.close(); assertTrue(lease.isClosed());
+                assertThrows(com.github.dockerjava.api.exception.NotFoundException.class, () -> docker.inspectContainerCmd(owned.getId()).exec());
+                assertThrows(com.github.dockerjava.api.exception.NotFoundException.class, () -> docker.inspectVolumeCmd(volume).exec());
+                ledger.setProperty("volumeRemovedWithContainer", "true");
+            } finally {
+                branch.close();
+                // Negative controls may expose a leaked volume. Recovery uses its captured owned-container mount
+                // and exact volume incarnation, never a name/prefix guess, and never forces removal of an in-use volume.
+                try {
+                    var remaining = docker.inspectVolumeCmd(volume).exec();
+                    assertEquals(created, remaining.getRawValues().get("CreatedAt"));
+                    assertEquals(original.getDriver(), remaining.getDriver()); assertEquals(original.getMountpoint(), remaining.getMountpoint());
+                    assertEquals(original.getLabels(), remaining.getLabels()); assertEquals(original.getOptions(), remaining.getOptions());
+                    assertThrows(com.github.dockerjava.api.exception.NotFoundException.class, () -> docker.inspectContainerCmd(owned.getId()).exec());
+                    docker.removeVolumeCmd(volume).exec(); ledger.setProperty("explicitOwnedVolumeRecovery", "true");
+                } catch (com.github.dockerjava.api.exception.NotFoundException verifiedAbsent) { }
+                try (var output = java.nio.file.Files.newOutputStream(java.nio.file.Path.of("target/lost-handle-volume.properties"))) {
+                    ledger.store(output, "Owned mount provenance and incarnation verified; no credentials");
+                }
+                assertEquals("PONG", peer.connection().sync().ping());
+            }
+        }
+    }
     @Test void clusterEnabledServerIsRejectedAndItsOwnedContainerIsRemoved() {
         try (var branch = RedisTestBranch.builder().containers(image -> new GenericContainer<>(image)
                 .withCommand("redis-server", "--cluster-enabled", "yes")).start()) {

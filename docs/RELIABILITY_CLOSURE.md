@@ -13,6 +13,7 @@ an incident is not resolved merely because a later run passed.
 | Release diagnostics | Baseline regression failed because the client exposed only HTTP 503. Release failures now carry a correlation UUID, protected original exception graph/stack and SQLSTATE summary, timestamp, owned container/image IDs, fresh lifecycle/port inspection and the lease endpoint. All original failure objects remain retained in memory if storage fails. |
 | Toxiproxy control refusal | The incomplete Redis attempt retained no pre-teardown proxy state/logs. Supported zero slicer variation is not evidence of the cause. Historical incident **unresolved**. |
 | Newly found Windows acquisition timeout | Second bounded candidate attempt failed after 34/60 lifecycles at an acquisition client deadline; 35 acquisitions were acknowledged. Cause **unresolved**. Initial snapshot lacked Java stacks/endpoint context; diagnostic capture was corrected and bounded traced investigation follows. |
+| Lost-handle anonymous volumes | Real owned-container regressions demonstrated Redis, PostgreSQL and Kafka fallbacks reporting container cleanup while leaving one, one and three anonymous volumes. All three now use exact-container removal with Docker remove-volumes; targeted checks pass. The first unpublished preview is superseded. |
 | PostgreSQL restart endpoints | **Corrected:** a real owned decoy occupying the old port received a stale worker's authentication attempt before correction. Issued URLs now bind pgjdbc's socket factory to the immutable container/image, start timestamp and original loopback port. A restart invalidates the endpoint, including same-port restart; no endpoint refresh occurs. |
 
 ## Executed release regression
@@ -263,6 +264,28 @@ runs retain HTTP request/channel events, excluding headers and bodies; no retry,
 sleep or deadline adjustment was added. [Timeout/capture evidence](evidence/advanced/acquisition-timeout-investigation.json).
 The original timeout remains **unresolved** until independently explained.
 
+## Anonymous-volume fallback correction
+
+The final cleanup review independently reproduced a lost-handle defect in all
+three providers. Testcontainers' public ID was cleared to model failed removal;
+the manager retained its acknowledged immutable ID. Retried cleanup removed that
+container, declared success, and left its anonymous mounts behind: Redis one,
+PostgreSQL one and Kafka three. Real default images exercised the actual Docker
+volume declarations. Redis's independent peer remained usable.
+
+The fallback command now requests Docker `removeVolumes=true` on the exact owned
+container ID, matching normal Testcontainers removal and existing startup
+compensation. It does not select volumes by names or delete named/shared mounts.
+The negative controls recovered only recorded creator-container mounts after
+rechecking daemon/volume incarnation metadata and creator absence; removal was
+not forced. Positive probes found the container and every captured volume absent,
+with zero explicit test recoveries. [Regression/recovery evidence](evidence/advanced/anonymous-volume-closure.json).
+
+This finding supersedes the first unpublished preview. The corrected runtime
+requires new complete reactors, consumer, bounded and security qualification;
+`0.1.0-preview.2` will identify the new source. Earlier successful runs and archive
+hashes remain retained, rather than being relabeled as final passes.
+
 ## Abnormal termination and explicit recovery
 
 Automatic orphan recovery remains **unsupported**. A lightweight watcher of
@@ -316,12 +339,12 @@ reported vulnerabilities. Each recorded image ID matches its scan metadata.
 These are point-in-time results, not qualification of custom images or host tools.
 Earlier failed CodeQL/inventory attempts remain in the evidence ledger.
 
-## Final developer-preview candidate and gates
+## Superseded 32fdd82 checkpoint and gates
 
-Frozen source: **`32fdd82c541004769abf8c8300ab0c68aa718a94`**. Library runtime changes
-stop here unless an executed qualification reveals another defect. Later commits
-change qualification diagnostics, reporting and local preview packaging; library
-runtime and dependency coordinates remain those of this source.
+Checkpoint source: **`32fdd82c541004769abf8c8300ab0c68aa718a94`**. Its complete
+reactors passed, but the later anonymous-volume regression exposed a cleanup
+defect. Its unpublished `0.1.0-preview.1` archive is superseded. These results are
+retained historical evidence and are not final-candidate gates.
 
 | Gate | Exact evidence | Status |
 |---|---|---|

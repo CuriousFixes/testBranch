@@ -492,7 +492,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
 
             try {
                 if (container.getContainerId() == null) {
-                    try { container.getDockerClient().removeContainerCmd(containerId).withForce(true).exec(); }
+                    try { container.getDockerClient().removeContainerCmd(containerId).withForce(true).withRemoveVolumes(true).exec(); }
                     catch (com.github.dockerjava.api.exception.NotFoundException alreadyRemoved) { }
                 }
                 container.stop();

@@ -230,7 +230,7 @@ public final class KafkaTestBranch implements AutoCloseable {
         try {
             String brokerId = containerId;
             if (container.getContainerId() == null) {
-                try { container.getDockerClient().removeContainerCmd(containerId).withForce(true).exec(); }
+                try { container.getDockerClient().removeContainerCmd(containerId).withForce(true).withRemoveVolumes(true).exec(); }
                 catch (com.github.dockerjava.api.exception.NotFoundException alreadyRemoved) { }
             }
             stop.accept(container);

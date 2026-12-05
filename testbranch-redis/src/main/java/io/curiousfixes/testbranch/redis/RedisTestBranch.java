@@ -125,7 +125,7 @@ public final class RedisTestBranch implements AutoCloseable {
                     if (resource.createSubmitted && resource.containerId == null)
                         throw new RedisTestBranchException("Docker creation outcome is unacknowledged; ownership remains unresolved for explicit recovery.");
                     if (resource.container.getContainerId() == null && resource.containerId != null) {
-                        try { resource.container.getDockerClient().removeContainerCmd(resource.containerId).withForce(true).exec(); }
+                        try { resource.container.getDockerClient().removeContainerCmd(resource.containerId).withForce(true).withRemoveVolumes(true).exec(); }
                         catch (NotFoundException alreadyRemoved) { }
                     }
                     stop.accept(resource.container);
