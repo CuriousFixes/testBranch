@@ -10,6 +10,78 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PostgreSqlFaultIT {
+    @Test void changedPublishedPortInvalidatesOldWorkersBeforeConnectingToAnOwnedDecoy() throws Exception {
+        var docker = org.testcontainers.DockerClientFactory.instance().client();
+        try (var owner = PostgreSqlTestBranch.builder().operationTimeout(Duration.ofSeconds(1)).start()) {
+            owner.initializeBaseline("CREATE TABLE fault_record(id integer PRIMARY KEY)");
+            var lease = owner.acquire("port-reuse");
+            var original = docker.inspectContainerCmd(owner.containerId()).exec();
+            int oldPort = Integer.parseInt(original.getNetworkSettings().getPorts().getBindings()
+                    .get(com.github.dockerjava.api.model.ExposedPort.tcp(5432))[0].getHostPortSpec());
+            docker.stopContainerCmd(owner.containerId()).withTimeout(1).exec();
+            try (var decoy = new org.testcontainers.containers.PostgreSQLContainer<>(
+                    org.testcontainers.utility.DockerImageName.parse(original.getImageId()).asCompatibleSubstituteFor("postgres"))
+                    .withPassword("independent-decoy-password")
+                    .withCommand("postgres", "-c", "log_connections=on")
+                    .withCreateContainerCmdModifier(command -> command.getHostConfig().withPortBindings(
+                            new com.github.dockerjava.api.model.PortBinding(
+                                    com.github.dockerjava.api.model.Ports.Binding.bindIpAndPort("127.0.0.1", oldPort),
+                                    com.github.dockerjava.api.model.ExposedPort.tcp(5432))))) {
+                decoy.start();
+                docker.startContainerCmd(owner.containerId()).exec();
+                var restarted = docker.inspectContainerCmd(owner.containerId()).exec();
+                int newPort = Integer.parseInt(restarted.getNetworkSettings().getPorts().getBindings()
+                        .get(com.github.dockerjava.api.model.ExposedPort.tcp(5432))[0].getHostPortSpec());
+                var evidence = new java.util.Properties();
+                evidence.setProperty("ownedId", owner.containerId()); evidence.setProperty("decoyId", decoy.getContainerId());
+                evidence.setProperty("oldPort", Integer.toString(oldPort)); evidence.setProperty("newPort", Integer.toString(newPort));
+                evidence.setProperty("originalStartedAt", original.getState().getStartedAt());
+                evidence.setProperty("restartedAt", restarted.getState().getStartedAt());
+                try (var output = java.nio.file.Files.newOutputStream(java.nio.file.Path.of("target/restart-decoy.properties"))) {
+                    evidence.store(output, "Actual owned endpoint identities before teardown; no credentials");
+                }
+                assertNotEquals(oldPort, newPort, "Decoy must hold the old endpoint for this regression");
+                long acceptedBefore = decoy.getLogs().lines().filter(line -> line.contains("connection received:")).count();
+                var rejected = assertThrows(SQLException.class, () -> java.sql.DriverManager.getConnection(
+                        lease.jdbcUrl(), lease.dataSource().getUsername(), lease.dataSource().getPassword()));
+                assertTrue(stack(rejected).contains("Owned PostgreSQL endpoint invalidated"), stack(rejected));
+                lease.dataSource().getHikariPoolMXBean().softEvictConnections();
+                var pooled = assertThrows(SQLException.class, () -> lease.dataSource().getConnection());
+                assertTrue(stack(pooled).contains("Owned PostgreSQL endpoint invalidated"), stack(pooled));
+                assertThrows(PostgreSqlTestBranchException.class, () -> owner.acquire("invalidated-run"));
+                assertThrows(PostgreSqlTestBranchException.class, lease::close);
+                assertThrows(PostgreSqlTestBranchException.class, owner::close);
+                owner.close();
+                assertEquals(acceptedBefore, decoy.getLogs().lines().filter(line -> line.contains("connection received:")).count(),
+                        "Neither workers nor cleanup may connect to the service reusing the old port");
+                assertTrue(docker.inspectContainerCmd(decoy.getContainerId()).exec().getState().getRunning());
+                assertThrows(com.github.dockerjava.api.exception.NotFoundException.class,
+                        () -> docker.inspectContainerCmd(owner.containerId()).exec());
+                // The decoy owns a fixed binding: a restart on the SAME port must also invalidate its old incarnation.
+                var fixed = docker.inspectContainerCmd(decoy.getContainerId()).exec();
+                String descriptor = fixed.getId() + "|" + fixed.getImageId() + "|" + fixed.getState().getStartedAt()
+                        + "|" + decoy.getHost() + "|" + oldPort;
+                String guarded = "jdbc:postgresql://" + decoy.getHost() + ":" + oldPort + "/" + decoy.getDatabaseName()
+                        + "?socketFactory=" + OwnershipSocketFactory.class.getName() + "&socketFactoryArg="
+                        + java.net.URLEncoder.encode(descriptor, java.nio.charset.StandardCharsets.UTF_8);
+                try (var connection = java.sql.DriverManager.getConnection(guarded, decoy.getUsername(), decoy.getPassword())) {
+                    assertTrue(connection.isValid(2));
+                }
+                docker.restartContainerCmd(decoy.getContainerId()).withTimeout(1).exec();
+                var samePort = docker.inspectContainerCmd(decoy.getContainerId()).exec();
+                assertEquals(Integer.toString(oldPort), samePort.getNetworkSettings().getPorts().getBindings()
+                        .get(com.github.dockerjava.api.model.ExposedPort.tcp(5432))[0].getHostPortSpec());
+                assertNotEquals(fixed.getState().getStartedAt(), samePort.getState().getStartedAt());
+                var samePortRejected = assertThrows(SQLException.class,
+                        () -> java.sql.DriverManager.getConnection(guarded, decoy.getUsername(), decoy.getPassword()));
+                assertTrue(stack(samePortRejected).contains("Owned PostgreSQL endpoint invalidated"));
+            }
+        }
+    }
+
+    private static String stack(Throwable failure) {
+        var text = new java.io.StringWriter(); failure.printStackTrace(new java.io.PrintWriter(text)); return text.toString();
+    }
     @Test void interruptedPublicationRetainsItsWorkerForUninterruptedOwnerCleanup() throws Exception {
         var interrupt = new AtomicBoolean(true);
         var drops = new AtomicInteger();
@@ -76,11 +148,14 @@ class PostgreSqlFaultIT {
                     assertTrue(result.next()); assertEquals(0, result.getInt(1));
                 }
                 assertEquals(ownedId, owner.containerId());
-                if (!first.jdbcUrl().startsWith(base)) {
-                    assertThrows(PostgreSqlTestBranchException.class, first::close);
-                    assertThrows(PostgreSqlTestBranchException.class, peer::close);
-                    assertThrows(PostgreSqlTestBranchException.class, owner::close);
-                } else { first.close(); peer.close(); }
+                // The direct diagnostic connections above deliberately use the inspected endpoint.
+                // Product URLs remain bound to the original incarnation, even if its port did not change.
+                var invalidated = assertThrows(SQLException.class, () -> java.sql.DriverManager.getConnection(
+                        first.jdbcUrl(), first.dataSource().getUsername(), first.dataSource().getPassword()));
+                assertTrue(stack(invalidated).contains("Owned PostgreSQL endpoint invalidated"));
+                assertThrows(PostgreSqlTestBranchException.class, first::close);
+                assertThrows(PostgreSqlTestBranchException.class, peer::close);
+                assertThrows(PostgreSqlTestBranchException.class, owner::close);
                 owner.close();
                 assertThrows(com.github.dockerjava.api.exception.NotFoundException.class,
                         () -> docker.inspectContainerCmd(ownedId).exec());

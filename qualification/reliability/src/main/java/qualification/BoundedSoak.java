@@ -167,7 +167,7 @@ public final class BoundedSoak {
 
     private static void workload(RemoteWorkerLease lease) throws Exception {
         String value = UUID.randomUUID().toString();
-        try (var connection = DriverManager.getConnection(lease.jdbcUrl() + "?connectTimeout=5&socketTimeout=5", lease.username(), lease.password())) {
+        try (var connection = DriverManager.getConnection(lease.jdbcUrl() + "&connectTimeout=5&socketTimeout=5", lease.username(), lease.password())) {
             connection.setAutoCommit(false);
             try (var statement = connection.prepareStatement("INSERT INTO soak_record VALUES(1,?)")) {
                 statement.setString(1, value); require(statement.executeUpdate() == 1, "Insert count");

@@ -24,6 +24,7 @@ import java.util.concurrent.locks.ReentrantLock;
 public final class PostgreSqlTestBranch implements AutoCloseable {
     private final PostgreSQLContainer<?> container;
     private final String containerId;
+    private final String endpointParameters;
     private final String runId;
     private final String baselineDatabaseName;
     private final Duration shutdownTimeout;
@@ -80,6 +81,11 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                                 com.github.dockerjava.api.model.Ports.Binding.bindIp("127.0.0.1"), port)).toList()));
         this.container.start();
         this.containerId = container.getContainerId();
+        var identity = container.getDockerClient().inspectContainerCmd(containerId).exec();
+        String descriptor = containerId + "|" + identity.getImageId() + "|" + identity.getState().getStartedAt()
+                + "|" + container.getHost() + "|" + container.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT);
+        this.endpointParameters = "socketFactory=" + OwnershipSocketFactory.class.getName() + "&socketFactoryArg="
+                + java.net.URLEncoder.encode(descriptor, java.nio.charset.StandardCharsets.UTF_8);
     }
 
     public static Builder builder() {
@@ -499,7 +505,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                 config.setPoolName("testbranch-" + suffix);
                 config.setJdbcUrl("jdbc:postgresql://" + container.getHost() + ":"
                         + container.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT)
-                        + "/" + databaseName);
+                        + "/" + databaseName + "?" + endpointParameters);
                 config.setUsername(roleName);
                 config.setPassword(password);
                 config.setMaximumPoolSize(maximumPoolSize);
@@ -622,7 +628,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
         Connection connection = DriverManager.getConnection(
                 "jdbc:postgresql://" + container.getHost() + ":"
                         + container.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT)
-                        + "/" + baselineDatabaseName + jdbcSocketParameters(),
+                        + "/" + baselineDatabaseName + jdbcSocketParameters() + "&" + endpointParameters,
                 baselineProperties);
         configureConnection(connection);
         return connection;
@@ -645,7 +651,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
     private String appendJdbcParameters(String url) {
         return url + (url.contains("?") ? "&" : "?")
                 + "connectTimeout=" + Math.max(1, operationTimeout.toSeconds())
-                + "&socketTimeout=" + Math.max(1, operationTimeout.toSeconds());
+                + "&socketTimeout=" + Math.max(1, operationTimeout.toSeconds()) + "&" + endpointParameters;
     }
 
     private String jdbcSocketParameters() {

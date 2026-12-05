@@ -18,7 +18,7 @@ Classification: **EXPERIMENTAL**, not a production release candidate.
 
 - Redis uses dedicated standalone containers. Cluster-enabled servers are rejected; there is no prefix/logical-database fallback.
 - PostgreSQL/Kafka sharing is within one coordinated run. Independent builds allocate independent servers/brokers.
-- Restarting an owned Docker container can reassign its ephemeral published port. Existing PostgreSQL lease/manager endpoints do not refresh automatically; restart qualification establishes data containment and exact-container destruction, not transparent reconnection.
+- Restarting an owned PostgreSQL container invalidates its issued endpoints, even on the same port. A pgjdbc socket factory checks the exact container/image, start timestamp and loopback port before and after TCP connect, before protocol/credential transmission. Start a new TestBranch run after restart. Managed workers require Docker inspection access and the test-scoped PostgreSQL adapter; stripping URL guard parameters or constructing a custom datasource bypasses this protection. The runtime-only executable-JAR smoke test deliberately uses an unguarded, freshly validated endpoint and qualifies startup only.
 - New environment annotations consume Maven discovery. Older PostgreSQL annotations retain same-JVM behavior.
 - Classes have independent contexts/resources; methods within a class share state and context cache entries.
 - Repository fixtures qualify auto-configured JDBC/JPA/Flyway, the existing Liquibase PostgreSQL sample, Spring Kafka and Spring Data Redis. Arbitrary custom datasources, property overrides, migration configurations and context initializers remain unqualified.

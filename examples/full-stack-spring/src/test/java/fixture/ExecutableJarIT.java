@@ -27,8 +27,15 @@ class ExecutableJarIT {
                     "TestBranch must remain test-only");
         }
         var environment = lease.environment();
+        // This deliberately unmanaged runtime-only application has no TestBranch classes.
+        // Validate the owned endpoint in the test JVM, then give this startup-only smoke test
+        // a standard URL. Restart safety is qualified separately for managed test workers.
+        try (var connection = java.sql.DriverManager.getConnection(lease.jdbcUrl(), lease.username(), lease.password())) {
+            assertTrue(connection.isValid(2));
+        }
+        String runtimeUrl = lease.jdbcUrl().substring(0, lease.jdbcUrl().indexOf('?'));
         var settings = Map.of(
-                "spring.datasource.url", lease.jdbcUrl(),
+                "spring.datasource.url", runtimeUrl,
                 "spring.datasource.username", lease.username(),
                 "spring.datasource.password", lease.password(),
                 "spring.flyway.baseline-on-migrate", "true",
