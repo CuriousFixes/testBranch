@@ -21,11 +21,15 @@ jobs:
         run: mvn --batch-mode --no-transfer-progress clean verify
       - name: Require complete reactor reports without skipped tests
         run: python3 scripts/summarize-test-reports.py
+      - name: Retain allowlisted release failure evidence
+        if: always()
+        run: python3 scripts/export-release-diagnostics.py --output .audit/release-diagnostics.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: qualification-reports
           path: |
+            .audit/release-diagnostics.json
             */target/surefire-reports/
             */target/failsafe-reports/
             testbranch-maven-extension/target/invoker-reports/
@@ -59,11 +63,15 @@ jobs:
         run: mvn -B -ntp clean verify
       - name: Require complete independent reports and real fork evidence
         run: python3 scripts/verify-reference-application.py
+      - name: Retain allowlisted release failure evidence
+        if: always()
+        run: python3 scripts/export-release-diagnostics.py --output .audit/release-diagnostics.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: independent-application-reports
           path: |
+            .audit/release-diagnostics.json
             examples/full-stack-spring/target/surefire-reports/
             examples/full-stack-spring/target/failsafe-reports/
             examples/full-stack-spring/target/runtime-smoke.log

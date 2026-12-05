@@ -43,11 +43,15 @@ jobs:
           assert len(rows)==24
           pathlib.Path('clean-artifacts.json').write_text(json.dumps(rows,indent=2)+'\n')
           PY
+      - name: Retain allowlisted release failure evidence
+        if: always()
+        run: python3 scripts/export-release-diagnostics.py --output .audit/release-diagnostics.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: clean-consumer-evidence
           path: |
+            .audit/release-diagnostics.json
             clean-consumer-summary.json
             clean-artifacts.json
             examples/full-stack-spring/target/surefire-reports/

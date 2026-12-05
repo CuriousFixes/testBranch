@@ -35,6 +35,17 @@ sharing. HTTP and ordinary logs contain only correlation IDs and cause types/SQL
 states. Diagnostic write failures are attached to the original exception and do
 not remove ownership or turn cleanup into success.
 
+CI also exports an allowlisted release index before its ephemeral runner disappears:
+correlation IDs, timestamp, immutable container/image IDs, numeric published ports,
+cleanup state, exception types, SQLSTATEs and Java symbols/source locations. It
+omits request-ID plaintext, exception messages, application payloads and credentials.
+The private original report is identified by SHA-256; its full message payload
+remains in owner-private storage and is not retained in public CI artifacts.
+A real zero-ID decoder report and a secret-shaped fixture verify the export;
+[export evidence](evidence/advanced/ci-diagnostic-export.json). This closes the
+source-location retention gap without claiming permanent storage of private
+payloads on ephemeral CI runners.
+
 ## Restart correction
 
 The deterministic test stops the owned server, starts a separate owned PostgreSQL
@@ -283,6 +294,23 @@ reported vulnerabilities. Each recorded image ID matches its scan metadata.
 These are point-in-time results, not qualification of custom images or host tools.
 Earlier failed CodeQL/inventory attempts remain in the evidence ledger.
 
+## Final developer-preview candidate and gates
+
+Frozen source: **`32fdd82c541004769abf8c8300ab0c68aa718a94`**. Runtime changes
+stop here unless an executed qualification reveals another defect. Packaging and
+reporting changes after this commit do not alter library runtime or build inputs.
+
+| Gate | Exact evidence | Status |
+|---|---|---|
+| Complete Windows reactor and ten Invoker scenarios | `windows-32fdd82-complete-reactor.log` | Passed in 11m14s: all 11 reactor projects, 38 Surefire + 92 Failsafe tests, zero failures/errors/skips/missing suites; all ten Invoker scenarios passed |
+| Linux reactor and reference application | [47549550558](https://github.com/CuriousFixes/testBranch/actions/runs/47549550558) | Passed: complete reactor and nine-test independent application |
+| Initially empty Maven repository and artifact consumer | [47549577989](https://github.com/CuriousFixes/testBranch/actions/runs/47549577989) | Passed: 24 binary/source/Javadoc artifacts, nine consumer tests, two forks per phase, eight distinct owned worker environments and executable-JAR startup; cleanup verified |
+| Linux bounded reliability, first attempt | [47549550492](https://github.com/CuriousFixes/testBranch/actions/runs/47549550492) | Passed: 120/120 lifecycles in 237.602s, 425/425 Redis connection cases, 1,000 PostgreSQL SSL responses on 20 containers; no protocol failures |
+| Linux bounded reliability, second attempt | [47549971622](https://github.com/CuriousFixes/testBranch/actions/runs/47549971622) | Passed: 60/60 lifecycles in 121.716s; another 425/425 Redis cases and 1,000 SSL responses; model/concurrency qualification also passed |
+| Candidate dependency/image/static security | [47549550754](https://github.com/CuriousFixes/testBranch/actions/runs/47549550754), [hashed reports](evidence/advanced/security-reliability-32fdd82.json) | Passed: seven dependency inventories scanned, four exact image scans and CodeQL; zero reported findings |
+| Repeated bounded Windows reliability | Candidate-specific local output required | Not yet executed |
+| Versioned preview artifacts and bare-repository consumer | Immutable source plus coordinate-transform/hash manifest required | Not yet executed |
+
 ## Remaining uncertainties and release decision
 
 The historical Linux release failure and Toxiproxy refusals remain **unresolved**.
@@ -304,6 +332,12 @@ identity/port/connection checks add work that those measurements do not include.
 The 576-trial matrix was not repeated and no current-candidate speedup is claimed.
 Selected successful Petclinic, JHipster and Kafka payment integrations are pinned
 in advanced qualification; they do not qualify whole upstream suites.
+
+Redis/Kafka application clients do not have the PostgreSQL ongoing socket
+incarnation guard. Automatic client reconnects are not fenced after their
+container restarts or endpoint reassignment. Stop all workers before any manual
+infrastructure restart and start a new environment. Transparent Redis/Kafka
+restart recovery remains unqualified.
 
 Redis Cluster, Kafka ACL enforcement, Maven 4 and cross-host coordination remain
 outside preview scope. No signing, Maven Central upload or publication is
