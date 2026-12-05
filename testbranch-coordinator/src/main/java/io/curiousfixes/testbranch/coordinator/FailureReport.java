@@ -52,11 +52,7 @@ final class FailureReport {
     }
 
     static String redact(String value, Collection<String> secrets) {
-        // Longest first so overlapping credentials cannot leave a suffix behind.
-        for (String secret : secrets.stream().filter(Objects::nonNull).filter(s -> !s.isEmpty())
-                .sorted(Comparator.comparingInt(String::length).reversed()).toList())
-            value = value.replace(secret, "[REDACTED]");
-        return value.replaceAll("(?i)(password|passwd|pwd|authorization|bearer|leaseToken)([\\s:=]+)[^\\s,;\\\"]+", "$1$2[REDACTED]");
+        return io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.redact(value, secrets);
     }
     private FailureReport() { }
 }

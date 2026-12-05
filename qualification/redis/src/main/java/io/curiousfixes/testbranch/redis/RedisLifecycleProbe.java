@@ -68,14 +68,21 @@ public final class RedisLifecycleProbe {
         try {
             context.data.put("diagnosticContainerId",container.getContainerId());
             var inspection=container.getDockerClient().inspectContainerCmd(container.getContainerId()).exec();
+            context.data.put("capturedAt", java.time.Instant.now().toString());
             context.data.put("imageId",inspection.getImageId());
+            context.data.put("state",inspection.getState().getStatus());
+            context.data.put("startedAt",inspection.getState().getStartedAt());
+            context.data.put("finishedAt",inspection.getState().getFinishedAt());
+            context.data.put("publishedPorts",inspection.getNetworkSettings().getPorts().toString());
             context.data.put("containerExitCode",inspection.getState().getExitCodeLong());
             context.data.put("oomKilled",inspection.getState().getOOMKilled());
             String logs = container.getLogs();
             context.data.put("serverLogTail", logs.substring(Math.max(0, logs.length()-12000)));
             context.data.put("containerRunning", container.isRunning());
-            context.data.put("serverClients", container.execInContainer("redis-cli", "INFO", "clients").getStdout());
-            context.data.put("serverStats", container.execInContainer("redis-cli", "INFO", "stats").getStdout());
+            if (!(container instanceof ToxiproxyContainer) && Boolean.TRUE.equals(inspection.getState().getRunning())) {
+                context.data.put("serverClients", container.execInContainer("redis-cli", "INFO", "clients").getStdout());
+                context.data.put("serverStats", container.execInContainer("redis-cli", "INFO", "stats").getStdout());
+            }
         } catch (Exception failedDiagnostics) { context.data.put("diagnosticError", failedDiagnostics.getClass().getName()); }
     }
     private static String runId(String info) {
@@ -199,6 +206,8 @@ public final class RedisLifecycleProbe {
                 if(proxy.getContainerId()!=null) {
                     context.data.put("controlPort",proxy.getMappedPort(8474)); diagnostics(proxy,context);
                 }
+                var stack = new java.io.StringWriter(); failure.printStackTrace(new java.io.PrintWriter(stack));
+                context.data.put("originalException",stack.toString());
                 context.data.put("error",failure.toString());infrastructureFailure=context.data;
                 throw failure;
             } finally {

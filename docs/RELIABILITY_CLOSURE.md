@@ -34,8 +34,6 @@ sharing. HTTP and ordinary logs contain only correlation IDs and cause types/SQL
 states. Diagnostic write failures are attached to the original exception and do
 not remove ownership or turn cleanup into success.
 
-## Candidate and remaining gates
-
 ## Restart correction
 
 The deterministic test stops the owned server, starts a separate owned PostgreSQL
@@ -62,6 +60,45 @@ Custom URL reconstruction or socket factories bypass the guard and remain outsid
 the supported worker path. Docker administrators remain trusted. Two Docker
 inspections per physical connection add overhead; older pinned benchmark results
 do not measure this correction's cost.
+
+## Protocol evidence correction
+
+Redis now observes the first inbound byte before Lettuce's decoder without
+consuming or changing the buffer. Acquisition failures persist that byte, actual
+local/remote socket addresses, channel identity, timestamps, exact owned
+container/image, lifecycle state and published ports, together with the original
+exception, **before** cleanup. Initial and most recent channel observations are
+distinguished. Dedicated client resources are explicitly shut down and retained
+for retry if shutdown fails. The baseline regression fails because no pre-teardown
+report exists; after correction it distinguishes wire bytes `0x05` and `0x35`.
+
+PostgreSQL observes only SSL/GSS request types and their single-byte replies on the
+actual JDBC socket; startup/authentication payloads are not captured. Unexpected
+replies create protected evidence without changing pgjdbc's decoding. Provider
+connection, provisioning and SQL cleanup failures preserve their original
+exception/SQLSTATE and fresh Docker state before compensation or container
+destruction. Negotiation and provider reports can be joined by full container ID
+and timestamps. Controlled `0x05`/`X` SSL replies retain pgjdbc's original `08P01`.
+
+Protected provider reports use the same POSIX/Windows ACL enforcement as the
+coordinator under `~/.testbranch/diagnostics/`. Known credentials and password
+fields are redacted; arbitrary exception application data still requires review.
+Storage/inspection failures remain attached to original provider exceptions.
+
+The stopped Toxiproxy fixture validates the supported zero-variation slicer
+configuration before stopping its exact owned container. Windows Docker Desktop
+then returns `SocketException: Unexpected end of file from server` from its host
+forwarder. The first test incorrectly required `ConnectException` and failed;
+that attempt is retained. The corrected test preserves the actual IOException,
+stopped container identity, ports and logs before destruction. It does **not**
+reproduce the historical TCP refusal or establish why that earlier listener failed.
+
+[Protocol and cleanup evidence](evidence/advanced/protocol-diagnostics-closure.json)
+records all attempts, including an initial fixture compilation error, the expected
+baseline diagnostic failure and the incorrect platform-specific assertion. The
+complete provider check passed 27 PostgreSQL and 16 Redis integration tests;
+targeted protocol/ownership/private-storage checks also passed. No timeout was
+relaxed and no acquisition retry was added. Full candidate gates follow below.
 
 ## Candidate and remaining gates
 

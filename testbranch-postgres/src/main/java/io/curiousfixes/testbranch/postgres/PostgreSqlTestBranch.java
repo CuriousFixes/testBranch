@@ -25,6 +25,8 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
     private final PostgreSQLContainer<?> container;
     private final String containerId;
     private final String endpointParameters;
+    private final String endpointHost;
+    private final int endpointPort;
     private final String runId;
     private final String baselineDatabaseName;
     private final Duration shutdownTimeout;
@@ -81,11 +83,29 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                                 com.github.dockerjava.api.model.Ports.Binding.bindIp("127.0.0.1"), port)).toList()));
         this.container.start();
         this.containerId = container.getContainerId();
-        var identity = container.getDockerClient().inspectContainerCmd(containerId).exec();
-        String descriptor = containerId + "|" + identity.getImageId() + "|" + identity.getState().getStartedAt()
-                + "|" + container.getHost() + "|" + container.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT);
-        this.endpointParameters = "socketFactory=" + OwnershipSocketFactory.class.getName() + "&socketFactoryArg="
-                + java.net.URLEncoder.encode(descriptor, java.nio.charset.StandardCharsets.UTF_8);
+        try {
+            this.endpointHost = container.getHost();
+            this.endpointPort = container.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT);
+            var identity = container.getDockerClient().inspectContainerCmd(containerId).exec();
+            String descriptor = containerId + "|" + identity.getImageId() + "|" + identity.getState().getStartedAt()
+                    + "|" + endpointHost + "|" + endpointPort;
+            this.endpointParameters = "socketFactory=" + OwnershipSocketFactory.class.getName() + "&socketFactoryArg="
+                    + java.net.URLEncoder.encode(descriptor, java.nio.charset.StandardCharsets.UTF_8);
+        } catch (RuntimeException failure) {
+            try {
+                var evidence = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("postgres", failure,
+                        Map.of("operation", "capture-started-identity", "containerId", containerId), List.of(builder.adminPassword));
+                failure.addSuppressed(new PostgreSqlTestBranchException("Protected startup evidence: " + evidence));
+            } catch (Exception diagnostic) { failure.addSuppressed(diagnostic); }
+            try {
+                container.stop();
+                try {
+                    container.getDockerClient().inspectContainerCmd(containerId).exec();
+                    failure.addSuppressed(new PostgreSqlTestBranchException("Owned container remains after startup compensation: " + containerId));
+                } catch (com.github.dockerjava.api.exception.NotFoundException verifiedAbsent) { }
+            } catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
+            throw new PostgreSqlTestBranchException("PostgreSQL endpoint identity capture failed; ownedContainerId=" + containerId, failure);
+        }
     }
 
     public static Builder builder() {
@@ -147,6 +167,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                 statement.execute(schemaAndSeedSql);
                 connection.commit();
             } catch (SQLException exception) {
+                failureEvidence(exception, "baseline-initialization", List.of());
                 try {
                     dropDatabaseAndRole(baselineDatabaseName, null, false);
                 } catch (SQLException cleanupException) {
@@ -503,8 +524,8 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
 
                 HikariConfig config = new HikariConfig();
                 config.setPoolName("testbranch-" + suffix);
-                config.setJdbcUrl("jdbc:postgresql://" + container.getHost() + ":"
-                        + container.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT)
+                config.setJdbcUrl("jdbc:postgresql://" + endpointHost + ":"
+                        + endpointPort
                         + "/" + databaseName + "?" + endpointParameters);
                 config.setUsername(roleName);
                 config.setPassword(password);
@@ -530,6 +551,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                         this, workerName, databaseName, roleName, pool);
                 return new ProvisionResult(databaseName, roleName, lease);
             } catch (SQLException exception) {
+                failureEvidence(exception, "worker-provisioning", List.of(password));
                 if (pool != null) {
                     pool.close();
                 }
@@ -550,6 +572,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                                 + sqlState + ". Resource database=" + databaseName
                                 + ", role=" + roleName + ".", exception);
             } catch (RuntimeException exception) {
+                failureEvidence(exception, "worker-provisioning", List.of(password));
                 if (pool != null) {
                     pool.close();
                 }
@@ -567,10 +590,10 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
     }
 
     private void grantWorkerPrivileges(String databaseName, String roleName) throws SQLException {
-        String url = "jdbc:postgresql://" + container.getHost() + ":"
-                + container.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT)
+        String url = "jdbc:postgresql://" + endpointHost + ":"
+                + endpointPort
                 + "/" + databaseName;
-        try (Connection connection = DriverManager.getConnection(appendJdbcParameters(url),
+        try (Connection connection = connectOwned(appendJdbcParameters(url),
                      jdbcProperties(container.getUsername(), container.getPassword()));
              Statement statement = connection.createStatement()) {
             statement.execute("GRANT USAGE ON SCHEMA public TO " + quoteIdentifier(roleName));
@@ -609,7 +632,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
             adminStatements.execute(statement, "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
                     + "WHERE datname = " + quoteLiteral(databaseName) + " AND pid <> pg_backend_pid()");
             adminStatements.execute(statement, "DROP DATABASE IF EXISTS " + quoteIdentifier(databaseName));
-        }
+        } catch (SQLException failure) { failureEvidence(failure, "drop-database", List.of()); throw failure; }
         if (dropRole && roleName != null) {
             executeAdmin("DROP ROLE IF EXISTS " + quoteIdentifier(roleName));
         }
@@ -617,17 +640,17 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
 
     private Connection openAdminConnection() throws SQLException {
         java.util.Properties adminProperties = jdbcProperties(container.getUsername(), container.getPassword());
-        Connection connection = DriverManager.getConnection(
-                appendJdbcParameters(container.getJdbcUrl()), adminProperties);
+        Connection connection = connectOwned(
+                appendJdbcParameters("jdbc:postgresql://" + endpointHost + ":" + endpointPort + "/postgres"), adminProperties);
         configureConnection(connection);
         return connection;
     }
 
     private Connection openBaselineConnection() throws SQLException {
         java.util.Properties baselineProperties = jdbcProperties(container.getUsername(), container.getPassword());
-        Connection connection = DriverManager.getConnection(
-                "jdbc:postgresql://" + container.getHost() + ":"
-                        + container.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT)
+        Connection connection = connectOwned(
+                "jdbc:postgresql://" + endpointHost + ":"
+                        + endpointPort
                         + "/" + baselineDatabaseName + jdbcSocketParameters() + "&" + endpointParameters,
                 baselineProperties);
         configureConnection(connection);
@@ -636,6 +659,32 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
 
     private void configureConnection(Connection connection) {
         // PostgreSQL URLs add socket limits in openAdminConnection/openBaselineConnection.
+    }
+
+    private Connection connectOwned(String url, java.util.Properties properties) throws SQLException {
+        try { return DriverManager.getConnection(url, properties); }
+        catch (SQLException failure) {
+            failureEvidence(failure, "connect", List.of(properties.getProperty("password", "")));
+            throw failure;
+        }
+    }
+
+    private void failureEvidence(Throwable failure, String operation, List<String> additionalSecrets) {
+        var details = new LinkedHashMap<String, String>();
+        details.put("operation", operation); details.put("containerId", containerId);
+        details.put("issuedHost", endpointHost);
+        details.put("issuedPort", Integer.toString(endpointPort));
+        try {
+            var state = container.getDockerClient().inspectContainerCmd(containerId).exec();
+            details.put("imageId", state.getImageId()); details.put("state", state.getState().getStatus());
+            details.put("startedAt", state.getState().getStartedAt());
+            details.put("publishedPorts", state.getNetworkSettings().getPorts().toString());
+        } catch (RuntimeException inspection) { failure.addSuppressed(inspection); }
+        var secrets = new ArrayList<>(additionalSecrets); secrets.add(container.getPassword());
+        try {
+            var path = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("postgres", failure, details, secrets);
+            failure.addSuppressed(new PostgreSqlTestBranchException("Protected pre-teardown failure evidence: " + path));
+        } catch (Exception diagnostic) { failure.addSuppressed(diagnostic); }
     }
 
     private java.util.Properties jdbcProperties(String username, String password) {
@@ -662,7 +711,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
     private void executeAdmin(String sql) throws SQLException {
         try (Connection connection = openAdminConnection(); Statement statement = connection.createStatement()) {
             adminStatements.execute(statement, sql);
-        }
+        } catch (SQLException failure) { failureEvidence(failure, "admin-statement", List.of()); throw failure; }
     }
 
     private String makeDatabaseName(String workerName, String suffix) {

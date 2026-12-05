@@ -58,7 +58,9 @@ public final class RedisTestBranch implements AutoCloseable {
             resource.containerId = resource.container.getContainerId();
             RedisURI uri = RedisURI.builder().withHost(resource.container.getHost())
                     .withPort(resource.container.getMappedPort(6379)).withTimeout(timeout).build();
-            resource.client = RedisClient.create(uri);
+            resource.capture = new HandshakeCapture();
+            resource.resources = io.lettuce.core.resource.DefaultClientResources.builder().nettyCustomizer(resource.capture).build();
+            resource.client = RedisClient.create(resource.resources, uri);
             resource.client.setDefaultTimeout(timeout);
             resource.client.setOptions(ClientOptions.builder()
                     .socketOptions(SocketOptions.builder().connectTimeout(timeout).build())
@@ -75,6 +77,7 @@ public final class RedisTestBranch implements AutoCloseable {
             return resource.lease;
         } catch (RuntimeException failure) {
             resource.failed = true;
+            evidence(resource, id, failure); // Capture the failing channel and exact server before cleanup.
             try { cleanup(resource); } catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
             throw new RedisTestBranchException("Redis acquisition failed; unresolved resources remain tracked. requestId=" + id, failure);
         }
@@ -98,6 +101,18 @@ public final class RedisTestBranch implements AutoCloseable {
             try { if (resource.client != null) resource.client.shutdown(Duration.ZERO, timeout); resource.clientClosed = true; }
             catch (RuntimeException e) { if (failure == null) failure = e; else failure.addSuppressed(e); }
         }
+        if (!resource.resourcesClosed) {
+            try {
+                if (resource.resources != null) resource.resources.shutdown(0, timeout.toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS)
+                        .get(timeout.toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS);
+                resource.resourcesClosed = true;
+            } catch (Exception e) {
+                if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+                var shutdownFailure = new RedisTestBranchException("Redis client-resource shutdown pending.", e);
+                if (failure == null) failure = shutdownFailure; else failure.addSuppressed(shutdownFailure);
+            }
+        }
+        if (failure != null) evidence(resource, "cleanup", failure);
         if (!resource.containerDestroyed) {
             try {
                 if (resource.container != null) {
@@ -115,7 +130,10 @@ public final class RedisTestBranch implements AutoCloseable {
                     }
                 }
                 resource.containerDestroyed = true;
-            } catch (RuntimeException e) { if (failure == null) failure = e; else failure.addSuppressed(e); }
+            } catch (RuntimeException e) {
+                evidence(resource, "container-cleanup", e);
+                if (failure == null) failure = e; else failure.addSuppressed(e);
+            }
         }
         if (failure != null) {
             if (resource.lease != null) resource.lease.markCleanupFailed();
@@ -123,6 +141,26 @@ public final class RedisTestBranch implements AutoCloseable {
         }
         resource.cleaned = true;
         if (resource.lease != null) resource.lease.markCleaned();
+    }
+
+    private void evidence(Resource resource, String operation, Throwable failure) {
+        var details = new LinkedHashMap<String, String>();
+        details.put("operation", operation);
+        if (resource.capture != null) details.putAll(resource.capture.snapshot());
+        try {
+            String id = resource.containerId;
+            if (id == null && resource.container != null) id = resource.container.getContainerId();
+            if (id != null) {
+                var state = resource.container.getDockerClient().inspectContainerCmd(id).exec();
+                details.put("containerId", state.getId()); details.put("imageId", state.getImageId());
+                details.put("state", state.getState().getStatus()); details.put("startedAt", state.getState().getStartedAt());
+                details.put("publishedPorts", state.getNetworkSettings().getPorts().toString());
+            }
+        } catch (RuntimeException inspection) { failure.addSuppressed(inspection); }
+        try {
+            var path = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("redis", failure, details, List.of());
+            failure.addSuppressed(new RedisTestBranchException("Protected pre-teardown failure evidence: " + path));
+        } catch (Exception diagnostic) { failure.addSuppressed(diagnostic); }
     }
 
     public synchronized Set<String> unresolvedRequestIds() {
@@ -158,9 +196,11 @@ public final class RedisTestBranch implements AutoCloseable {
         GenericContainer<?> container;
         String containerId;
         RedisClient client;
+        io.lettuce.core.resource.DefaultClientResources resources;
+        HandshakeCapture capture;
         StatefulRedisConnection<String, String> connection;
         RedisWorkerLease lease;
-        boolean failed, cleaned, connectionClosed, clientClosed, containerDestroyed;
+        boolean failed, cleaned, connectionClosed, clientClosed, resourcesClosed, containerDestroyed;
         Resource(String worker) { this.worker = worker; }
     }
     public static final class Builder {

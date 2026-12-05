@@ -7,6 +7,34 @@ import java.time.Duration;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RedisNetworkIT {
+    @Test void stoppedOwnedToxiproxyControlListenerPreservesFailureEvidenceBeforeTeardown() throws Exception {
+        try (Network network = Network.newNetwork();
+             var proxy = new ToxiproxyContainer(DockerImageName.parse(PackagedImage.build("toxiproxy"))
+                     .asCompatibleSubstituteFor("ghcr.io/shopify/toxiproxy")).withNetwork(network);
+             var branch = RedisTestBranch.builder().containers(image -> new GenericContainer<>(image).withNetwork(network)).start();
+             var lease = branch.acquire("control-refusal")) {
+            proxy.start();
+            var route = proxy.getProxy(lease.container(), 6379);
+            route.toxics().slicer("valid-zero-variation", eu.rekawek.toxiproxy.model.ToxicDirection.DOWNSTREAM, 5, 100)
+                    .setSizeVariation(2).remove();
+            String id = proxy.getContainerId(); int controlPort = proxy.getMappedPort(8474);
+            proxy.getDockerClient().stopContainerCmd(id).withTimeout(1).exec();
+            var original = assertThrows(java.io.IOException.class, () -> route.toxics().slicer("stopped-control",
+                    eu.rekawek.toxiproxy.model.ToxicDirection.DOWNSTREAM, 5, 100));
+            var state = proxy.getDockerClient().inspectContainerCmd(id).exec();
+            assertFalse(state.getState().getRunning());
+            var details = java.util.Map.of("containerId", id, "imageId", state.getImageId(),
+                    "state", state.getState().getStatus(), "startedAt", state.getState().getStartedAt(),
+                    "controlPort", Integer.toString(controlPort), "publishedPorts", state.getNetworkSettings().getPorts().toString(),
+                    "serverLogs", proxy.getLogs());
+            var report = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("toxiproxy-control", original, details, java.util.List.of());
+            var recorded = new java.util.Properties(); try (var reader = java.nio.file.Files.newBufferedReader(report)) { recorded.load(reader); }
+            assertEquals(id, recorded.getProperty("containerId"));
+            // Docker Desktop may retain a host forwarder and return EOF instead of TCP refusal.
+            assertTrue(recorded.getProperty("originalException").contains(original.getClass().getName()));
+            assertNotNull(proxy.getDockerClient().inspectContainerCmd(id).exec(), "Capture precedes owned-container destruction");
+        }
+    }
     @Test void realToxiproxyConnectionCutTimesOutAndRecoversWithoutCrossWorkerDamage() {
         try (Network network = Network.newNetwork();
              ToxiproxyContainer proxy = new ToxiproxyContainer(DockerImageName.parse(PackagedImage.build("toxiproxy"))

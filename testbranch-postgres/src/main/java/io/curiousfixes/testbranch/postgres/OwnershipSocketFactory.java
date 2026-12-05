@@ -46,6 +46,27 @@ public final class OwnershipSocketFactory extends SocketFactory {
 
     @Override public Socket createSocket() {
         return new Socket() {
+            private final NegotiationCapture capture = new NegotiationCapture(observation -> {
+                var details = new java.util.LinkedHashMap<>(observation);
+                details.put("containerId", id); details.put("imageId", image); details.put("expectedStartedAt", startedAt);
+                details.put("localSocket", String.valueOf(getLocalSocketAddress()));
+                details.put("remoteSocket", String.valueOf(getRemoteSocketAddress()));
+                try {
+                    io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("postgres-negotiation",
+                            new IOException("Unexpected negotiation reply observed before pgjdbc decoding"), details, java.util.List.of());
+                } catch (Exception diagnostic) {
+                    System.getLogger(OwnershipSocketFactory.class.getName()).log(System.Logger.Level.WARNING,
+                            "Could not persist PostgreSQL negotiation evidence; cause type: {0}", diagnostic.getClass().getName());
+                }
+            });
+            private java.io.InputStream observedInput;
+            private java.io.OutputStream observedOutput;
+            @Override public synchronized java.io.InputStream getInputStream() throws IOException {
+                if (observedInput == null) observedInput = capture.input(super.getInputStream()); return observedInput;
+            }
+            @Override public synchronized java.io.OutputStream getOutputStream() throws IOException {
+                if (observedOutput == null) observedOutput = capture.output(super.getOutputStream()); return observedOutput;
+            }
             @Override public void connect(SocketAddress endpoint, int timeout) throws IOException {
                 try {
                     verify(endpoint);

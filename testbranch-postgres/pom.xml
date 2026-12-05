@@ -13,6 +13,7 @@
   <artifactId>testbranch-postgres</artifactId>
 
   <dependencies>
+    <dependency><groupId>io.curiousfixes</groupId><artifactId>testbranch-core</artifactId><version>${project.version}</version></dependency>
     <dependency>
       <groupId>org.testcontainers</groupId>
       <artifactId>postgresql</artifactId>
