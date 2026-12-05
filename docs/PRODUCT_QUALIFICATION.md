@@ -76,4 +76,11 @@ Benchmark execution completed: **40 timing-only and 24 separate resource trials*
 
 ## Remaining acceptance limits
 
+The later [December 5 adversarial qualification](ADVANCED_QUALIFICATION.md)
+records Windows/Linux 108-test reactors, 960-lifecycle soaks on both systems,
+the complete 576-row scale matrix, scoped model/concurrency/mutation checks,
+three independent applications and seven scanned dependency inventories.
+Those dated results supplement this historical baseline and preserve failed
+and incomplete attempts. Classification remains EXPERIMENTAL.
+
 Kafka authentication/ACL isolation and Redis Cluster are unsupported and rejected where selectable. Full PostgreSQL/Kafka network-failure matrices, automatic SIGKILL recovery and arbitrary Spring customizations remain unqualified. At this frozen baseline, model/mutation qualification and independent external adoption had not executed. Subsequent bounded model, mutation, fault and three-application evidence is recorded separately in [advanced qualification](ADVANCED_QUALIFICATION.md); it is not a proof of the Java implementation. Benchmark conclusions must remain limited to executed trials. Maven Central publication requires explicit authorization.

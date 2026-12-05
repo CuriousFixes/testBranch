@@ -49,6 +49,9 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: |
+            **/pom.xml
+            .github/workflows/maven.yml
       - name: Install binary, source and Javadoc artifacts locally
         run: mvn -B -ntp -Partifacts install -DskipTests -Dinvoker.skip=true
       - name: Verify independent Spring application and executable JAR

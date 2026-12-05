@@ -1,10 +1,12 @@
 # Advanced adversarial qualification
 
-Classification: **EXPERIMENTAL**. Work in progress; unevaluated sections are not passes.
+Classification: **EXPERIMENTAL**. Bounded qualification completed December 5, 2026; failed and incomplete attempts remain part of this report.
 
 Frozen functional baseline: `959ebaf91f546b344e007087914fbae7e3055742`.
-Current qualification candidate: `2624f2f69770f7cdf829dc452817540a895cd9da` (qualification-only connection instrumentation;
-library Java sources are unchanged since `63de625783649ab69673458ee4c33a32d8ba1e4d`).
+Qualified Java source candidate: `2624f2f69770f7cdf829dc452817540a895cd9da`.
+Reporting/tooling candidate: `f613df67e2bf5f1e5c81da214a76b6eb77f4e81c`.
+All Java sources and library build inputs remain unchanged in the later reporting delivery.
+Benchmark execution source is separately pinned at `66a878d` below.
 Later evidence/reporting commits are distinguished from implementation changes.
 The request is adversarial qualification and release hardening, not feature expansion.
 Existing evidence remains in [product qualification](PRODUCT_QUALIFICATION.md).
@@ -19,10 +21,10 @@ Existing evidence remains in [product qualification](PRODUCT_QUALIFICATION.md).
 | Java concurrency | JCStress: two tests, 28 configurations, 38,339,820 acceptable observations, zero forbidden outcomes/errors on Windows |
 | Mutation/property testing | Initial PIT: 20 killed/4 survived/3 uncovered; strengthened tests: 27/27 default mutants killed; 200 generated histories plus 100 failure-subset cases; 21 core report-listed tests passed |
 | Advanced fault injection | Seven PostgreSQL faults, two Kafka disruption cases and two in-flight real process-kill cases passed; broader matrices remain bounded/incomplete |
-| Profiles and scale benchmarks | Redis/stack JFR and four Linux async-profiler captures executed; corrected 2/4/8-worker SMALL smoke passed; complete size matrix still running |
+| Profiles and scale benchmarks | JFR and four Linux async-profiler captures executed; complete 1/2/4/8-worker × three-size matrix: 576 validated PASS rows, zero recorded owned leaks |
 | Bounded soak | Linux: 960/960 across 12 owners in 1462.198s; Windows: 960/960 across 12 owners in 1577.320s; earlier guard stops and failed 646/960 Linux attempt retained |
 | External adoption | Three pinned independent applications passed 22 original tests after adaptation; three additional peer-isolation checks passed; full upstream suites remain unqualified |
-| Final security/fresh checkout | Clean Linux consumer and 24 artifacts passed at d99fc0d; fixture PATH findings corrected; 66a878d security and 108-test root reactor passed |
+| Final security/fresh checkout | Windows/Linux 108-test root reactors, ten Invoker scenarios, separate nine-test clean consumer and 24 artifact kinds passed; seven dependency inventories/four exact default images/CodeQL scans recorded below |
 
 ## Scope and safeguards
 
@@ -411,7 +413,7 @@ then passed eight rows each at 2, 4 and 8 workers, with independent phase and
 raw-sample validators and zero recorded owned-container leaks. The runner's
 Docker engine had 15.61 GiB and four CPUs; the controlling JVM used two CPUs.
 This differs from the Windows laptop. JFR and explicit observation overhead
-(12.5–77.7% of total time) make these functional/resource smoke results unsuitable
+(12.5â€“77.7% of total time) make these functional/resource smoke results unsuitable
 for timing conclusions. The full corrected matrix is a separate attempt.
 
 The longer [960-allocation attempt](https://github.com/CuriousFixes/testBranch/actions/runs/47369449759)
@@ -429,7 +431,7 @@ delta was Code +23,617 KiB, followed by heap commitment +5,120 and Metaspace
 +4,783 KiB. Arena Chunk decreased 320 KiB. Owners seven through twelve ranged
 from 280,074 to 284,693 KiB, ending 202 KiB above owner seven. This is observed
 late-run stabilization over a bounded 24.37-minute attempt, not proof of native
-memory boundedness. Closed-owner heap usage ranged 29,519,408–43,496,392 bytes.
+memory boundedness. Closed-owner heap usage ranged 29,519,408â€“43,496,392 bytes.
 [Long-run evidence](evidence/advanced/long-soak-linux-66.json) retains every
 native-report hash. The previous release HTTP 503 did not recur and its cause
 remains unresolved; this later pass does not erase it.
@@ -497,7 +499,7 @@ Missing paired cases support no Windows performance comparison.
 After measured host headroom recovered, a new Windows attempt at `63de625`
 completed **120/120 worker lifecycles across six owners in 270.978s** and
 verified all 132 exact owned container IDs absent. Closed-cycle thread counts
-were 15–16 and process handles 524–546; initial pre-warmup values were 7 and
+were 15â€“16 and process handles 524â€“546; initial pre-warmup values were 7 and
 333. NMT committed memory rose from 224,791 to 250,842 KiB from owner one to
 six: Code +15,450, Metaspace +4,364, heap commitment +3,072 and Arena Chunk
 +1,339 KiB. This short run does not clear native-memory growth or establish
@@ -507,11 +509,11 @@ An additional bounded longer Windows attempt is separate from this result.
 
 That longer Windows attempt completed **960/960 lifecycles across 12 owners
 in 1577.320s**, with all 984 exact owned containers verified absent. All closed
-owners had 14 threads; process handles were 519–539 and settled at 524 for
+owners had 14 threads; process handles were 519â€“539 and settled at 524 for
 owners six through twelve. NMT commitment went from 247,396 to 280,552 KiB;
 Code increased 23,172 KiB, heap commitment 5,120 and Metaspace 4,316, while
 Arena Chunk decreased 1,991 KiB. Owners seven through twelve ranged from
-276,123 to 283,892 KiB. Closed-owner heap usage ranged 28,963,296–49,194,488
+276,123 to 283,892 KiB. Closed-owner heap usage ranged 28,963,296â€“49,194,488
 bytes. This bounded 26.29-minute observation does not prove leak-freedom or
 general native-memory boundedness. It started from the `63de625` harness and
 does not contain the later connection counters. A separate read-only aggregate
@@ -588,7 +590,7 @@ and CodeQL. Independent local OSV scans of its resolved test-inclusive BOMs
 covered reactor 194, reference 130, concurrency 5, Redis probe 36, reliability
 47 and scale 71 packages, each with zero vulnerable packages. Inventories
 overlap and must not be added as unique dependencies. All four exact Windows
-images were also rescanned on December 4–5 with zero findings.
+images were also rescanned on December 4â€“5 with zero findings.
 [Scan identities, timestamps and hashes](evidence/advanced/security-66.json)
 separate Windows images from distinct CI builds. External adoption applications,
 host/Maven/plugin/native-tool security and custom images are outside this scope.
@@ -647,6 +649,117 @@ Environment-variable, initial-system-property and system-process events were
 explicitly disabled and verified absent before retaining the JFR. The raw
 recording is `.audit/advanced-redis/probe-profile.jfr`; no whole-stack or Spring
 performance conclusion is supported yet.
+
+## Completed comparative benchmark matrix
+
+The [full corrected run](https://github.com/CuriousFixes/testBranch/actions/runs/47413407900)
+at `66a878d622b3401c4c93c18f0a3b335443ccc3a2` passed all twelve worker/size
+cases: **576 validated rows**, split into 288 timing and 288 separate resource
+trials. Every row reports zero owned-container leaks. Each mode/strategy/count/
+size has three owner repetitions in one JVM. Independent validation checks
+completeness, finite nonnegative timing/CPU values, phase sums, raw sample counts,
+observed maxima and complete expected provider-container peaks. The archived
+[384 raw data/environment files](evidence/advanced/scale-66/raw-manifest.json),
+[full tables](evidence/advanced/scale-66/RESULTS.md) and
+[192-group distributions](evidence/advanced/scale-66/summary.json) retain every
+completed trial, including unfavorable results. Earlier failed matrices and
+invalid phase accounting remain separately documented above.
+
+![Timing means and sample standard deviations](evidence/advanced/scale-66/plots/timing.png)
+
+Fresh TestBranch means were slightly slower than duplication at one worker for
+all three sizes, then faster at every tested 2/4/8-worker case. **Two workers is
+the first observed crossover in this harness**, not an exact/general threshold.
+All servers and leases, including duplicated PostgreSQL/Kafka pairs, start
+serially. These results do not compare against optimized parallel container
+startup in independent Maven forks. Manual sharing also executes migrations per
+worker rather than implementing template cloning.
+
+Eight-worker LARGE timing means and provider-memory observations illustrate the
+measured differences:
+
+| Strategy | Fresh mean seconds | Warm mean seconds | Maximum observed provider memory MiB |
+|---|---:|---:|---:|
+| Sequential | 19.108 | 11.828 | 475.5 |
+| Duplication | 58.114 | 10.859 | 3062.0 |
+| Manual sharing | 15.898 | 9.865 | 505.7 |
+| TestBranch | 13.990 | 7.394 | 539.6 |
+
+TestBranch does not consistently beat manual sharing. Four-worker MEDIUM fresh
+runs averaged **13.562s versus manual 10.639s**, with sample SDs 2.374s and
+0.456s. Conversely, eight-worker LARGE warm favored TestBranch by 2.471s in
+these observed means. Source includes additional lease Hikari/Redis clients,
+readiness/deletion checks and ownership bookkeeping, while cloning changes the
+migration work. Individual operation costs were not causally isolated. The
+adapter census is concrete usability evidence: Petclinic 54 added/2 removed
+lines across four files; JHipster 38/0 across five; payment 66/14 across five,
+including added isolation assertions. Setup person-hours and a general safety/
+productivity score were not measured. Ownership/cleanup behavior is qualified
+separately by the fault, property and mutation tests; timing is not its proof.
+
+![Observed provider memory](evidence/advanced/scale-66/plots/memory.png)
+
+All cases ran on four-CPU Linux Docker engines with about 15.61 GiB; controlling
+JVMs used two CPUs and a 768 MiB heap cap. This is not the laptop's Docker VM.
+Memory excludes controlling-JVM/daemon/Ryuk consumption and unsampled cleanup
+peaks. CPU/phase/cleanup distributions and observer overhead remain in the raw
+summary. These are sampled observations, not total host savings or capacity
+proofs. Repetitions share one JVM, fresh precedes warm, and sizes change migration
+count/records/messages together. Error bars are sample SD, not independent-
+process confidence intervals. Contexts are complete minimal synthetic JDBC/
+Flyway applications; coordinator/Maven-fork and external-app performance are
+separate scopes. No universal speedup or statistical population crossover is
+established. Sixteen workers were not admitted by the unchanged 18 GiB planning
+bound. No production concurrency or architecture change was made.
+
+## Final gates and remaining release boundaries
+
+The final Windows reactor at `2624f2f` passed **31 Surefire + 77 Failsafe tests**,
+zero failures/errors/listed skips, all ten Invoker scenarios and all eleven
+reactor projects in **9m13s**. [Windows report identities](evidence/advanced/reactor-windows-262.json)
+exclude expected failing/crashed consumer builds and generated property trials.
+Linux reactors and the independent nine-test consumer are separately recorded.
+
+At `f613df6`, security and advanced gates passed. Its root reactor passed; the
+consumer job's first attempt failed **before tests** on Maven Central HTTP 429
+while fetching the source-plugin POM, and its artifact upload correctly found
+no consumer reports. Only that failed job was rerun, then all nine consumer
+tests passed and the workflow completed successfully. The initial fetch failure
+is [retained](evidence/advanced/ci-fetch-f613.json). The delivery gives the
+artifact-profile consumer a distinct cache key so successful profile runs can
+retain their plugins; this is not a guarantee of Maven Central availability.
+
+Final local OSV scans explicitly used `--all-packages --all-vulns` for the six
+Maven inventories (194/130/5/36/47/71 packages) and eleven pinned plotting
+packages, all with zero vulnerable packages. All four exact Windows default/
+sidecar images were rescanned, also zero findings. The inspected CI security
+run separately has four fresh exact image scans and zero Java CodeQL findings.
+[Final scan identities/timestamps/hashes](evidence/advanced/security-final.json)
+distinguish those image builds. Inventories overlap. Other benchmark image
+instances, external-app dependencies/images, host/Maven/plugins, Python/pip
+runtime and native tool binaries are outside those scans. Zero findings do not
+prove absence of vulnerabilities.
+
+Classification remains **EXPERIMENTAL**, not a production release candidate:
+
+- The original Redis first-byte error, PostgreSQL SSL establishment failure,
+  separate Toxiproxy control refusal and earlier Linux release HTTP 503 remain
+  unresolved; later passing attempts do not erase them.
+- Fault matrices remain bounded. Lost PostgreSQL DDL acknowledgement qualifies
+  private-container containment, not per-resource reconciliation. Default
+  ephemeral endpoint refresh and automatic SIGKILL recovery are not implemented.
+- Kafka ACL enforcement and Redis Cluster are unsupported. Coordination assumes
+  cooperating processes under one trusted OS account.
+- Abstract models, scoped mutation tests and probabilistic concurrency stress
+  do not prove Java correctness. Native memory has bounded observations, not a
+  leak-freedom proof; Kafka group rebalance soak and Kafka/Redis socket-count
+  qualification remain outside scope.
+- Comparative workloads are synthetic, with three same-JVM repetitions. Full
+  upstream application suites, an external Redis app, measured integration
+  person-hours and general performance improvements remain unqualified.
+- Maven Central namespace/signing/publication authorization is outstanding.
+  Local installation, 24 artifact kinds and independent consumption are verified;
+  nothing was published to Maven Central.
 
 ## Reproduction of this increment
 

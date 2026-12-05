@@ -2,6 +2,19 @@
 
 Classification remains **EXPERIMENTAL**. These are executed, point-in-time results with report timestamps below, not a claim of universal security.
 
+Final advanced delivery: [security run 47431400893](https://github.com/CuriousFixes/testBranch/actions/runs/47431400893)
+at `f613df6` passed seven explicit inputs: six test-inclusive Maven inventories
+and eleven pinned optional plotting packages, four freshly built exact image
+scans and Java CodeQL. Local scans repeated all seven with
+`--all-packages --all-vulns`, verified package counts (194/130/5/36/47/71 Maven
+and 11 plotting), and found zero vulnerable packages. Four exact Windows images
+were rescanned with zero findings. [Final evidence](evidence/advanced/security-final.json)
+preserves distinct local/CI image identities, timestamps and report hashes.
+These results do not attest every differently built benchmark image, external
+application dependencies/images, Python/pip runtime, host or all build tools.
+The dependency gate explicitly requests all vulnerability records as well as
+all package records. Older dated evidence below remains historical.
+
 December 5 advanced qualification: [security run 47411085233](https://github.com/CuriousFixes/testBranch/actions/runs/47411085233)
 at `66a878d` passed all gates, including zero CodeQL findings after replacing
 two relative Docker CLI invocations in the process-fault fixture with Docker
