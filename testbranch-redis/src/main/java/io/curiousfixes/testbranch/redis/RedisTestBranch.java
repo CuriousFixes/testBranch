@@ -16,13 +16,14 @@ public final class RedisTestBranch implements AutoCloseable {
     private final Duration startupTimeout;
     private final Function<String, GenericContainer<?>> containers;
     private final Consumer<GenericContainer<?>> stop;
+    private final Consumer<com.github.dockerjava.api.command.CreateContainerCmd> portBindings;
     private final Map<String, Resource> requests = new LinkedHashMap<>();
     private volatile boolean closing;
 
     private RedisTestBranch(Builder builder) {
         image = builder.image == null ? DefaultImage.name() : builder.image; timeout = builder.operationTimeout;
         startupTimeout = builder.startupTimeout;
-        containers = builder.containers; stop = builder.stop;
+        containers = builder.containers; stop = builder.stop; portBindings = builder.portBindings;
     }
     public static Builder builder() { return new Builder(); }
     private static final class DefaultImage {
@@ -49,13 +50,11 @@ public final class RedisTestBranch implements AutoCloseable {
         Resource resource = new Resource(worker);
         requests.put(id, resource); // Reservation precedes container/client creation.
         try {
-            resource.container = containers.apply(image).withExposedPorts(6379)
+            resource.container = (containers == null ? new CreatedRedisContainer(image, createdId -> resource.containerId = createdId)
+                    : containers.apply(image)).withExposedPorts(6379)
                     .withStartupAttempts(1).withStartupTimeout(startupTimeout)
-                    .withCreateContainerCmdModifier(command -> io.curiousfixes.testbranch.core.internal.HostPorts.withReservedPorts(
-                            command.getExposedPorts().length, selected -> command.getHostConfig().withPortBindings(
-                                    java.util.stream.IntStream.range(0, command.getExposedPorts().length).mapToObj(index ->
-                                            new com.github.dockerjava.api.model.PortBinding(com.github.dockerjava.api.model.Ports.Binding
-                                                    .bindIpAndPort("127.0.0.1", selected.get(index)), command.getExposedPorts()[index])).toList())));
+                    .withCreateContainerCmdModifier(portBindings)
+                    .withCreateContainerCmdModifier(command -> resource.createSubmitted = true);
             resource.container.start();
             resource.containerId = resource.container.getContainerId();
             resource.expectedRunId = insideRunId(resource.container);
@@ -123,6 +122,8 @@ public final class RedisTestBranch implements AutoCloseable {
             try {
                 if (resource.container != null) {
                     if (resource.containerId == null) resource.containerId = resource.container.getContainerId();
+                    if (resource.createSubmitted && resource.containerId == null)
+                        throw new RedisTestBranchException("Docker creation outcome is unacknowledged; ownership remains unresolved for explicit recovery.");
                     if (resource.container.getContainerId() == null && resource.containerId != null) {
                         try { resource.container.getDockerClient().removeContainerCmd(resource.containerId).withForce(true).exec(); }
                         catch (NotFoundException alreadyRemoved) { }
@@ -152,6 +153,8 @@ public final class RedisTestBranch implements AutoCloseable {
     private void evidence(Resource resource, String operation, Throwable failure) {
         var details = new LinkedHashMap<String, String>();
         details.put("operation", operation);
+        if (image.matches("sha256:[a-f0-9]{64}")) details.put("imageId", image);
+        if (resource.createSubmitted && resource.containerId == null) details.put("state", "creation-outcome-unacknowledged");
         if (resource.expectedRunId != null) details.put("expectedRedisRunId", resource.expectedRunId);
         if (resource.actualRunId != null) details.put("actualRedisRunId", resource.actualRunId);
         if (resource.capture != null) details.putAll(resource.capture.snapshot());
@@ -159,6 +162,7 @@ public final class RedisTestBranch implements AutoCloseable {
             String id = resource.containerId;
             if (id == null && resource.container != null) id = resource.container.getContainerId();
             if (id != null) {
+                details.put("containerId", id);
                 var state = resource.container.getDockerClient().inspectContainerCmd(id).exec();
                 details.put("containerId", state.getId()); details.put("imageId", state.getImageId());
                 details.put("state", state.getState().getStatus()); details.put("startedAt", state.getState().getStartedAt());
@@ -181,7 +185,8 @@ public final class RedisTestBranch implements AutoCloseable {
                 }
                 details.put("serverLogs", tail.toString());
             }
-        } catch (RuntimeException inspection) { failure.addSuppressed(inspection); }
+        } catch (NotFoundException verifiedAbsent) { details.put("state", "absent-after-startup-compensation"); }
+        catch (RuntimeException inspection) { failure.addSuppressed(inspection); }
         try {
             var path = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("redis", failure, details, List.of());
             failure.addSuppressed(new RedisTestBranchException("Protected pre-teardown failure evidence: " + path));
@@ -251,14 +256,27 @@ public final class RedisTestBranch implements AutoCloseable {
         HandshakeCapture capture;
         StatefulRedisConnection<String, String> connection;
         RedisWorkerLease lease;
-        boolean failed, cleaned, connectionClosed, clientClosed, resourcesClosed, containerDestroyed;
+        boolean failed, cleaned, connectionClosed, clientClosed, resourcesClosed, containerDestroyed, createSubmitted;
         Resource(String worker) { this.worker = worker; }
     }
+    private static final class CreatedRedisContainer extends GenericContainer<CreatedRedisContainer> {
+        private final Consumer<String> created;
+        CreatedRedisContainer(String image, Consumer<String> created) { super(image); this.created = created; }
+        @Override protected void containerIsCreated(String id) { created.accept(id); super.containerIsCreated(id); }
+    }
     public static final class Builder {
+        private Consumer<com.github.dockerjava.api.command.CreateContainerCmd> portBindings = command ->
+                io.curiousfixes.testbranch.core.internal.HostPorts.withAvailableRange(command.getExposedPorts().length,
+                        selected -> command.getHostConfig().withPortBindings(java.util.stream.IntStream.range(0, command.getExposedPorts().length)
+                                .mapToObj(index -> new com.github.dockerjava.api.model.PortBinding(com.github.dockerjava.api.model.Ports.Binding
+                                        .bindIpAndPortRange("127.0.0.1", selected.first(), selected.last()), command.getExposedPorts()[index])).toList()));
+        Builder portBindings(Consumer<com.github.dockerjava.api.command.CreateContainerCmd> value) {
+            portBindings = Objects.requireNonNull(value); return this;
+        }
         private String image;
         private Duration operationTimeout = Duration.ofSeconds(10);
         private Duration startupTimeout = Duration.ofSeconds(30);
-        private Function<String, GenericContainer<?>> containers = GenericContainer::new;
+        private Function<String, GenericContainer<?>> containers;
         private Consumer<GenericContainer<?>> stop = GenericContainer::stop;
         public Builder image(String image) { this.image = Objects.requireNonNull(image); return this; }
         public Builder operationTimeout(Duration timeout) {

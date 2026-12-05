@@ -13,6 +13,21 @@ import java.util.concurrent.atomic.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class KafkaOwnershipIT {
+    @org.junit.jupiter.api.Test void failedStartupRetainsTheAcknowledgedIdAndLeavesThePeerUsable() {
+        var docker = org.testcontainers.DockerClientFactory.instance().client();
+        try (var peer = KafkaTestBranch.builder().start(); var initial = peer.acquire("startup-peer", "records")) {
+            String bootstrap = initial.bootstrapServers(); int port = Integer.parseInt(bootstrap.substring(bootstrap.lastIndexOf(':') + 1));
+            var failure = assertThrows(KafkaTestBranchException.class, () -> KafkaTestBranch.builder().configureForTest(container ->
+                    container.withCreateContainerCmdModifier(command -> command.getHostConfig().withPortBindings(
+                            new com.github.dockerjava.api.model.PortBinding(com.github.dockerjava.api.model.Ports.Binding
+                                    .bindIpAndPort("127.0.0.1", port), command.getExposedPorts()[0])))).start());
+            var match = java.util.regex.Pattern.compile("acknowledgedContainerId=([a-f0-9]{64})").matcher(failure.getMessage());
+            assertTrue(match.find(), "Failed startup lost the immutable creation acknowledgement");
+            String failed = match.group(1); assertNotEquals(peer.containerId(), failed);
+            assertThrows(com.github.dockerjava.api.exception.NotFoundException.class, () -> docker.inspectContainerCmd(failed).exec());
+            try (var healthy = peer.acquire("still-owned", "records")) { assertFalse(healthy.isClosed()); }
+        }
+    }
     @Test void workerAndLogicalSanitizationAndTruncationCollisionsAreIndependent() throws Exception {
         try (var branch = KafkaTestBranch.builder().start()) {
             String longName = "a".repeat(300);

@@ -44,14 +44,19 @@ public final class KafkaTestBranch implements AutoCloseable {
         DockerImageName image = builder.image == null
                 ? DockerImageName.parse(DefaultImage.name()).asCompatibleSubstituteFor("apache/kafka")
                 : DockerImageName.parse(builder.image);
+        var acknowledged = new java.util.concurrent.atomic.AtomicReference<String>();
         container = image.isCompatibleWith(DockerImageName.parse("confluentinc/cp-kafka"))
-                ? new ConfluentKafkaContainer(image) : new KafkaContainer(image);
+                ? new ConfluentKafkaContainer(image) {
+                    @Override protected void containerIsCreated(String id) { acknowledged.set(id); super.containerIsCreated(id); }
+                } : new KafkaContainer(image) {
+                    @Override protected void containerIsCreated(String id) { acknowledged.set(id); super.containerIsCreated(id); }
+                };
         container.withEnv("CLUSTER_ID", clusterId);
-        container.withCreateContainerCmdModifier(command -> io.curiousfixes.testbranch.core.internal.HostPorts.withReservedPorts(
+        container.withCreateContainerCmdModifier(command -> io.curiousfixes.testbranch.core.internal.HostPorts.withAvailableRange(
                 command.getExposedPorts().length, selected -> command.getHostConfig().withPortBindings(
                         java.util.stream.IntStream.range(0, command.getExposedPorts().length).mapToObj(index ->
                                 new com.github.dockerjava.api.model.PortBinding(com.github.dockerjava.api.model.Ports.Binding
-                                        .bindIpAndPort("127.0.0.1", selected.get(index)), command.getExposedPorts()[index])).toList())));
+                                        .bindIpAndPortRange("127.0.0.1", selected.first(), selected.last()), command.getExposedPorts()[index])).toList())));
         try {
             builder.configureForTest.accept(container);
             container.start();
@@ -64,8 +69,25 @@ public final class KafkaTestBranch implements AutoCloseable {
         }
         catch (Exception failure) {
             if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
+            String id = acknowledged.get();
+            var details = new LinkedHashMap<String, String>(); details.put("operation", "startup");
+            if (id != null) details.put("containerId", id);
+            try {
+                var path = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("kafka-startup", failure, details, List.of());
+                failure.addSuppressed(new KafkaTestBranchException("Protected startup evidence: " + path));
+            } catch (Exception diagnostic) { failure.addSuppressed(diagnostic); }
             try { container.stop(); } catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
-            throw new KafkaTestBranchException("Owned Kafka broker did not become ready.", failure);
+            if (id != null) try {
+                var state = container.getDockerClient().inspectContainerCmd(id).exec();
+                if (!id.equals(state.getId())) throw new KafkaTestBranchException("Acknowledged broker identity changed.");
+                container.getDockerClient().removeContainerCmd(id).withForce(true).withRemoveVolumes(true).exec();
+                try { container.getDockerClient().inspectContainerCmd(id).exec();
+                    throw new KafkaTestBranchException("Acknowledged broker remains; explicit recovery required: " + id);
+                } catch (com.github.dockerjava.api.exception.NotFoundException verifiedAbsent) { }
+            } catch (com.github.dockerjava.api.exception.NotFoundException verifiedAbsent) { }
+            catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
+            throw new KafkaTestBranchException("Owned Kafka broker did not become ready; acknowledgedContainerId="
+                    + Objects.toString(id, "unacknowledged"), failure);
         }
         containerId = container.getContainerId();
     }

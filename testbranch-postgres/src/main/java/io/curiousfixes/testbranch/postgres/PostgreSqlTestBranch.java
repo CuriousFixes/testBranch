@@ -73,14 +73,39 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
         this.adminStatements = builder.adminStatements;
         this.beforePublication = builder.beforePublication;
 
-        this.container = new PostgreSQLContainer<>(builder.image == null
+        var acknowledged = new java.util.concurrent.atomic.AtomicReference<String>();
+        this.container = new CreatedPostgres(builder.image == null
                 ? org.testcontainers.utility.DockerImageName.parse(DefaultImage.name()).asCompatibleSubstituteFor("postgres")
-                : org.testcontainers.utility.DockerImageName.parse(builder.image))
+                : org.testcontainers.utility.DockerImageName.parse(builder.image), acknowledged::set)
                 .withDatabaseName("postgres")
                 .withUsername("postgres")
                 .withPassword(builder.adminPassword)
                 .withCreateContainerCmdModifier(builder.portBindings);
-        this.container.start();
+        try { this.container.start(); }
+        catch (RuntimeException failure) {
+            String id = acknowledged.get();
+            var details = new LinkedHashMap<String, String>(); details.put("operation", "startup");
+            if (id != null) details.put("containerId", id);
+            try {
+                var path = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("postgres-startup", failure,
+                        details, List.of(builder.adminPassword));
+                failure.addSuppressed(new PostgreSqlTestBranchException("Protected startup evidence: " + path));
+            } catch (Exception diagnostic) { failure.addSuppressed(diagnostic); }
+            try {
+                container.stop();
+                if (id != null) {
+                    try {
+                        var state = container.getDockerClient().inspectContainerCmd(id).exec();
+                        if (!id.equals(state.getId())) throw new PostgreSqlTestBranchException("Acknowledged startup identity changed.");
+                        container.getDockerClient().removeContainerCmd(id).withForce(true).withRemoveVolumes(true).exec();
+                        try { container.getDockerClient().inspectContainerCmd(id).exec();
+                            throw new PostgreSqlTestBranchException("Acknowledged PostgreSQL container remains; explicit recovery required: " + id);
+                        } catch (com.github.dockerjava.api.exception.NotFoundException verifiedAbsent) { }
+                    } catch (com.github.dockerjava.api.exception.NotFoundException verifiedAbsent) { }
+                }
+            } catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
+            throw new PostgreSqlTestBranchException("PostgreSQL startup failed; acknowledgedContainerId=" + Objects.toString(id, "unacknowledged"), failure);
+        }
         this.containerId = container.getContainerId();
         try {
             this.endpointHost = container.getHost();
@@ -110,6 +135,13 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
 
     public static Builder builder() {
         return new Builder();
+    }
+    private static final class CreatedPostgres extends PostgreSQLContainer<CreatedPostgres> {
+        private final java.util.function.Consumer<String> created;
+        CreatedPostgres(org.testcontainers.utility.DockerImageName image, java.util.function.Consumer<String> created) {
+            super(image); this.created = created;
+        }
+        @Override protected void containerIsCreated(String id) { created.accept(id); super.containerIsCreated(id); }
     }
 
     /** Opaque infrastructure identity for diagnostics and resource measurements; not a credential. */
@@ -796,10 +828,10 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
         private java.util.function.UnaryOperator<String> expectedIdentity = java.util.function.UnaryOperator.identity();
         Builder expectedIdentity(java.util.function.UnaryOperator<String> value) { expectedIdentity = Objects.requireNonNull(value); return this; }
         private java.util.function.Consumer<com.github.dockerjava.api.command.CreateContainerCmd> portBindings = command ->
-                io.curiousfixes.testbranch.core.internal.HostPorts.withReservedPorts(command.getExposedPorts().length,
+                io.curiousfixes.testbranch.core.internal.HostPorts.withAvailableRange(command.getExposedPorts().length,
                         selected -> command.getHostConfig().withPortBindings(java.util.stream.IntStream.range(0, command.getExposedPorts().length)
                                 .mapToObj(index -> new com.github.dockerjava.api.model.PortBinding(com.github.dockerjava.api.model.Ports.Binding
-                                        .bindIpAndPort("127.0.0.1", selected.get(index)), command.getExposedPorts()[index])).toList()));
+                                        .bindIpAndPortRange("127.0.0.1", selected.first(), selected.last()), command.getExposedPorts()[index])).toList()));
         Builder portBindings(java.util.function.Consumer<com.github.dockerjava.api.command.CreateContainerCmd> value) {
             portBindings = Objects.requireNonNull(value); return this;
         }

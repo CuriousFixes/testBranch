@@ -58,8 +58,9 @@ startup smoke test explicitly removes guard parameters after validating a fresh
 connection; it does not qualify restart safety for unmanaged applications.
 Custom URL reconstruction or socket factories bypass the guard and remain outside
 the supported worker path. Docker administrators remain trusted. Two Docker
-inspections per physical connection add overhead; older pinned benchmark results
-do not measure this correction's cost.
+inspections per physical connection, provider identity commands and Windows port
+inventory add overhead; older pinned benchmark results do not measure these
+corrections' cost.
 
 ## Protocol evidence correction
 
@@ -129,17 +130,35 @@ on connection acceptance. [Official framing](https://github.com/mysql/mysql-serv
 [notice definitions](https://github.com/mysql/mysql-server/blob/trunk/plugin/x/protocol/protobuf/mysqlx_notice.proto)
 and [server implementation](https://github.com/mysql/mysql-server/blob/trunk/plugin/x/src/ngs/client.cc).
 
-The demonstrated defect is delegating port selection to the Docker VM without
-accounting for native host listeners. The deterministic regression makes a real
-owned Redis container's dynamic allocation choose an occupied host port. An owned
-fixture listener supplies the same MySQL X greeting: the old implementation fails
-with the exact Redis byte-5 exception. The correction reserves distinct free
-loopback ports through the **host OS**, supplies explicit Docker mappings, then
-releases those socket reservations before Docker binds. The corrected test
-publishes a working lease and sends no traffic to the independent host listener.
-This is a bounded local allocation policy, not an atomic cross-host port service;
-a later allocation race must fail startup or identity validation, not trigger a
-blanket acquisition retry.
+Two allocation defects were demonstrated separately. Docker's VM allocator can
+choose a port occupied by a native Windows service. A real owned Redis container
+and an independent host listener returning the MySQL X greeting reproduce the
+exact byte-5 exception before correction. The first correction supplied an exact
+host-OS-selected free port. That correction was insufficient: the next full Windows
+reactor failed when Docker could not bind `127.0.0.1:59136`, despite host-side
+availability. The incumbent in that historical VM bind failure was not identified.
+The failed reactor and consumer XML/logs are preserved; subsequent root modules
+were not executed and do not count as passes.
+
+The final policy supplies a **range**, leaving Docker to allocate an available
+port atomically in its own namespace. On Windows, native TCP endpoints, reserved
+ranges and the dynamic-port range are excluded using bounded native inventory
+commands. The qualified range lies within 10240?32767. A deterministic regression
+holds a port in a separate owned Docker container: a single-port negative control
+fails with Docker's real `port is already allocated` error, while range allocation
+publishes two independently verified Redis servers with distinct ports/state.
+A separate direct Docker API probe allocated 20000 and 20001 from the same range.
+No startup retry or timeout relaxation masks the collision. A native host service
+can still race inventory; startup or server identity verification must then fail.
+Custom daemon ephemeral ranges and remote engines are outside this qualification.
+
+Creation acknowledgements are also retained before Testcontainers readiness and
+failed-start compensation can clear its public container handle. Failed-start
+regressions force a collision with a separate owned peer, require the acknowledged
+full ID in protected diagnostics/errors, verify its absence and leave the peer
+usable. An unacknowledged Redis create outcome remains unresolved in the live
+manager rather than becoming successful cleanup. PostgreSQL/Kafka startup errors
+retain acknowledged IDs and original/suppressed causes for explicit recovery.
 
 Redis also now compares the host connection's `run_id` with an independent command
 executed inside the exact owned container before publishing a lease. A second
@@ -148,8 +167,8 @@ Redis server previously passed acquisition; it now fails with an identity mismat
 PostgreSQL obtains `system_identifier` inside the owned container and checks it
 on administrative connections before executing writes. Its mismatch regression
 verifies SQLSTATE `08006` and that the baseline database was never created. Kafka
-already verifies its configured cluster identity; it now uses the same host-aware
-port selection. Qualified Toxiproxy sidecars also select host-free loopback ports
+already verifies its configured cluster identity; it now uses the same managed
+allocation range. Qualified Toxiproxy sidecars use that range
 and capture startup failures before Testcontainers automatically removes them.
 
 The original historical Redis packet and PostgreSQL reply were not fully captured;
