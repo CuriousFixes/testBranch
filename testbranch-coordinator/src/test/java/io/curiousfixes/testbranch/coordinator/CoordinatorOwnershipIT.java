@@ -11,6 +11,73 @@ import java.util.concurrent.atomic.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CoordinatorOwnershipIT {
+    @Test void stoppedOwnedProviderRetainsReleaseCauseAndOwnershipUntilConcurrentOwnerCleanup() throws Exception {
+        var owner = PostgreSqlCoordinator.builder().baselineSql("CREATE TABLE sample(id int);")
+                .operationTimeout(java.time.Duration.ofSeconds(1)).start();
+        var docker = org.testcontainers.DockerClientFactory.instance().client();
+        try (var client = new CoordinatorClient(owner.coordinatorUrl(), owner.testOnlyToken())) {
+            var lease = client.acquire("provider-diagnostic", "worker", 1, 2);
+            var ownership = Protocol.decode(Files.readAllBytes(owner.manifestDirectory().resolve("owner.json")), Map.class);
+            String id = (String) ownership.get("postgresContainerId");
+            docker.stopContainerCmd(id).withTimeout(1).exec();
+            var failure = assertThrows(CoordinatorException.class, () -> client.release(lease));
+            String correlation = failure.getMessage().split("correlationId=")[1];
+            String report = Files.readString(owner.manifestDirectory().resolve("failure-" + correlation + ".json"));
+            assertTrue(report.contains("org.postgresql.util.PSQLException"));
+            assertTrue(report.contains("SQLSTATE=08001"));
+            assertTrue(report.contains("publishedPorts"));
+            assertTrue(report.contains("exited"));
+            assertTrue(report.contains(id));
+            assertFalse(report.contains(lease.password()));
+            String manifest = Files.readString(owner.manifestDirectory().resolve("lease-provider-diagnostic.json"));
+            assertTrue(manifest.contains("CLEANUP_PENDING"));
+            assertTrue(manifest.contains(correlation));
+            assertNotNull(docker.inspectContainerCmd(id).exec(), "Failed release must retain owned infrastructure");
+            try (var closers = Executors.newFixedThreadPool(2)) {
+                var start = new CountDownLatch(1);
+                var tasks = new ArrayList<Future<Boolean>>();
+                for (int n = 0; n < 2; n++) tasks.add(closers.submit(() -> {
+                    start.await();
+                    try { owner.close(); return true; } catch (CoordinatorException expected) { return false; }
+                }));
+                start.countDown();
+                int completed = 0;
+                for (var task : tasks) if (task.get(30, TimeUnit.SECONDS)) completed++;
+                assertEquals(1, completed, "First close preserves provider failure; repeated close verifies cleanup");
+            }
+            owner.close();
+            assertThrows(com.github.dockerjava.api.exception.NotFoundException.class, () -> docker.inspectContainerCmd(id).exec());
+            assertTrue(Files.exists(owner.manifestDirectory().resolve("failure-" + correlation + ".json")),
+                    "Successful cleanup must preserve the failed attempt's evidence");
+        } finally { owner.close(); }
+    }
+    @Test void failedManifestRemovalHasCorrelationAndProtectedCauseAndCanBeRetried() throws Exception {
+        try (var owner = PostgreSqlCoordinator.builder().baselineSql("CREATE TABLE sample(id int);").start();
+             var client = new CoordinatorClient(owner.coordinatorUrl(), owner.testOnlyToken())) {
+            var lease = client.acquire("release-diagnostic", "worker", 1, 2);
+            Path manifest = owner.manifestDirectory().resolve("lease-release-diagnostic.json");
+            Files.delete(manifest);
+            Files.createDirectory(manifest);
+            Path blocker = Files.writeString(manifest.resolve("blocker"), "deterministic deletion failure");
+            try {
+                var failure = assertThrows(CoordinatorException.class, () -> client.release(lease));
+                var match = java.util.regex.Pattern.compile("correlationId=([a-f0-9-]{36})").matcher(failure.getMessage());
+                assertTrue(match.find(), "Release failures must expose an actionable correlation ID: " + failure.getMessage());
+                Path evidence = owner.manifestDirectory().resolve("failure-" + match.group(1) + ".json");
+                String report = Files.readString(evidence);
+                assertTrue(report.contains("DirectoryNotEmptyException"));
+                assertTrue(report.contains("release-diagnostic"));
+                assertTrue(report.contains(owner.manifestDirectory().toString().replace("\\", "\\\\")));
+                assertFalse(report.contains(lease.password()));
+                assertFalse(report.contains(lease.leaseToken()));
+                assertFalse(report.contains(owner.testOnlyToken()));
+                assertTrue(Files.exists(owner.manifestDirectory().resolve("owner.json")));
+            } finally { Files.delete(blocker); Files.delete(manifest); }
+            client.release(lease);
+            client.release(lease);
+            assertFalse(Files.exists(manifest));
+        }
+    }
     @Test void mismatchedBaselineIsRejectedBeforeReservingOrAllocating() throws Exception {
         try(var client=client()){
             String before=client.inspect();

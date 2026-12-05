@@ -189,9 +189,22 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
                 Files.deleteIfExists(path(request));
                 respond(exchange, 200, Map.of("released", true));
             } catch (Exception failure) {
+                String correlation = UUID.randomUUID().toString();
+                request.failures.add(failure);
+                request.correlationId = correlation;
                 try { manifest(request); } catch (IOException diagnostic) { if (diagnostic != failure) failure.addSuppressed(diagnostic); }
-                LOG.log(System.Logger.Level.WARNING, "Cleanup pending; sanitized cause types: {0}", failureSummary(failure));
-                respond(exchange, 503, Map.of("error", "cleanup_pending"));
+                try {
+                    var secrets = new ArrayList<String>();
+                    secrets.add(token);
+                    for (Request retained : requests.values()) if (retained.remote != null) {
+                        secrets.add(retained.remote.password()); secrets.add(retained.remote.leaseToken());
+                    }
+                    PrivateFiles.writeAtomic(PrivateFiles.contained(directory, "failure-" + correlation + ".json"),
+                            Protocol.encode(FailureReport.capture(correlation, "release", diagnostic(request), failure, secrets)));
+                } catch (Exception diagnostic) { if (diagnostic != failure) failure.addSuppressed(diagnostic); }
+                LOG.log(System.Logger.Level.WARNING, "Cleanup pending; correlationId={0}; sanitized cause types: {1}",
+                        correlation, failureSummary(failure));
+                respond(exchange, 503, Map.of("error", "cleanup_pending", "requestId", input.requestId(), "correlationId", correlation));
             }
         }
     }
@@ -263,6 +276,7 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
         Map<String, Object> info = new LinkedHashMap<>();
         info.put("requestId", request.input.requestId()); info.put("workerName", request.input.workerName());
         info.put("state", request.state.name()); info.put("processId", request.input.processId());
+        if (request.correlationId != null) info.put("correlationId", request.correlationId);
         info.put("postgresContainerId", manager.containerId());
         if (kafka != null) info.put("kafkaContainerId", kafka.containerId());
         if (redis != null) {
@@ -274,6 +288,7 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
         if (request.remote != null) {
             info.put("databaseName", request.remote.databaseName()); info.put("roleName", request.remote.roleName());
             info.put("generation", request.remote.generation());
+            info.put("postgresEndpoint", request.remote.jdbcUrl());
         }
         return info;
     }
@@ -331,6 +346,8 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
         WorkerEnvironment environment;
         RemoteWorkerLease remote;
         State state = State.RESERVED;
+        final List<Throwable> failures = new ArrayList<>(); // Retain originals if protected storage fails.
+        String correlationId;
         Request(Protocol.Acquire input) { this.input = input; }
     }
     @FunctionalInterface interface ManifestWriter { void write(Path path, String body) throws IOException; }

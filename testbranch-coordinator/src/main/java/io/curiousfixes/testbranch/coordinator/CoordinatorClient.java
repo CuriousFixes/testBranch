@@ -52,7 +52,16 @@ public final class CoordinatorClient implements AutoCloseable {
             throw e;
         }
         byte[] bytes = response.body();
-        if (response.statusCode() != 200) throw new CoordinatorException("Coordinator request failed: HTTP " + response.statusCode());
+        if (response.statusCode() != 200) {
+            String correlation = "";
+            try {
+                var error = Protocol.decode(bytes, java.util.Map.class);
+                Object id = error.get("correlationId");
+                if (id instanceof String value && value.matches("[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"))
+                    correlation = "; correlationId=" + value;
+            } catch (java.io.IOException malformedError) { /* HTTP status remains actionable; never echo an untrusted body. */ }
+            throw new CoordinatorException("Coordinator request failed: HTTP " + response.statusCode() + correlation);
+        }
         return bytes;
     }
     @Override public void close() {
