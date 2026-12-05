@@ -65,5 +65,45 @@
         "publishedPorts": "{5432/tcp=[127.0.0.1:11533]}"
       }
     ]
+  },
+  "failedAttemptKnownAbsence": {
+    "sha256": "106ba2872950c9c3326c83f1a6e8260f0a1d4978a17bfd67ad1f8b6e756f9a7a",
+    "records": [
+      {
+        "id": "17d6517de94feaf90013e382953e18b5a78b79cd940bc0734fef5458fe2288d4",
+        "verifiedAbsent": true,
+        "observedAt": "2026-12-05T18:09:48.522007+00:00"
+      },
+      {
+        "id": "c627ebbdd897adf03c048eedb8999490ff89eb4c28c446d63acd7e7508c104d6",
+        "verifiedAbsent": true,
+        "observedAt": "2026-12-05T18:09:48.571755+00:00"
+      },
+      {
+        "id": "47b98cbe19c82ef6c8d9f097c0deef13d30e7045e09b06b70cef64caf5d6552c",
+        "verifiedAbsent": true,
+        "observedAt": "2026-12-05T18:09:48.625847+00:00"
+      }
+    ]
+  },
+  "tracedAttempt": {
+    "file": "windows-32fdd82-soak-3-traced.json",
+    "completed": 60,
+    "expected": 60,
+    "complete": true,
+    "elapsedMillis": 179258,
+    "sha256": "265545f6cc084cad12fa1cd308475f829ab26b9186dc41fa0e8561c5119126c5",
+    "rootCauseResolved": false
+  },
+  "finalBoundedAttempt": {
+    "file": "windows-32fdd82-soak-4-diagnostics.json",
+    "complete": true,
+    "completedAllocations": 60,
+    "expectedAllocations": 60,
+    "elapsedMillis": 172500,
+    "failureClass": null,
+    "sha256": "f32bf8dbabefd7d092f9bd465cb5b69e76b23656faa6087b00e0b93c8b019781",
+    "requestLoggingEnabled": false,
+    "rootCauseResolved": false
   }
 }

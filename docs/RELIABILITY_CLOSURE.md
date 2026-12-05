@@ -7,7 +7,7 @@ an incident is not resolved merely because a later run passed.
 | Defect | Established evidence and current status |
 |---|---|
 | Redis invalid first byte | Reproduced in the Windows reactor at port 33060. A native MySQL listener on that port returns a complete MySQL X ServerHello starting with `0x05`. A controlled occupied-host-port regression with a real owned Redis container reproduces the exception before correction and passes afterward. Host-port selection and server-identity validation are corrected; original full-packet attribution remains qualified below. |
-| PostgreSQL SSL negotiation | The retained failed endpoint was also port 33060. Current unauthenticated SSLRequest probes to that native listener receive the same MySQL X greeting and its leading `0x05` enters pgjdbc's unexpected-response branch. The original reply byte was not captured. Host-port allocation and pre-write server-identity checks are corrected; historical sender attribution remains qualified. |
+| PostgreSQL SSL negotiation | The retained endpoint was port 33060. Current native-listener probes and controlled reply fixtures demonstrate the MySQL X byte-5 negotiation failure mechanism. The historical reply was not captured, so that incident is **not classified as resolved**. Host allocation and pre-write identity checks are independently corrected. |
 | Linux soak release 646/960 | Run 47369449759 recorded HTTP 503 without the provider cause. Later 960/960 completion does not establish its cause. Historical incident **unresolved**. |
 | Newly reproduced Windows release 503 | Correlation `e7b33482-3398-4b4e-8615-ad785486da6c` retained the original Kafka zero-ID metadata decoder exception. Ownership was `CLEANUP_PENDING`; session shutdown later verified cleanup. This is distinct from the cause-less historical Linux incident. Correction/regression evidence is recorded below. |
 | Release diagnostics | Baseline regression failed because the client exposed only HTTP 503. Release failures now carry a correlation UUID, protected original exception graph/stack and SQLSTATE summary, timestamp, owned container/image IDs, fresh lifecycle/port inspection and the lease endpoint. All original failure objects remain retained in memory if storage fails. |
@@ -354,8 +354,34 @@ retained historical evidence and are not final-candidate gates.
 | Linux bounded reliability, first attempt | [47549550492](https://github.com/CuriousFixes/testBranch/actions/runs/47549550492) | Passed: 120/120 lifecycles in 237.602s, 425/425 Redis connection cases, 1,000 PostgreSQL SSL responses on 20 containers; no protocol failures |
 | Linux bounded reliability, second attempt | [47549971622](https://github.com/CuriousFixes/testBranch/actions/runs/47549971622) | Passed: 60/60 lifecycles in 121.716s; another 425/425 Redis cases and 1,000 SSL responses; model/concurrency qualification also passed |
 | Candidate dependency/image/static security | [47549550754](https://github.com/CuriousFixes/testBranch/actions/runs/47549550754), [hashed reports](evidence/advanced/security-reliability-32fdd82.json) | Passed: seven dependency inventories scanned, four exact image scans and CodeQL; zero reported findings |
-| Repeated bounded Windows reliability | Candidate-specific local output required | Not yet executed |
-| Versioned preview artifacts and bare-repository consumer | Immutable source plus coordinate-transform/hash manifest required | Not yet executed |
+| Bounded Windows at this checkpoint | Hashed attempted runs retained separately | Three completed 60/60 runs (one with request/channel logging), plus a failed 34/60 acquisition-timeout attempt; cause unresolved |
+| Superseded preview.1 artifacts | `32fdd82`, 33 JAR/POM files, archive SHA-256 `b257695505e668d4ffa0ec48f1fd45e9f37dbbc707d756867119cd24537cfec5` | Nine consumer tests passed, but later anonymous-volume failure superseded this unpublished archive |
+
+## Corrected preview.2 candidate
+
+Frozen runtime source: **`f1453770e0f8e129e699eea93e437676293c6f63`**.
+This adds volume-aware cleanup for the three lost-handle provider fallbacks and
+real-owned-volume regression coverage. The first Windows admission was stopped
+at 835,540 KiB free host memory, below the retained 1,310,720 KiB guard; no tests
+executed. After headroom returned to 1,493,532 KiB the complete reactor started.
+No unrelated process was stopped and no guard was relaxed.
+
+| Gate | Exact evidence | Current status |
+|---|---|---|
+| Complete Windows reactor and ten Invoker scenarios | `windows-f145377-complete-reactor.log` | Running; not yet a pass |
+| Linux reactor and independent application | [47554506790](https://github.com/CuriousFixes/testBranch/actions/runs/47554506790) | Running; independent application passed |
+| Clean Maven repository and consumer | [47554549834](https://github.com/CuriousFixes/testBranch/actions/runs/47554549834) | Passed: 24 artifact kinds and nine consumer tests with real forks and cleanup |
+| First bounded Linux qualification | [47554506797](https://github.com/CuriousFixes/testBranch/actions/runs/47554506797) | Passed: 120/120 lifecycles in 238.585s, 425 Redis connection cases, 1,000 SSL replies and both owned-volume probes with zero explicit recoveries |
+| Second bounded Linux qualification | [47555169156](https://github.com/CuriousFixes/testBranch/actions/runs/47555169156) | Running |
+| Security workflows | [47554507116](https://github.com/CuriousFixes/testBranch/actions/runs/47554507116), [hashed results](evidence/advanced/security-reliability-f145377.json) | Passed: seven dependency inventories scanned, four exact images and CodeQL; zero findings |
+| Repeated bounded Windows qualification | New source-specific attempts required | Not yet executed |
+| Versioned preview.2 archive | Immutable source `f145377`, version `0.1.0-preview.2` | Not yet executed |
+
+Allowlisted CI release indexes are now confirmed present in the downloaded Linux
+advanced artifacts at `target/release-diagnostics.json`, with exception messages
+excluded. The actual owned-volume probe JSON is retained in that same workflow's
+bounded-reliability artifact. A reactor artifact with deliberate release failures
+is checked separately for its correlated cause frames.
 
 ## Remaining uncertainties and release decision
 

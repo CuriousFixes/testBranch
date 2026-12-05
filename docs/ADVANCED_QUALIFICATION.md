@@ -2,6 +2,11 @@
 
 Classification: **EXPERIMENTAL**. Bounded qualification completed December 5, 2026; failed and incomplete attempts remain part of this report.
 
+This is the historical qualification record for the sources pinned below.
+Subsequent reliability corrections, candidate gates and open incidents are tracked
+in [reliability closure](RELIABILITY_CLOSURE.md). In particular, the later restart
+guard's connection overhead is absent from this report's benchmark measurements.
+
 Frozen functional baseline: `959ebaf91f546b344e007087914fbae7e3055742`.
 Qualified Java source candidate: `2624f2f69770f7cdf829dc452817540a895cd9da`.
 Reporting/tooling candidate: `f613df67e2bf5f1e5c81da214a76b6eb77f4e81c`.

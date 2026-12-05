@@ -2,6 +2,10 @@
 
 Classification: **EXPERIMENTAL**. Updated December 3, 2026.
 
+This historical baseline is supplemented by [advanced qualification](ADVANCED_QUALIFICATION.md)
+and the current [reliability closure](RELIABILITY_CLOSURE.md); its candidate hashes
+and test totals do not describe later reliability changes.
+
 ## Evidence status
 
 Delivery candidate **`b698b99f9055805c9bde2f748c38b3300e0bf464`** passed both expanded Linux CI workflows:

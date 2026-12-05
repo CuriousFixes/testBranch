@@ -5,7 +5,7 @@ Classification: **EXPERIMENTAL**, not a production release candidate.
 ## Ownership and trust
 
 - Coordination is run-scoped on loopback for cooperating processes under one trusted OS account. Bearer tokens authorize a run; PID/start-time fields detect conflicting retries, not authenticated process identity.
-- Run directories enforce owner permissions/ACLs. Diagnostics omit passwords and lease tokens. The bootstrap descriptor contains the run token and is removed on graceful cleanup.
+- Run directories enforce owner permissions/ACLs. Diagnostics redact known run/lease credentials and password fields; arbitrary exception/application data still needs review before sharing. The bootstrap descriptor contains the run token and is removed on graceful cleanup.
 - Docker control, administrator credentials, the run token or the same trusted account can bypass these boundaries.
 - Kafka topic/group/transaction identities are cooperative namespaces. Kafka authentication/ACL isolation is unimplemented. Group/transaction metadata may remain until broker destruction; topic deletion uses immutable IDs.
 - Ambiguous topic creation remains tracked until the private broker is destroyed. Topic-name existence cannot establish ownership.
@@ -19,6 +19,7 @@ Classification: **EXPERIMENTAL**, not a production release candidate.
 - Redis uses dedicated standalone containers. Cluster-enabled servers are rejected; there is no prefix/logical-database fallback.
 - PostgreSQL/Kafka sharing is within one coordinated run. Independent builds allocate independent servers/brokers.
 - Restarting an owned PostgreSQL container invalidates its issued endpoints, even on the same port. A pgjdbc socket factory checks the exact container/image, start timestamp and loopback port before and after TCP connect, before protocol/credential transmission. Start a new TestBranch run after restart. Managed workers require Docker inspection access and the test-scoped PostgreSQL adapter; stripping URL guard parameters or constructing a custom datasource bypasses this protection. The runtime-only executable-JAR smoke test deliberately uses an unguarded, freshly validated endpoint and qualifies startup only.
+- Redis/Kafka clients, including application-created Spring clients, do not have the PostgreSQL socket incarnation guard. Their automatic reconnect behavior is not fenced by TestBranch after a restart or port reassignment. Stop all workers before any manual infrastructure restart and start a new environment; transparent Redis/Kafka restart recovery is not qualified.
 - New environment annotations consume Maven discovery. Older PostgreSQL annotations retain same-JVM behavior.
 - Classes have independent contexts/resources; methods within a class share state and context cache entries.
 - Repository fixtures qualify auto-configured JDBC/JPA/Flyway, the existing Liquibase PostgreSQL sample, Spring Kafka and Spring Data Redis. Arbitrary custom datasources, property overrides, migration configurations and context initializers remain unqualified.

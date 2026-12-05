@@ -1,0 +1,640 @@
+{
+  "sourceCommit": "32fdd82c541004769abf8c8300ab0c68aa718a94",
+  "classification": "EXPERIMENTAL",
+  "windowsRoot": {
+    "elapsed": "11m14s",
+    "root_reactor": {
+      "surefire": {
+        "tests": 38,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 10
+      },
+      "failsafe": {
+        "tests": 92,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 26
+      }
+    },
+    "missing_modules": [],
+    "stale_reports": [],
+    "missing_report_kinds": [],
+    "missing_suites": [],
+    "note": "Invoker consumer failures/crashes are separate expected qualification scenarios.",
+    "totals": {
+      "tests": 130,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "suites": [
+      {
+        "suite": "io.curiousfixes.testbranch.coordinator.EnvironmentSessionTest",
+        "sha256": "86b627f9fdaa99541d352b933985e9b34158aec6f6a7dacd3eef6ea338e7544b"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.coordinator.FailureDiagnosticsTest",
+        "sha256": "ab5124f7b629aef2b3797f44db2a946fe195025902c28ead53ea5ca8c7c436a9"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.coordinator.MavenForkIdentityTest",
+        "sha256": "d8e01e82dad98356d507f2bf8cace600f19f953c2147c2177270a29e675bd627"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.coordinator.ProtocolTest",
+        "sha256": "8c486842695f6508fc3743ced8749a5c5334d4a12353044cbede6ea10f5ee23b"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.coordinator.CoordinatorOwnershipIT",
+        "sha256": "a2489416569f54be7db03f4497f117bad8db7c7b7d84b5f657afa4642b00c5aa"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.coordinator.PostgreSqlCoordinatorIT",
+        "sha256": "99b054bde49d5cf61ad075c8333dc4a23bf2f1497f0f3514ecb0edd416677788"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.coordinator.ProvisioningProcessFaultIT",
+        "sha256": "c034613b0bfee8a682a76f7d6ac55ccbed074979a5a9ef3c8748563382b14fda"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.core.DiagnosticEvidenceTest",
+        "sha256": "e60b3fabc6d73777043468b65515aebbb8a7add684623ab32dbf9f0cf4ed9298"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.core.HostPortsTest",
+        "sha256": "125178604262d089fccc5a44828940f5bee5bf9b9929c06aa85d89877b7d3265"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.core.ResourceLedgerPropertyTest",
+        "sha256": "06fc4315c6e03cea81ea6abefbf08a2329eb49cb3f08982d5a9dcc019cfe27c8"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.core.WorkerEnvironmentStressTest",
+        "sha256": "8f3987d412ccee854ae7fd71207e40c65919c5bb078e9eaaf0264e53315bb5ea"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.core.WorkerEnvironmentTest",
+        "sha256": "ded44ce3dbc16d6ebacb0150699a4a281b89e926a08db38fbc2093d42fe89a9b"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.integration.CombinedInfrastructureCompensationIT",
+        "sha256": "da43e441d9332fe79c51db5d8cc4fec09b2712f515a79442d9bc2734147ab61c"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.integration.CombinedInfrastructureIT",
+        "sha256": "a312a25212b0cabee3b0673df8733db2d07afdbf449f69ff0204dd8dfd34ca90"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.integration.ImageIdentityIT",
+        "sha256": "c64480420c26fd4f98e2b779dbe5dca0857f86858eae1d792b3bbab2eb49699a"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.junit5.EnvironmentExtensionIT",
+        "sha256": "e22227bb788ece08cb8dab697f9431d4179f71deeabe338a42f38ec6108f4cfe"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.junit5.PostgreSqlExtensionIT",
+        "sha256": "6157cc2aec5cee850402127e9c087632cda27dafbb2c9f158d02eb5ad7fc2014"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.kafka.KafkaFaultIT",
+        "sha256": "84ff7f0d6ccf7fe684499ca5216413c5eef3114d96e992363ea042708487729a"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.kafka.KafkaOwnershipIT",
+        "sha256": "1b76ac179f2d78f712e30876682687bb1eedf544cc7e3496063d9e721d8470a7"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.kafka.KafkaTestBranchIT",
+        "sha256": "d1eeb83b1286d885952393d3b2f5d91b3bf58e412a806c21cbe08ec47d1f9c9a"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.postgres.NegotiationEvidenceTest",
+        "sha256": "cb3b098ea42bf2f4a73d6455f9af6cbaad164f603ca9d2b79113320fcf060d8c"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.postgres.PostgreSqlFaultIT",
+        "sha256": "9ee9f9f7a3ab4732eebdd38dd67574fcf62986f550c8bfe07ac52a01e412ecae"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.postgres.PostgreSqlServerIdentityIT",
+        "sha256": "8b7047bba08fdbd7359d472a8cde0b3bd9d52413d758b85a2f78f14d0ca57521"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.postgres.PostgreSqlStressIT",
+        "sha256": "ccdd22c1c0a23b6922765b83176bbdbfb43778b9b7b86ab2adfbc89b69ef8dc2"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.postgres.PostgreSqlTestBranchIT",
+        "sha256": "e2178f96d206de2ffb5a038808f46e478e9466f47e525d29573b056f7238750d"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.redis.DockerPortAllocationIT",
+        "sha256": "af80f5fd4a5cecba593b39d3de012d670345c57b71c0335ebbfc6d6afccc62e1"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.redis.HostPortCollisionIT",
+        "sha256": "a9032fec26ab21f8094d9ca2fb7610254bda3ecfad45ef4868e19042559023a1"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.redis.RedisHandshakeEvidenceIT",
+        "sha256": "fd339a66b4ecb7532c5149474bb2952bc556add767713726eef2bfb3b71292c0"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.redis.RedisNetworkIT",
+        "sha256": "6e6a49c5cc4776eec1e9448afaf794521b2a9b0a36d8f5f1a881aff89ba96a81"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.redis.RedisOwnershipIT",
+        "sha256": "12a8cb79788eca87a85e5e04418dad251eb34e273166194c251eb12c6c60c2ba"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.redis.RedisServerIdentityIT",
+        "sha256": "b5642f3f792770a851c917636160becd4408491e2122fc94a6bdc5e2bdfcc743"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.redis.RedisTestBranchIT",
+        "sha256": "49e2fab6b59d4e2f23b90e10ae9eb9cc2a57e44bf654929dc644d19007bf898b"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.spring.boot.CombinedSpringEnvironmentIT",
+        "sha256": "09c86fcdaed74d5443e3995a313539acf5f417676cfee95b8d3a76111466204d"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.spring.boot.JpaFlywayIsolationIT",
+        "sha256": "69fd0520e7086be7addcbbacf196b0dab28b97e481819da6be8ebf8395d6d21a"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.spring.boot.LiquibaseIsolationIT",
+        "sha256": "e28516a218c3050e238da347043d266ac8ab4e4b8d8573ad3e11a0bb9ef1f01d"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.spring.boot.SpringBootIsolationIT",
+        "sha256": "f1ea4ecbfa513bf868c8c92122763bb7b1e1bda34979a4cc60a28f8b11f7547a"
+      }
+    ],
+    "invoker": [
+      {
+        "project": "failsafe-failure\\pom.xml",
+        "result": "success",
+        "sha256": "4bdaabe1abd92af33f78eb464f96aa1467932df8c7b5c0323a0d61202c2785ad"
+      },
+      {
+        "project": "forced-owner\\pom.xml",
+        "result": "success",
+        "sha256": "f60ce81be21d5e592473d9696c3ec0f5771db76dbc27c0cc3b32fe2f5c7a4690"
+      },
+      {
+        "project": "forced-worker\\pom.xml",
+        "result": "success",
+        "sha256": "3b849903d7d8420ed8145581c77652961d94deee4d82c6c855e26c9a4632459e"
+      },
+      {
+        "project": "forks-2\\pom.xml",
+        "result": "success",
+        "sha256": "8a137c8b2490f86eae281b935cc8ec840d709b0ccfdf05883ecfd255a2ae259d"
+      },
+      {
+        "project": "forks-4\\pom.xml",
+        "result": "success",
+        "sha256": "75ad3e6679e1b709e6d63eb36510dfe95fd58a659b62d5d3bdf530b1a7cff5d4"
+      },
+      {
+        "project": "liquibase-forks-2\\pom.xml",
+        "result": "success",
+        "sha256": "ddfc822e8812358c903ae319108139ad5777b85444c60e4e45013bb7bf7dcdfe"
+      },
+      {
+        "project": "spring-forks-2\\pom.xml",
+        "result": "success",
+        "sha256": "22b21aa43c158b6f0f4dc5d5f5d394656f3e7823b5859bd9c0da865dc1d1d9f7"
+      },
+      {
+        "project": "surefire-failure\\pom.xml",
+        "result": "success",
+        "sha256": "2f51920894a1c961480e41a14aff1bbab18cfd90c7777fa94c7cb06b314a2e9a"
+      },
+      {
+        "project": "unsupported-kafka-acl\\pom.xml",
+        "result": "success",
+        "sha256": "d23e175880e202f29441e2e0d17eceaa88b4e2829e720b8d92b84006fa674804"
+      },
+      {
+        "project": "unsupported-redis-cluster\\pom.xml",
+        "result": "success",
+        "sha256": "d143aeb04230c50fad24d21505e2a8de482138ce179e5d78320192c5805839ad"
+      }
+    ]
+  },
+  "linuxRoot": {
+    "totals": {
+      "tests": 130,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "suites": [
+      {
+        "suite": "io.curiousfixes.testbranch.coordinator.EnvironmentSessionTest",
+        "sha256": "71c168df96f10c581c1369b3602ae75667686d8469a4194f8a920dd620bb9497"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.coordinator.FailureDiagnosticsTest",
+        "sha256": "64c060f8aa9dd151fa0516c8dc99f134ed20877f80899ab182521e6463e774fa"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.coordinator.MavenForkIdentityTest",
+        "sha256": "21c098418b9a21e2bc9e183252a3cb09f93d4b745e2c268cc2dd9b55c24ff8e0"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.coordinator.ProtocolTest",
+        "sha256": "0c7567e531767a684a1b011b44103175446998a7c967de9428cf461d607c6721"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.coordinator.CoordinatorOwnershipIT",
+        "sha256": "de7dccc56594e3e3029264ffcad1e5ba955034161dfffd06970d3c69cb2d62e0"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.coordinator.PostgreSqlCoordinatorIT",
+        "sha256": "3723c56d90ba29c50bffd7df32165b2db3519b05aa5b669cf980bf1c2707bd92"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.coordinator.ProvisioningProcessFaultIT",
+        "sha256": "2c6d818409a547dcf5c336f2152a02e1013cf2c7482ec9939e6852f2fa198966"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.core.DiagnosticEvidenceTest",
+        "sha256": "6fa167ea61acae937f5e66d49cd328540a7e50e06cff676c4056d156880cbbd9"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.core.HostPortsTest",
+        "sha256": "1439cbc4915e264c9bebf16238c8fbb8d1fd704bc1eb2b6890f3986db4d1fb7a"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.core.ResourceLedgerPropertyTest",
+        "sha256": "c6e9931e86b9354addf553c295cbb00ed43eeaa461afae049ab96627af193110"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.core.WorkerEnvironmentStressTest",
+        "sha256": "9b98afebd7c0cafc1a309f91e3b8fd8dbce16dbc685e397676a883ecd9585e5c"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.core.WorkerEnvironmentTest",
+        "sha256": "72d808438482e38322828311eca8e88ff1f98bdb906fcd7182a69fbc55b341b5"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.integration.CombinedInfrastructureCompensationIT",
+        "sha256": "a94da1ff4551da65557c4f4c165d87b00765abf920cdc1ed357f09ede09d5ff7"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.integration.CombinedInfrastructureIT",
+        "sha256": "8a0a6a01a4c5f1ad54824d96b993ae77ca6fb7411a22c9474efdac702bc9ba75"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.integration.ImageIdentityIT",
+        "sha256": "57e41f3fad0ce11424aace606f37efc846b8bdc45327b4a00d48a450d1cd0c42"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.junit5.EnvironmentExtensionIT",
+        "sha256": "7e8d4160bb667e8a41cf839f24906edc3ffcd01c1232b09613e00580bda04334"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.junit5.PostgreSqlExtensionIT",
+        "sha256": "43d2e741e290dc484bf518dac54f2347679c5f8084f45e259c18841c7ec4a277"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.kafka.KafkaFaultIT",
+        "sha256": "1e00825c4780a0a260eed083892cad380fe2add14799f48b87c33b08ab4788e7"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.kafka.KafkaOwnershipIT",
+        "sha256": "6e336dfbc0c7fe27dbf16b9fc15900fa90f2d217b5099571c35cc17606b6749a"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.kafka.KafkaTestBranchIT",
+        "sha256": "23819464a934e39dcebb567f7f3071f410606e802c8981877b39fcb243983b39"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.postgres.NegotiationEvidenceTest",
+        "sha256": "7e40ec33f6a98dd94d9affba1ef0622996bc77ae896ba85cc1b30ff56b263180"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.postgres.PostgreSqlFaultIT",
+        "sha256": "14b3295caf48713ac26c297f95f64d38b6c302734ce21d63fb6bf24df1e4c8f5"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.postgres.PostgreSqlServerIdentityIT",
+        "sha256": "9a29c9821c56e22dc3ae6e54539a88dc897b9a061a04492c2b0c0105bb7ba663"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.postgres.PostgreSqlStressIT",
+        "sha256": "9b41511714a3e264c439b5c19704f27f5b249c86c489971492952736143b161d"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.postgres.PostgreSqlTestBranchIT",
+        "sha256": "b7c54cccb910f2dd734deeda77b8d488546ac8be7f089232e0166179f8cddef8"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.redis.DockerPortAllocationIT",
+        "sha256": "c908ded8622a191a5a7ab1e390db423b0b06d6284488ede6961af2dfa46c9f66"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.redis.HostPortCollisionIT",
+        "sha256": "6387f65411ea8476a97371b4fa7576c98b13f54429bb10e223d57dad266b79a9"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.redis.RedisHandshakeEvidenceIT",
+        "sha256": "46497f5079d1bf0db74b59f554fa86de59142cb6c64736a7e995fdb07a9344ac"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.redis.RedisNetworkIT",
+        "sha256": "d88da0be4ad3c4f1a69c9efc37b0c947333d31b80dcefbd76909bcd141bac0db"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.redis.RedisOwnershipIT",
+        "sha256": "f9365334200a88ab7bd93f4dc5f703622ad0ebf47d01079b132a1c7c560b88ad"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.redis.RedisServerIdentityIT",
+        "sha256": "2c03de5ed11ee6cf6f7923ceb96bf246846a86214f72cad0433094448fd168eb"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.redis.RedisTestBranchIT",
+        "sha256": "2620a85a3788264ceac70c0374ab3966ff6a5b1c5904e2e823147d87b35f917e"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.spring.boot.CombinedSpringEnvironmentIT",
+        "sha256": "f54f2c99dee6bd8caeb21a6f3d9073748cf0e391203b0c30e93dac8ec9ff5acc"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.spring.boot.JpaFlywayIsolationIT",
+        "sha256": "7dbe3d0da550409ad224599fe3b90eef26f99aac6c2dd6fb52b1b87aa98f466f"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.spring.boot.LiquibaseIsolationIT",
+        "sha256": "5c82584153c8ff6ad101fdc465be969680fa1d78678dff5d39b465f07bdd4306"
+      },
+      {
+        "suite": "io.curiousfixes.testbranch.spring.boot.SpringBootIsolationIT",
+        "sha256": "0e29f3cc48dcb4577e50c530fb015ff4216114a5e75ee4c6e885ae88a641f139"
+      }
+    ],
+    "invoker": [
+      {
+        "project": "failsafe-failure/pom.xml",
+        "result": "success",
+        "sha256": "233aa8b8641c3598769f22aadd0d310bf1f6f9c4debe6b6e35db8cd81c4e1f9e"
+      },
+      {
+        "project": "forced-owner/pom.xml",
+        "result": "success",
+        "sha256": "4c9ca144a48e536d5639a3673710eaa1956547483f925f0c021c486116a749d1"
+      },
+      {
+        "project": "forced-worker/pom.xml",
+        "result": "success",
+        "sha256": "7bd162408895210e691c01ca9c3201ea0c5766226c0d8c74d5a16fabbccd1b83"
+      },
+      {
+        "project": "forks-2/pom.xml",
+        "result": "success",
+        "sha256": "3f04d0ef3ba40ec7321c41d6938a8a6e4093fba9a4dc213be7b90e7377ec6f20"
+      },
+      {
+        "project": "forks-4/pom.xml",
+        "result": "success",
+        "sha256": "97c7882e2bc82dadd1815bc9f1192b60b8de3287ff3e7369dde1564ceb81ee3d"
+      },
+      {
+        "project": "liquibase-forks-2/pom.xml",
+        "result": "success",
+        "sha256": "0ae3819d2b2d98ecc157c05a5b18dee7bc48e5056cdf86634f3709f6ac9f373a"
+      },
+      {
+        "project": "spring-forks-2/pom.xml",
+        "result": "success",
+        "sha256": "37f7989f24abe28a8a1b463643ab4ee118b70163211b49c014bd0847c1d2a566"
+      },
+      {
+        "project": "surefire-failure/pom.xml",
+        "result": "success",
+        "sha256": "c6501a4dc1ae799bb14fb0ad92ab898a9b9f5fe5a9fb3d7f9dad0353e385ab05"
+      },
+      {
+        "project": "unsupported-kafka-acl/pom.xml",
+        "result": "success",
+        "sha256": "9385525c57abbd092918c867702255b24d1959005b3731260652f1d92b997d0a"
+      },
+      {
+        "project": "unsupported-redis-cluster/pom.xml",
+        "result": "success",
+        "sha256": "363937093282b3c6e2ce318a3de1ebc1a96ae40122e419721553269f6f24666e"
+      }
+    ]
+  },
+  "windowsBoundedAttempts": [
+    {
+      "attempt": "windows-32fdd82-soak-1",
+      "complete": true,
+      "expectedAllocations": 60,
+      "completedAllocations": 60,
+      "acquiredAllocations": 60,
+      "completedWorkerLifecycles": 60,
+      "elapsedMillis": 176859,
+      "failureClass": null,
+      "lastPhase": "stale-request-check",
+      "sha256": "72742ec1cab49486648d461b7dc70739603c0b579a559538aaf40b4d2d08f1f4"
+    },
+    {
+      "attempt": "windows-32fdd82-soak-2",
+      "complete": false,
+      "expectedAllocations": 60,
+      "completedAllocations": 34,
+      "acquiredAllocations": 35,
+      "completedWorkerLifecycles": 34,
+      "elapsedMillis": 133780,
+      "failureClass": "java.util.concurrent.TimeoutException",
+      "lastPhase": "acquire",
+      "sha256": "025ca0cb82a969866880fb4ab5ad132acd54185f5f96f7d9e4ae3ffda845d9a3"
+    },
+    {
+      "attempt": "windows-32fdd82-soak-3-traced",
+      "complete": true,
+      "expectedAllocations": 60,
+      "completedAllocations": 60,
+      "acquiredAllocations": 60,
+      "completedWorkerLifecycles": 60,
+      "elapsedMillis": 179258,
+      "failureClass": null,
+      "lastPhase": "stale-request-check",
+      "sha256": "265545f6cc084cad12fa1cd308475f829ab26b9186dc41fa0e8561c5119126c5"
+    },
+    {
+      "attempt": "windows-32fdd82-soak-4-diagnostics",
+      "complete": true,
+      "expectedAllocations": 60,
+      "completedAllocations": 60,
+      "acquiredAllocations": 60,
+      "completedWorkerLifecycles": 60,
+      "elapsedMillis": 172500,
+      "failureClass": null,
+      "lastPhase": "stale-request-check",
+      "sha256": "f32bf8dbabefd7d092f9bd465cb5b69e76b23656faa6087b00e0b93c8b019781"
+    }
+  ],
+  "linuxBoundedAttempts": [
+    {
+      "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/47549550492",
+      "complete": true,
+      "expectedAllocations": 120,
+      "completedAllocations": 120,
+      "elapsedMillis": 237602,
+      "failureClass": null,
+      "sha256": "4c98711f3397fdbc90add5bc34578f9804fb59072a01e15b05045da00e87b8b0",
+      "redis": {
+        "iterations": 425,
+        "failed": 0,
+        "sha256": "ad78af5c9cadaaf89b374114d349b8dca405b05e5dcc0304f3e1ce3f546439e8"
+      },
+      "postgresSSL": {
+        "containers": 20,
+        "responses": 1000,
+        "firstByte": 78,
+        "failureEvents": 0,
+        "sha256": "83988beceb219a59918e481448fa004fc05c01bf26370d2e4ff27302fd2af56b"
+      }
+    },
+    {
+      "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/47549971622",
+      "complete": true,
+      "expectedAllocations": 60,
+      "completedAllocations": 60,
+      "elapsedMillis": 121716,
+      "failureClass": null,
+      "sha256": "9b344d11d267f9165dfa3e02c6659ee63cb16f43e3e0c6c7c7dfb7327722de0e",
+      "redis": {
+        "iterations": 425,
+        "failed": 0,
+        "sha256": "84bbcbec61a7e0d0a5005da8cee4b0abb7f76fb28d4ba8f0b73f6569e080e3ba"
+      },
+      "postgresSSL": {
+        "containers": 20,
+        "responses": 1000,
+        "firstByte": 78,
+        "failureEvents": 0,
+        "sha256": "5bb848e22ada2127e7a13adf43d2ec77c0797a0c3ff9977dc012db901db7d48c"
+      }
+    }
+  ],
+  "independentCleanConsumer": {
+    "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/47549577989",
+    "result": "success",
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "jars": 24
+  },
+  "files": [
+    {
+      "file": "windows-32fdd82-complete-reactor.log",
+      "sha256": "5e144268d5a74bf550c4fa17addb124875c469d51af72d2aa95f6b5d841df29d"
+    },
+    {
+      "file": "windows-32fdd82-root-summary.json",
+      "sha256": "a4f8631a7cfc307ff8ca6861b539c104734ea8492b67d050c0260557dcd1d319"
+    },
+    {
+      "file": "windows-32fdd82-soak-2.json.failure-2-7.json",
+      "sha256": "28882d9e36be53f0def722d6beb6baa9f3243c480d58dc6837e644ef8fefc712"
+    },
+    {
+      "file": "preview-preparation-1.log",
+      "sha256": "430828b972dce31de9a0d05b43c45b6ea6efb9198e501634b4aff587fbc4d29f"
+    }
+  ],
+  "preview": {
+    "version": "0.1.0-preview.1",
+    "sourceCommit": "32fdd82c541004769abf8c8300ab0c68aa718a94",
+    "artifactFiles": 33,
+    "jars": 24,
+    "poms": 9,
+    "manifestSha256": "bf64eff2d1e4a09b9cd472fbe5b6044616117c18fc2887d51df40dbe2d238c08",
+    "bundle": "testbranch-0.1.0-preview.1-32fdd82c5410.zip",
+    "bundleBytes": 1126693,
+    "bundleSha256": "b257695505e668d4ffa0ec48f1fd45e9f37dbbc707d756867119cd24537cfec5",
+    "preparationScriptSha256": "af7f9beb29ee5499224188b68f002082073ff8ac928555d15f98618ed00e474a",
+    "transformedFiles": 37,
+    "consumer": {
+      "independent_application": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "actual_forks_per_phase": 2,
+      "distinct_evidenced_workers": 8,
+      "executable_jar_smoke_test": "passed",
+      "session_cleanup": "verified"
+    },
+    "central": {
+      "skipUploadDefault": true,
+      "autoPublish": false,
+      "profileActivated": false,
+      "signingSkipped": true
+    },
+    "published": false
+  },
+  "windowsImageSecurity": {
+    "scanner": "Trivy 0.77.0; refreshed vulnerability database; all severities/unfixed included",
+    "scans": [
+      {
+        "imageId": "sha256:31414dfaa03179478ae0469421574e8698289b8c525bf89727bc0bd968329819",
+        "vulnerabilities": 0,
+        "sha256": "55ace6375d247335b02f699c61c13a111742245893a2f1645704b675fa66e672",
+        "preview": false
+      },
+      {
+        "imageId": "sha256:4792685aa7a4a7549ef7361b7bccb98574117b61565423f77395c01ee4e9f2c8",
+        "vulnerabilities": 0,
+        "sha256": "09e3929f27005ff1a0a0f5b314a579ab8b79a1210edd39f303ce826b3f8e9ecc",
+        "preview": false
+      },
+      {
+        "imageId": "sha256:5209cd44d0b91a38ccba6e4dd5f10f8db95323a751ecdcf1c149850f636ac4b6",
+        "vulnerabilities": 0,
+        "sha256": "9acf1c90efd09c3631418875f27969d94988366b17ba1ebb960cd78c42bed89a",
+        "preview": true
+      },
+      {
+        "imageId": "sha256:653f8447b08747d418f129fa732b841fd15500060c793ea823b37efc23eb4f20",
+        "vulnerabilities": 0,
+        "sha256": "4de7c183e74cc0fee18be655c83eb2bffe46c7651abc7aac3687ec64701aaa5f",
+        "preview": false
+      },
+      {
+        "imageId": "sha256:67d9735177bd1a0393a4dce64ed4fb0823bad49f39d67e8d937a298ba079a1c3",
+        "vulnerabilities": 0,
+        "sha256": "7632d4382e02f559490e50279e2e34fe906c92a446e90b123ea7887bc899114d",
+        "preview": true
+      },
+      {
+        "imageId": "sha256:75f09dda546d6a74a9125cd548265a351042f20538eb8bb4db362cccc56adb0c",
+        "vulnerabilities": 0,
+        "sha256": "f212affedd1805f96d5ce8aa9561aca649d5a0126c6c02975872d189dff11cd1",
+        "preview": false
+      },
+      {
+        "imageId": "sha256:cc81b7289a85d673af2a7164a94b7e7a969bf963a5bee04ca856a94e9ab1e5f5",
+        "vulnerabilities": 0,
+        "sha256": "42963f1f7442ddca09f61787e3ff9f3f362d433cab254fddcde529586cbefef5",
+        "preview": true
+      }
+    ]
+  },
+  "superseded": true,
+  "supersededReason": "Later real-owned-container regressions exposed anonymous-volume leaks in all three lost-handle cleanup fallbacks. The unpublished preview.1 is retained for provenance, not recommended as final."
+}
