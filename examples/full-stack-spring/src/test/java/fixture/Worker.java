@@ -59,6 +59,12 @@ public abstract class Worker {
     record.setProperty("topic", env.topics().get("orders"));
     record.setProperty("group", env.consumerGroup());
     record.setProperty("redis", env.redisHost() + ":" + env.redisPort());
+    String redisId = null;
+    for (var owned : new com.fasterxml.jackson.databind.ObjectMapper().readTree(client.inspect()).path("leases"))
+     if (lease.requestId().equals(owned.path("requestId").asText())) redisId = owned.path("redisContainerId").asText();
+    assertNotNull(redisId, "Coordinator omitted active Redis ownership");
+    assertTrue(redisId.matches("[a-f0-9]{64}"), "Expected immutable Redis container identity");
+    record.setProperty("redisContainerId", redisId);
     RedisClient identityClient = RedisClient.create(RedisURI.create(env.redisHost(),env.redisPort()));
     try (var connection = identityClient.connect()) { for(String line : connection.sync().info("server").split("\\r?\\n")) if(line.startsWith("run_id:")) record.setProperty("redisRunId",line.substring(7)); } finally { identityClient.shutdown(); }
     try (var admin = Admin.create(Map.of(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, env.kafkaBootstrapServers()))) {

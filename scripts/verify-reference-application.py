@@ -1,5 +1,6 @@
 """Verify independent application reports and actual Maven fork/session evidence."""
 import json
+import re
 import sys
 from pathlib import Path
 from xml.etree import ElementTree
@@ -39,8 +40,9 @@ for phase, suffix in (("surefire", "Test"), ("failsafe", "IT")):
     assert all(row["pid"] != summary["ownerPid"] for row in rows), "Worker ran inside Maven owner"
     all_workers.extend(rows)
 assert totals == dict(tests=9, failures=0, errors=0, skipped=0), totals
-for key in ("database", "topic", "group", "redis", "redisRunId"):
+for key in ("database", "topic", "group", "redisContainerId", "redisRunId"):
     assert len({row[key] for row in all_workers}) == 8, (key, "Worker resource reused")
+assert all(re.fullmatch(r"[a-f0-9]{64}", row["redisContainerId"]) for row in all_workers), "Invalid owned container ID"
 for key in ("server", "broker"):
     assert len({row[key] for row in all_workers}) == 1, (key, "Infrastructure was not shared")
 with ZipFile(root / "target/full-stack-spring-example-1.jar") as jar:

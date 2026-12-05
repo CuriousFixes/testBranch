@@ -3,6 +3,7 @@ package io.curiousfixes.testbranch.kafka;
 import org.apache.kafka.clients.admin.Admin;
 import org.apache.kafka.clients.admin.AdminClientConfig;
 import org.apache.kafka.clients.admin.NewTopic;
+import org.apache.kafka.clients.admin.ListTopicsOptions;
 import org.apache.kafka.common.TopicCollection;
 import org.apache.kafka.common.Uuid;
 import org.apache.kafka.common.errors.TopicExistsException;
@@ -186,19 +187,25 @@ public final class KafkaTestBranch implements AutoCloseable {
             for (var topic : new ArrayList<>(lease.topicIds.entrySet())) {
                 try {
                     // Immutable IDs prevent deleting same-name replacements, including delete-response loss races.
-                    admin.deleteTopics(TopicCollection.ofTopicIds(List.of(topic.getValue())))
-                            .topicIdValues().get(topic.getValue()).get(remaining(deadline), TimeUnit.NANOSECONDS);
+                    try {
+                        admin.deleteTopics(TopicCollection.ofTopicIds(List.of(topic.getValue())))
+                                .topicIdValues().get(topic.getValue()).get(remaining(deadline), TimeUnit.NANOSECONDS);
+                    } catch (ExecutionException failure) {
+                        if (failure.getCause() instanceof UnknownTopicIdException) {
+                            lease.topicIds.remove(topic.getKey()); continue;
+                        }
+                        throw failure;
+                    }
                     verifyDeleted(admin, topic.getValue(), deadline);
                     lease.topicIds.remove(topic.getKey());
-                } catch (ExecutionException failure) {
-                    if (failure.getCause() instanceof UnknownTopicIdException) lease.topicIds.remove(topic.getKey());
-                    else { if (first == null) first = failure; else first.addSuppressed(failure); }
                 } catch (Exception failure) {
                     if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
                     if (first == null) first = failure; else first.addSuppressed(failure);
                 }
             }
-        } catch (RuntimeException failure) { first = failure; }
+        } catch (RuntimeException failure) {
+            if (first == null) first = failure; else first.addSuppressed(failure);
+        }
         if (first != null || !lease.ambiguousTopics.isEmpty()) {
             lease.markCleanupFailed();
             throw new KafkaTestBranchException("Kafka cleanup pending; retry close() or destroy the owned broker. requestId="
@@ -250,14 +257,15 @@ public final class KafkaTestBranch implements AutoCloseable {
     }
     private void verifyDeleted(Admin admin, Uuid id, long deadline) throws Exception {
         while (true) {
-            try {
-                admin.describeTopics(TopicCollection.ofTopicIds(List.of(id))).topicIdValues().get(id)
-                        .get(remaining(deadline), TimeUnit.NANOSECONDS);
-                TimeUnit.MILLISECONDS.sleep(Math.min(25, Math.max(1, TimeUnit.NANOSECONDS.toMillis(remaining(deadline)))));
-            } catch (ExecutionException failure) {
-                if (failure.getCause() instanceof UnknownTopicIdException) return;
-                throw failure;
-            }
+            // Metadata by ID can hit Kafka's zero-ID decoder while a deletion propagates.
+            // List the private broker's complete metadata and compare immutable IDs instead;
+            // names never authorize deletion, and invalid/incomplete identities cannot prove absence.
+            var topics = admin.listTopics(new ListTopicsOptions().listInternal(true)).listings()
+                    .get(remaining(deadline), TimeUnit.NANOSECONDS);
+            if (topics.stream().anyMatch(topic -> topic.topicId() == null || Uuid.ZERO_UUID.equals(topic.topicId())))
+                throw new KafkaTestBranchException("Kafka metadata snapshot contains an unidentified topic; cleanup remains pending.");
+            if (topics.stream().noneMatch(topic -> id.equals(topic.topicId()))) return;
+            TimeUnit.MILLISECONDS.sleep(Math.min(25, Math.max(1, TimeUnit.NANOSECONDS.toMillis(remaining(deadline)))));
         }
     }
     private final class AdminScope implements AutoCloseable {

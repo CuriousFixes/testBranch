@@ -9,6 +9,7 @@ an incident is not resolved merely because a later run passed.
 | Redis invalid first byte | Reproduced in the Windows reactor at port 33060. A native MySQL listener on that port returns a complete MySQL X ServerHello starting with `0x05`. A controlled occupied-host-port regression with a real owned Redis container reproduces the exception before correction and passes afterward. Host-port selection and server-identity validation are corrected; original full-packet attribution remains qualified below. |
 | PostgreSQL SSL negotiation | The retained failed endpoint was also port 33060. Current unauthenticated SSLRequest probes to that native listener receive the same MySQL X greeting and its leading `0x05` enters pgjdbc's unexpected-response branch. The original reply byte was not captured. Host-port allocation and pre-write server-identity checks are corrected; historical sender attribution remains qualified. |
 | Linux soak release 646/960 | Run 47369449759 recorded HTTP 503 without the provider cause. Later 960/960 completion does not establish its cause. Historical incident **unresolved**. |
+| Newly reproduced Windows release 503 | Correlation `e7b33482-3398-4b4e-8615-ad785486da6c` retained the original Kafka zero-ID metadata decoder exception. Ownership was `CLEANUP_PENDING`; session shutdown later verified cleanup. This is distinct from the cause-less historical Linux incident. Correction/regression evidence is recorded below. |
 | Release diagnostics | Baseline regression failed because the client exposed only HTTP 503. Release failures now carry a correlation UUID, protected original exception graph/stack and SQLSTATE summary, timestamp, owned container/image IDs, fresh lifecycle/port inspection and the lease endpoint. All original failure objects remain retained in memory if storage fails. |
 | Toxiproxy control refusal | The incomplete Redis attempt retained no pre-teardown proxy state/logs. Supported zero slicer variation is not evidence of the cause. Historical incident **unresolved**. |
 | PostgreSQL restart endpoints | **Corrected:** a real owned decoy occupying the old port received a stale worker's authentication attempt before correction. Issued URLs now bind pgjdbc's socket factory to the immutable container/image, start timestamp and original loopback port. A restart invalidates the endpoint, including same-port restart; no endpoint refresh occurs. |
@@ -181,6 +182,54 @@ separately: its logs show the HTTP server started, but do not establish why the
 host path refused connections. A later host bind probe succeeded, so it does not
 establish a persistent host exclusion. Those control-path causes remain open.
 
+## Additional failures found during final qualification
+
+The full Windows reactor at `1cd8b57` failed after 9m56s in four Invoker hooks.
+They incorrectly required Redis **endpoint strings** to be unique across sequential
+classes/phases. In the retained failsafe-failure consumer, FourTest and ThreeTest
+used the same port and JVM PID but different server run IDs. Ports are reusable
+addresses; they are not resource ownership identities. Hooks and the independent
+consumer verifier now require distinct full Redis container IDs and server run
+IDs. Workers obtain the active request's full ID from the coordinator before
+teardown. Database/topic/group uniqueness, actual forks, data assertions,
+independent overlapping Maven builds and cleanup checks remain required.
+
+A targeted four-scenario attempt then reproduced a genuine release 503 in forks-4,
+correlation `e7b33482-3398-4b4e-8615-ad785486da6c`. Protected evidence preserved
+`ExecutionException -> IllegalStateException` from Kafka's ID-only metadata
+response decoder, with Kafka cleanup pending and both owned server containers
+still running. Redis had already cleaned successfully. The later session result
+verified exact-container cleanup. This cause would have been lost before the
+correlated diagnostic correction.
+
+The [Kafka decoder source](https://github.com/apache/kafka/blob/3.9.2/clients/src/main/java/org/apache/kafka/common/requests/MetadataResponse.java)
+throws this exception on a zero topic ID. The
+[Admin metadata paths](https://github.com/apache/kafka/blob/3.9.2/clients/src/main/java/org/apache/kafka/clients/admin/KafkaAdminClient.java)
+show the difference between ID-only description and complete topic listing.
+The original wire response was not captured, so the server-side reason for the
+zero-ID entry remains uncertain. This does **not** establish the cause of release
+646/960 on Linux.
+
+Deletion remains exclusively by acknowledged immutable ID. Confirmation now lists
+all topics, including internal topics, compares IDs and requires that the deleted
+ID be absent. Null/zero IDs or query failures cannot prove absence and preserve
+ownership. A same-name replacement with a different ID is left intact. The
+existing operation deadline bounds asynchronous deletion observation; no exception
+is treated as successful absence merely because its message resembles this error.
+Only an explicit `UnknownTopicIdException` from the ID-based deletion response is
+accepted as already absent.
+
+A separate cleanup review found that Admin shutdown failure could overwrite an
+earlier topic deletion failure. The earlier exception now remains primary and
+the later shutdown failure is attached as suppressed. Deterministic tests surround
+real owned broker operations with the actual Kafka zero-ID decoder fixture,
+same-name replacement, invalid listing and combined deletion/shutdown failure.
+The first decoder fixture also affected acquisition and was narrowed to cleanup;
+that unsuccessful attempt is retained with the other failures. Against the prior
+implementation, the corrected three-test regression failed in all three cases;
+after the correction, all three passed with zero failures, errors or skips.
+[Attempt and correlation evidence](evidence/advanced/kafka-release-closure.json).
+
 ## Abnormal termination and explicit recovery
 
 Automatic orphan recovery remains **unsupported**. A lightweight watcher of
@@ -208,9 +257,55 @@ and successful exact-ID absence queries. Enabling the hook test classpath fixed
 the failure and the targeted forced-owner Invoker scenario passed. The complete
 reactor separately verifies the added worker-termination wait.
 
-## Candidate and remaining gates
+## Previous Linux checkpoint
 
-The final candidate commit, CI/security evidence, restart qualification, guardian
-assessment and maintainer recommendation will be recorded after their execution.
-No Maven Central upload or publication is authorized. The historical incidents
-above remain open unless independently reproduced and explained.
+Checkpoint **`1cd8b578bd019d59ddd2f0fb11be84d2753bbe92`** passed Linux Maven,
+advanced, security and clean-consumer workflows, but the subsequent Windows run
+exposed the additional failures above. It is not the final preview candidate.
+The final source, complete gates and versioned artifact hashes are recorded after
+the latest corrections are qualified. The checkout remains a snapshot.
+
+[Allocation/creation regression evidence](evidence/advanced/docker-allocation-closure.json)
+records 23 targeted integration tests plus two unit tests, all passing with no
+failures, errors or skips. This includes default-policy restart rejection,
+native-host and Docker-VM collisions and creation-ID retention for all providers.
+The full Windows/Linux reactors, independent consumers and repeated bounded runs
+are recorded below only after completion.
+
+[Checkpoint security evidence](evidence/advanced/security-reliability-candidate.json):
+[workflow 47547344077](https://github.com/CuriousFixes/testBranch/actions/runs/47547344077)
+succeeded. OSV 2.7.1 scanned six resolved Maven inventories including test/provided
+scopes and the plotting dependency lockfile; zero findings. CodeQL's
+security-extended suite compiled reactor, independent-application and standalone
+qualification Java sources; zero SARIF findings. Trivy 0.77.0 scanned four newly
+built exact images, including unfixed vulnerabilities and all severities; zero
+reported vulnerabilities. Each recorded image ID matches its scan metadata.
+These are point-in-time results, not qualification of custom images or host tools.
+Earlier failed CodeQL/inventory attempts remain in the evidence ledger.
+
+## Remaining uncertainties and release decision
+
+The historical Linux release failure and Toxiproxy refusals remain **unresolved**.
+Original full-packet attribution of the older Redis/PostgreSQL incidents is
+qualified as explained above. The first host-only allocation correction failed
+and was superseded; its failed reactor remains part of the record. Successful
+reliability runs cannot erase these incidents or establish universal reliability.
+
+Automatic orphan recovery is unsupported. A failed or unacknowledged Docker create
+may require explicit investigation; do not discard evidence or remove containers
+using names, prefixes, timestamps or heartbeat age. Native-service allocation
+races, Docker transport deadlines, complete network-fault matrices and custom
+network/daemon configurations remain outside this bounded qualification.
+
+The eight-worker LARGE results in the README are historical source `66a878d`:
+58.114 seconds fresh duplication versus 13.990 seconds fresh TestBranch;
+3062.0 versus 539.6 MiB observed provider memory from separate samples. Later
+identity/port/connection checks add work that those measurements do not include.
+The 576-trial matrix was not repeated and no current-candidate speedup is claimed.
+Selected successful Petclinic, JHipster and Kafka payment integrations are pinned
+in advanced qualification; they do not qualify whole upstream suites.
+
+Redis Cluster, Kafka ACL enforcement, Maven 4 and cross-host coordination remain
+outside preview scope. No signing, Maven Central upload or publication is
+performed or authorized. Final recommendation and gate results follow after
+execution; development stops at the manual-maintainer handoff.

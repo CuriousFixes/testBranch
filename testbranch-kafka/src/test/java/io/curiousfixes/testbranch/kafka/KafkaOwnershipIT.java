@@ -13,6 +13,82 @@ import java.util.concurrent.atomic.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class KafkaOwnershipIT {
+    @Test void adminCloseFailureCannotReplaceTheOriginalCleanupFailure() throws Exception {
+        var armed = new AtomicBoolean();
+        var original = new IllegalStateException("original topic deletion failure");
+        var shutdown = new IllegalStateException("subsequent admin shutdown failure");
+        try (var branch = KafkaTestBranch.builder().adminFactory(props -> intercept(Admin.create(props), (method, args, delegate) -> {
+            if (method.getName().equals("deleteTopics") && armed.get()) throw original;
+            Object result = invoke(method, delegate, args);
+            if (method.getName().equals("close") && armed.getAndSet(false)) throw shutdown;
+            return result;
+        })).start()) {
+            var lease = branch.acquire("original-cause", "a.b"); armed.set(true);
+            var failure = assertThrows(KafkaTestBranchException.class, lease::close);
+            assertSame(original, failure.getCause());
+            assertTrue(List.of(original.getSuppressed()).contains(shutdown));
+            assertTrue(lease.isCleanupPending());
+            assertTrue(branch.unresolvedRequestIds().contains(lease.requestId()));
+            lease.close(); assertTrue(lease.isClosed());
+        }
+    }
+    @Test void deletionConfirmationAvoidsTheZeroIdMetadataDecoderAndPreservesAReplacement() throws Exception {
+        var topics = new org.apache.kafka.common.message.MetadataResponseData.MetadataResponseTopicCollection();
+        topics.add(new org.apache.kafka.common.message.MetadataResponseData.MetadataResponseTopic()
+                .setName("deleted-topic").setTopicId(Uuid.ZERO_UUID)
+                .setErrorCode(org.apache.kafka.common.protocol.Errors.UNKNOWN_TOPIC_ID.code()));
+        var response = new org.apache.kafka.common.requests.MetadataResponse(
+                new org.apache.kafka.common.message.MetadataResponseData().setTopics(topics), (short) 12);
+        var originalDecoderFailure = assertThrows(IllegalStateException.class, response::errorsByTopicId);
+        assertEquals("Use errors() when managing topic using topic name", originalDecoderFailure.getMessage());
+        var physical = new AtomicReference<String>(); var replacement = new AtomicReference<Uuid>();
+        var byIdDescriptions = new AtomicInteger();
+        try (var branch = KafkaTestBranch.builder().adminFactory(props -> intercept(Admin.create(props), (method, args, delegate) -> {
+            if (physical.get() != null && method.getName().equals("describeTopics") && args[0] instanceof TopicCollection.TopicIdCollection ids) {
+                byIdDescriptions.incrementAndGet();
+                var failed = new org.apache.kafka.common.internals.KafkaFutureImpl<TopicDescription>();
+                failed.completeExceptionally(originalDecoderFailure);
+                var factory = DescribeTopicsResult.class.getDeclaredMethod("ofTopicIds", Map.class); factory.setAccessible(true);
+                return factory.invoke(null, Map.of(ids.topicIds().iterator().next(), failed));
+            }
+            Object result = invoke(method, delegate, args);
+            if (method.getName().equals("deleteTopics") && physical.get() != null && replacement.get() == null) {
+                ((DeleteTopicsResult) result).all().get(20, TimeUnit.SECONDS);
+                replacement.set(delegate.createTopics(List.of(new NewTopic(physical.get(), 1, (short) 1)))
+                        .topicId(physical.get()).get(20, TimeUnit.SECONDS));
+            }
+            return result;
+        })).start(); var peer = branch.acquire("independent-peer", "a.b")) {
+            var victim = branch.acquire("confirmation", "a.b"); physical.set(victim.physicalTopic("a.b"));
+            Uuid original = topicId(victim, physical.get());
+            victim.close();
+            assertTrue(victim.isClosed()); assertNotEquals(original, replacement.get());
+            assertEquals(replacement.get(), topicId(victim, physical.get(), replacement.get()));
+            assertEquals(0, byIdDescriptions.get(), "Do not enter the ID-only decoder to establish deletion");
+            send(peer);
+        }
+    }
+
+    @Test void zeroIdListingRetainsOwnershipUntilExplicitCleanupRetry() throws Exception {
+        var invalid = new AtomicBoolean(true);
+        try (var branch = KafkaTestBranch.builder().adminFactory(props -> intercept(Admin.create(props), (method, args, delegate) -> {
+            if (method.getName().equals("listTopics") && invalid.getAndSet(false)) {
+                var future = new org.apache.kafka.common.internals.KafkaFutureImpl<Map<String, TopicListing>>();
+                future.complete(Map.of("unidentified", new TopicListing("unidentified", Uuid.ZERO_UUID, false)));
+                var constructor = ListTopicsResult.class.getDeclaredConstructor(org.apache.kafka.common.KafkaFuture.class);
+                constructor.setAccessible(true); return constructor.newInstance(future);
+            }
+            return invoke(method, delegate, args);
+        })).start(); var peer = branch.acquire("snapshot-peer", "a.b")) {
+            var lease = branch.acquire("unverified-snapshot", "a.b");
+            var failure = assertThrows(KafkaTestBranchException.class, lease::close);
+            assertTrue(failure.getCause().getMessage().contains("snapshot contains an unidentified topic"));
+            assertTrue(lease.isCleanupPending()); assertFalse(lease.isClosed());
+            assertTrue(branch.unresolvedRequestIds().contains(lease.requestId()));
+            lease.close(); lease.close(); assertTrue(lease.isClosed());
+            send(peer);
+        }
+    }
     @org.junit.jupiter.api.Test void failedStartupRetainsTheAcknowledgedIdAndLeavesThePeerUsable() {
         var docker = org.testcontainers.DockerClientFactory.instance().client();
         try (var peer = KafkaTestBranch.builder().start(); var initial = peer.acquire("startup-peer", "records")) {
