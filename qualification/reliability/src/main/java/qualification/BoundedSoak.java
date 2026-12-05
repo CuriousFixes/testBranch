@@ -138,7 +138,14 @@ public final class BoundedSoak {
     private static void captureFailure(PostgreSqlCoordinator owner, Set<String> infrastructure,
                                        int cycle, int pair) throws Exception {
         var data=new LinkedHashMap<String,Object>();
+        data.put("observedAt",Instant.now().toString()); data.put("coordinatorUrl",owner.coordinatorUrl());
         data.put("cycle",cycle);data.put("pair",pair);data.put("phase",lastPhase);data.put("requestId",lastRequestId);
+        // Owner and client share this diagnostic JVM. Capture blocked operations before cleanup changes their state.
+        List<Map<String,Object>> threads=new ArrayList<>();
+        Thread.getAllStackTraces().forEach((thread,trace)->threads.add(Map.of(
+                "id",thread.threadId(),"name",thread.getName(),"state",thread.getState().name(),
+                "stack",Arrays.stream(trace).limit(128).map(StackTraceElement::toString).toList())));
+        data.put("javaThreads",threads);
         List<Map<String,Object>> manifests=new ArrayList<>();Set<String> containers=new LinkedHashSet<>(infrastructure);
         Set<String> allowed=Set.of("requestId","state","processId","postgresContainerId","kafkaContainerId","redisContainerId",
                 "databaseName","roleName","generation","kafkaCleanupPending","redisCleanupPending");
@@ -158,6 +165,9 @@ public final class BoundedSoak {
                 var info=DockerClientFactory.instance().client().inspectContainerCmd(id).exec();
                 state.put("imageId",info.getImageId());state.put("running",info.getState().getRunning());
                 state.put("oomKilled",info.getState().getOOMKilled());state.put("exitCode",info.getState().getExitCodeLong());
+                state.put("status",info.getState().getStatus());state.put("startedAt",info.getState().getStartedAt());
+                state.put("publishedPorts",io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.formatBindings(
+                        info.getNetworkSettings().getPorts().getBindings(),binding->binding.getHostIp()+":"+binding.getHostPortSpec()));
             }catch(com.github.dockerjava.api.exception.NotFoundException absent){state.put("absent",true);}
             states.add(state);
         }

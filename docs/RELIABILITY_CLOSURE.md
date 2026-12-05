@@ -12,6 +12,7 @@ an incident is not resolved merely because a later run passed.
 | Newly reproduced Windows release 503 | Correlation `e7b33482-3398-4b4e-8615-ad785486da6c` retained the original Kafka zero-ID metadata decoder exception. Ownership was `CLEANUP_PENDING`; session shutdown later verified cleanup. This is distinct from the cause-less historical Linux incident. Correction/regression evidence is recorded below. |
 | Release diagnostics | Baseline regression failed because the client exposed only HTTP 503. Release failures now carry a correlation UUID, protected original exception graph/stack and SQLSTATE summary, timestamp, owned container/image IDs, fresh lifecycle/port inspection and the lease endpoint. All original failure objects remain retained in memory if storage fails. |
 | Toxiproxy control refusal | The incomplete Redis attempt retained no pre-teardown proxy state/logs. Supported zero slicer variation is not evidence of the cause. Historical incident **unresolved**. |
+| Newly found Windows acquisition timeout | Second bounded candidate attempt failed after 34/60 lifecycles at an acquisition client deadline; 35 acquisitions were acknowledged. Cause **unresolved**. Initial snapshot lacked Java stacks/endpoint context; diagnostic capture was corrected and bounded traced investigation follows. |
 | PostgreSQL restart endpoints | **Corrected:** a real owned decoy occupying the old port received a stale worker's authentication attempt before correction. Issued URLs now bind pgjdbc's socket factory to the immutable container/image, start timestamp and original loopback port. A restart invalidates the endpoint, including same-port restart; no endpoint refresh occurs. |
 
 ## Executed release regression
@@ -241,6 +242,24 @@ implementation, the corrected three-test regression failed in all three cases;
 after the correction, all three passed with zero failures, errors or skips.
 [Attempt and correlation evidence](evidence/advanced/kafka-release-closure.json).
 
+## Windows acquisition timeout investigation
+
+The second bounded Windows attempt stopped after 34/60 completed lifecycles
+(35 acquired), during acquisition request `79e285f2-286d-407a-aef1-bbf79aaf9974`.
+The unchanged 30-second client future deadline expired. The pre-teardown snapshot
+contained only the preceding active lease, with PostgreSQL, Kafka and Redis running
+and no recorded OOM kill. That does not establish whether the timed-out request
+reached provisioning, nor identify a provider, HTTP or host cause. This is a failed
+attempt; a successful rerun cannot resolve it.
+
+The qualification harness now captures same-JVM Java thread states/source stacks,
+coordinator URL, observation time and fresh exact published ports/lifecycle state
+before teardown. An actual owned PostgreSQL diagnostic fixture failed before the
+addition and passed afterward, including exact-container removal. Traced bounded
+runs retain HTTP request/channel events, excluding headers and bodies; no retry,
+sleep or deadline adjustment was added. [Timeout/capture evidence](evidence/advanced/acquisition-timeout-investigation.json).
+The original timeout remains **unresolved** until independently explained.
+
 ## Abnormal termination and explicit recovery
 
 Automatic orphan recovery remains **unsupported**. A lightweight watcher of
@@ -296,9 +315,10 @@ Earlier failed CodeQL/inventory attempts remain in the evidence ledger.
 
 ## Final developer-preview candidate and gates
 
-Frozen source: **`32fdd82c541004769abf8c8300ab0c68aa718a94`**. Runtime changes
-stop here unless an executed qualification reveals another defect. Packaging and
-reporting changes after this commit do not alter library runtime or build inputs.
+Frozen source: **`32fdd82c541004769abf8c8300ab0c68aa718a94`**. Library runtime changes
+stop here unless an executed qualification reveals another defect. Later commits
+change qualification diagnostics, reporting and local preview packaging; library
+runtime and dependency coordinates remain those of this source.
 
 | Gate | Exact evidence | Status |
 |---|---|---|
@@ -313,7 +333,8 @@ reporting changes after this commit do not alter library runtime or build inputs
 
 ## Remaining uncertainties and release decision
 
-The historical Linux release failure and Toxiproxy refusals remain **unresolved**.
+The historical Linux release failure, Toxiproxy refusals and the new Windows
+acquisition timeout remain **unresolved**.
 Original full-packet attribution of the older Redis/PostgreSQL incidents is
 qualified as explained above. The first host-only allocation correction failed
 and was superseded; its failed reactor remains part of the record. Successful
