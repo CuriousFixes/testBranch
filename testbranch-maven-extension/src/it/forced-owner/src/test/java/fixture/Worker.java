@@ -43,6 +43,7 @@ public abstract class Worker {
      if (System.nanoTime() > deadline) throw new AssertionError("Actual Maven forks did not overlap");
      Thread.sleep(25);
     }
+    if (Boolean.getBoolean("fixture.killOwner") && name.equals("OneTest")) captureGuardianOwnership();
     try (var conn = DriverManager.getConnection(lease.jdbcUrl(), lease.username(), lease.password());
          var statement = conn.prepareStatement("INSERT INTO account VALUES (1, ?)")) {
      conn.setAutoCommit(false); statement.setString(1, name); statement.executeUpdate(); conn.commit();
@@ -79,6 +80,8 @@ public abstract class Worker {
     }
     if (Boolean.getBoolean("fixture.killOwner") && name.equals("OneTest")) {
      Properties owner=new Properties(); owner.setProperty("discovery",System.getProperty("testbranch.discoveryFile")); owner.setProperty("ownerPid",System.getProperty("testbranch.ownerPid"));
+     owner.setProperty("ownerStartMillis", Long.toString(ProcessHandle.of(Long.parseLong(owner.getProperty("ownerPid")))
+             .orElseThrow().info().startInstant().orElseThrow().toEpochMilli()));
      try(var output=Files.newOutputStream(Path.of("target","killed-owner.properties"))) {owner.store(output,"Owned Maven process to terminate");}
      ProcessHandle.of(Long.parseLong(owner.getProperty("ownerPid"))).orElseThrow().destroyForcibly(); Runtime.getRuntime().halt(19);
     }
@@ -86,5 +89,33 @@ public abstract class Worker {
     if (Boolean.getBoolean("fixture.fail") && name.equals(System.getProperty("fixture.failClass","OneTest"))) fail("intentional qualification failure");
    } finally { client.release(lease); client.release(lease); }
   }
+ }
+
+ private static void captureGuardianOwnership() throws Exception {
+  var json = new com.fasterxml.jackson.databind.ObjectMapper();
+  Path run = Path.of(System.getProperty("testbranch.discoveryFile")).getParent();
+  var ids = new LinkedHashSet<String>();
+  try (var manifests = Files.list(run)) {
+   for (Path path : manifests.filter(p -> p.getFileName().toString().equals("owner.json")
+           || p.getFileName().toString().startsWith("lease-") && p.getFileName().toString().endsWith(".json")).toList()) {
+    var manifest = json.readTree(Files.readString(path));
+    for (String field : List.of("postgresContainerId", "kafkaContainerId", "redisContainerId")) {
+     var value = manifest.get(field);
+     if (value != null) { assertTrue(value.asText().matches("[a-f0-9]{64}")); ids.add(value.asText()); }
+    }
+   }
+  }
+  assertTrue(ids.size() >= 4, "Both workers must register before deliberate owner termination");
+  var docker = org.testcontainers.DockerClientFactory.instance().client();
+  var containers = new ArrayList<Map<String, Object>>();
+  for (String id : ids) {
+   var state = docker.inspectContainerCmd(id).exec();
+   assertEquals(id, state.getId());
+   String session = state.getConfig().getLabels().get("org.testcontainers.sessionId");
+   assertNotNull(session);
+   containers.add(Map.of("id", id, "imageId", state.getImageId(), "created", state.getCreated(), "sessionId", session));
+  }
+  json.writeValue(Path.of("target", "guardian-ownership.json").toFile(),
+          Map.of("runDirectory", run.toRealPath().toString(), "daemonId", docker.infoCmd().exec().getId(), "containers", containers));
  }
 }

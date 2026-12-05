@@ -47,9 +47,11 @@ public final class KafkaTestBranch implements AutoCloseable {
         container = image.isCompatibleWith(DockerImageName.parse("confluentinc/cp-kafka"))
                 ? new ConfluentKafkaContainer(image) : new KafkaContainer(image);
         container.withEnv("CLUSTER_ID", clusterId);
-        container.withCreateContainerCmdModifier(command -> command.getHostConfig().withPortBindings(
-                Arrays.stream(command.getExposedPorts()).map(port -> new com.github.dockerjava.api.model.PortBinding(
-                        com.github.dockerjava.api.model.Ports.Binding.bindIp("127.0.0.1"), port)).toList()));
+        container.withCreateContainerCmdModifier(command -> io.curiousfixes.testbranch.core.internal.HostPorts.withReservedPorts(
+                command.getExposedPorts().length, selected -> command.getHostConfig().withPortBindings(
+                        java.util.stream.IntStream.range(0, command.getExposedPorts().length).mapToObj(index ->
+                                new com.github.dockerjava.api.model.PortBinding(com.github.dockerjava.api.model.Ports.Binding
+                                        .bindIpAndPort("127.0.0.1", selected.get(index)), command.getExposedPorts()[index])).toList())));
         try {
             builder.configureForTest.accept(container);
             container.start();

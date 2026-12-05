@@ -27,6 +27,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
     private final String endpointParameters;
     private final String endpointHost;
     private final int endpointPort;
+    private final String serverIdentity;
     private final String runId;
     private final String baselineDatabaseName;
     private final Duration shutdownTimeout;
@@ -78,9 +79,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                 .withDatabaseName("postgres")
                 .withUsername("postgres")
                 .withPassword(builder.adminPassword)
-                .withCreateContainerCmdModifier(command -> command.getHostConfig().withPortBindings(
-                        java.util.Arrays.stream(command.getExposedPorts()).map(port -> new com.github.dockerjava.api.model.PortBinding(
-                                com.github.dockerjava.api.model.Ports.Binding.bindIp("127.0.0.1"), port)).toList()));
+                .withCreateContainerCmdModifier(builder.portBindings);
         this.container.start();
         this.containerId = container.getContainerId();
         try {
@@ -91,6 +90,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                     + "|" + endpointHost + "|" + endpointPort;
             this.endpointParameters = "socketFactory=" + OwnershipSocketFactory.class.getName() + "&socketFactoryArg="
                     + java.net.URLEncoder.encode(descriptor, java.nio.charset.StandardCharsets.UTF_8);
+            this.serverIdentity = builder.expectedIdentity.apply(insideServerIdentity());
         } catch (RuntimeException failure) {
             try {
                 var evidence = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("postgres", failure,
@@ -662,7 +662,19 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
     }
 
     private Connection connectOwned(String url, java.util.Properties properties) throws SQLException {
-        try { return DriverManager.getConnection(url, properties); }
+        try {
+            Connection connection = DriverManager.getConnection(url, properties);
+            try (Statement statement = connection.createStatement(); var result = statement.executeQuery("SELECT system_identifier FROM pg_control_system()")) {
+                String actual = result.next() ? result.getString(1) : "missing";
+                if (!serverIdentity.equals(actual))
+                    throw new SQLException("PostgreSQL server identity mismatch; administrative SQL refused. expected="
+                            + serverIdentity + ", actual=" + actual, "08006");
+                return connection;
+            } catch (SQLException failure) {
+                try { connection.close(); } catch (SQLException cleanup) { failure.addSuppressed(cleanup); }
+                throw failure;
+            }
+        }
         catch (SQLException failure) {
             failureEvidence(failure, "connect", List.of(properties.getProperty("password", "")));
             throw failure;
@@ -673,18 +685,44 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
         var details = new LinkedHashMap<String, String>();
         details.put("operation", operation); details.put("containerId", containerId);
         details.put("issuedHost", endpointHost);
+        details.put("expectedPostgresSystemId", serverIdentity);
         details.put("issuedPort", Integer.toString(endpointPort));
         try {
             var state = container.getDockerClient().inspectContainerCmd(containerId).exec();
             details.put("imageId", state.getImageId()); details.put("state", state.getState().getStatus());
             details.put("startedAt", state.getState().getStartedAt());
-            details.put("publishedPorts", state.getNetworkSettings().getPorts().toString());
+            details.put("publishedPorts", io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.formatBindings(
+                    state.getNetworkSettings().getPorts().getBindings(), binding -> binding.getHostIp() + ":" + binding.getHostPortSpec()));
         } catch (RuntimeException inspection) { failure.addSuppressed(inspection); }
         var secrets = new ArrayList<>(additionalSecrets); secrets.add(container.getPassword());
         try {
             var path = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("postgres", failure, details, secrets);
             failure.addSuppressed(new PostgreSqlTestBranchException("Protected pre-teardown failure evidence: " + path));
         } catch (Exception diagnostic) { failure.addSuppressed(diagnostic); }
+    }
+
+    private String insideServerIdentity() {
+        var output = new StringBuilder();
+        var command = container.getDockerClient().execCreateCmd(containerId).withAttachStdout(true).withAttachStderr(true)
+                .withCmd("psql", "-U", "postgres", "-d", "postgres", "-At", "-v", "ON_ERROR_STOP=1", "-c",
+                        "SELECT system_identifier FROM pg_control_system()").exec();
+        try (var callback = new com.github.dockerjava.api.async.ResultCallback.Adapter<com.github.dockerjava.api.model.Frame>() {
+            @Override public void onNext(com.github.dockerjava.api.model.Frame frame) {
+                String text = new String(frame.getPayload(), java.nio.charset.StandardCharsets.UTF_8);
+                if (output.length() < 4096) output.append(text, 0, Math.min(text.length(), 4096 - output.length()));
+            }
+        }) {
+            container.getDockerClient().execStartCmd(command.getId()).exec(callback);
+            if (!callback.awaitCompletion(operationTimeout.toMillis(), TimeUnit.MILLISECONDS))
+                throw new PostgreSqlTestBranchException("Owned PostgreSQL identity command exceeded its deadline.");
+            if (!Long.valueOf(0).equals(container.getDockerClient().inspectExecCmd(command.getId()).exec().getExitCodeLong()))
+                throw new PostgreSqlTestBranchException("Owned PostgreSQL identity command failed.");
+            String identity = output.toString().strip();
+            if (!identity.matches("[0-9]{1,20}")) throw new PostgreSqlTestBranchException("Owned PostgreSQL identity is unavailable.");
+            return identity;
+        } catch (InterruptedException failure) {
+            Thread.currentThread().interrupt(); throw new PostgreSqlTestBranchException("Interrupted while verifying owned PostgreSQL identity.", failure);
+        } catch (java.io.IOException failure) { throw new PostgreSqlTestBranchException("Cannot verify owned PostgreSQL identity.", failure); }
     }
 
     private java.util.Properties jdbcProperties(String username, String password) {
@@ -755,6 +793,16 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
     }
 
     public static final class Builder {
+        private java.util.function.UnaryOperator<String> expectedIdentity = java.util.function.UnaryOperator.identity();
+        Builder expectedIdentity(java.util.function.UnaryOperator<String> value) { expectedIdentity = Objects.requireNonNull(value); return this; }
+        private java.util.function.Consumer<com.github.dockerjava.api.command.CreateContainerCmd> portBindings = command ->
+                io.curiousfixes.testbranch.core.internal.HostPorts.withReservedPorts(command.getExposedPorts().length,
+                        selected -> command.getHostConfig().withPortBindings(java.util.stream.IntStream.range(0, command.getExposedPorts().length)
+                                .mapToObj(index -> new com.github.dockerjava.api.model.PortBinding(com.github.dockerjava.api.model.Ports.Binding
+                                        .bindIpAndPort("127.0.0.1", selected.get(index)), command.getExposedPorts()[index])).toList()));
+        Builder portBindings(java.util.function.Consumer<com.github.dockerjava.api.command.CreateContainerCmd> value) {
+            portBindings = Objects.requireNonNull(value); return this;
+        }
         private String image;
         private String baselineDatabaseName = "testbranch_baseline";
         private String adminPassword = UUID.randomUUID().toString()

@@ -51,11 +51,14 @@ public final class RedisTestBranch implements AutoCloseable {
         try {
             resource.container = containers.apply(image).withExposedPorts(6379)
                     .withStartupAttempts(1).withStartupTimeout(startupTimeout)
-                    .withCreateContainerCmdModifier(command -> command.getHostConfig().withPortBindings(
-                            Arrays.stream(command.getExposedPorts()).map(port -> new com.github.dockerjava.api.model.PortBinding(
-                                    com.github.dockerjava.api.model.Ports.Binding.bindIp("127.0.0.1"), port)).toList()));
+                    .withCreateContainerCmdModifier(command -> io.curiousfixes.testbranch.core.internal.HostPorts.withReservedPorts(
+                            command.getExposedPorts().length, selected -> command.getHostConfig().withPortBindings(
+                                    java.util.stream.IntStream.range(0, command.getExposedPorts().length).mapToObj(index ->
+                                            new com.github.dockerjava.api.model.PortBinding(com.github.dockerjava.api.model.Ports.Binding
+                                                    .bindIpAndPort("127.0.0.1", selected.get(index)), command.getExposedPorts()[index])).toList())));
             resource.container.start();
             resource.containerId = resource.container.getContainerId();
+            resource.expectedRunId = insideRunId(resource.container);
             RedisURI uri = RedisURI.builder().withHost(resource.container.getHost())
                     .withPort(resource.container.getMappedPort(6379)).withTimeout(timeout).build();
             resource.capture = new HandshakeCapture();
@@ -67,6 +70,9 @@ public final class RedisTestBranch implements AutoCloseable {
                     .timeoutOptions(TimeoutOptions.enabled(timeout)).build());
             resource.connection = resource.client.connect();
             resource.connection.setTimeout(timeout);
+            resource.actualRunId = runId(resource.connection.sync().info("server"));
+            if (!resource.expectedRunId.equals(resource.actualRunId))
+                throw new RedisTestBranchException("Redis server identity mismatch; endpoint did not reach the owned server.");
             if (!"PONG".equals(resource.connection.sync().ping())) throw new RedisTestBranchException("Redis ping failed.");
             if (resource.connection.sync().info("cluster").contains("cluster_enabled:1"))
                 throw new RedisTestBranchException("Redis Cluster is unsupported; dedicated standalone containers are required.");
@@ -146,6 +152,8 @@ public final class RedisTestBranch implements AutoCloseable {
     private void evidence(Resource resource, String operation, Throwable failure) {
         var details = new LinkedHashMap<String, String>();
         details.put("operation", operation);
+        if (resource.expectedRunId != null) details.put("expectedRedisRunId", resource.expectedRunId);
+        if (resource.actualRunId != null) details.put("actualRedisRunId", resource.actualRunId);
         if (resource.capture != null) details.putAll(resource.capture.snapshot());
         try {
             String id = resource.containerId;
@@ -154,13 +162,55 @@ public final class RedisTestBranch implements AutoCloseable {
                 var state = resource.container.getDockerClient().inspectContainerCmd(id).exec();
                 details.put("containerId", state.getId()); details.put("imageId", state.getImageId());
                 details.put("state", state.getState().getStatus()); details.put("startedAt", state.getState().getStartedAt());
-                details.put("publishedPorts", state.getNetworkSettings().getPorts().toString());
+                details.put("publishedPorts", io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.formatBindings(
+                        state.getNetworkSettings().getPorts().getBindings(), binding -> binding.getHostIp() + ":" + binding.getHostPortSpec()));
+                var tail = new StringBuffer();
+                try (var callback = new com.github.dockerjava.api.async.ResultCallback.Adapter<com.github.dockerjava.api.model.Frame>() {
+                    @Override public void onNext(com.github.dockerjava.api.model.Frame frame) {
+                        String text = new String(frame.getPayload(), java.nio.charset.StandardCharsets.UTF_8);
+                        if (tail.length() < 16384) tail.append(text, 0, Math.min(16384 - tail.length(), text.length()));
+                    }
+                }) {
+                    resource.container.getDockerClient().logContainerCmd(id).withStdOut(true).withStdErr(true).withTail(80)
+                            .withFollowStream(false).exec(callback);
+                    if (!callback.awaitCompletion(timeout.toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS))
+                        failure.addSuppressed(new RedisTestBranchException("Pre-teardown Docker log capture timed out; partial tail retained."));
+                } catch (Exception diagnostic) {
+                    if (diagnostic instanceof InterruptedException) Thread.currentThread().interrupt();
+                    failure.addSuppressed(diagnostic);
+                }
+                details.put("serverLogs", tail.toString());
             }
         } catch (RuntimeException inspection) { failure.addSuppressed(inspection); }
         try {
             var path = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("redis", failure, details, List.of());
             failure.addSuppressed(new RedisTestBranchException("Protected pre-teardown failure evidence: " + path));
         } catch (Exception diagnostic) { failure.addSuppressed(diagnostic); }
+    }
+
+    private String insideRunId(GenericContainer<?> owned) {
+        var output = new StringBuilder();
+        var command = owned.getDockerClient().execCreateCmd(owned.getContainerId()).withAttachStdout(true).withAttachStderr(true)
+                .withCmd("redis-cli", "-h", "127.0.0.1", "-p", "6379", "--raw", "INFO", "server").exec();
+        try (var callback = new com.github.dockerjava.api.async.ResultCallback.Adapter<com.github.dockerjava.api.model.Frame>() {
+            @Override public void onNext(com.github.dockerjava.api.model.Frame frame) {
+                String text = new String(frame.getPayload(), java.nio.charset.StandardCharsets.UTF_8);
+                if (output.length() < 16384) output.append(text, 0, Math.min(text.length(), 16384 - output.length()));
+            }
+        }) {
+            owned.getDockerClient().execStartCmd(command.getId()).exec(callback);
+            if (!callback.awaitCompletion(startupTimeout.toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS))
+                throw new RedisTestBranchException("Owned Redis identity command exceeded the startup deadline.");
+            if (!Long.valueOf(0).equals(owned.getDockerClient().inspectExecCmd(command.getId()).exec().getExitCodeLong()))
+                throw new RedisTestBranchException("Owned Redis identity command failed.");
+            return runId(output.toString());
+        } catch (InterruptedException failure) {
+            Thread.currentThread().interrupt(); throw new RedisTestBranchException("Interrupted while verifying owned Redis identity.", failure);
+        } catch (java.io.IOException failure) { throw new RedisTestBranchException("Cannot verify owned Redis identity.", failure); }
+    }
+    private static String runId(String info) {
+        return info.lines().filter(line -> line.matches("run_id:[a-f0-9]{40}")).map(line -> line.substring(7))
+                .findFirst().orElseThrow(() -> new RedisTestBranchException("Redis server identity is unavailable."));
     }
 
     public synchronized Set<String> unresolvedRequestIds() {
@@ -195,6 +245,7 @@ public final class RedisTestBranch implements AutoCloseable {
         final String worker;
         GenericContainer<?> container;
         String containerId;
+        String expectedRunId, actualRunId;
         RedisClient client;
         io.lettuce.core.resource.DefaultClientResources resources;
         HandshakeCapture capture;

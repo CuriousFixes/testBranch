@@ -22,6 +22,9 @@ final class HandshakeCapture implements NettyCustomizer {
                         latest.put("localSocket", String.valueOf(context.channel().localAddress()));
                         latest.put("remoteSocket", String.valueOf(context.channel().remoteAddress()));
                         latest.put("firstInboundByte", Integer.toString(bytes.getUnsignedByte(bytes.readerIndex())));
+                        byte[] prefix = new byte[Math.min(16, bytes.readableBytes())];
+                        bytes.getBytes(bytes.readerIndex(), prefix);
+                        latest.put("firstInboundHex", HexFormat.of().formatHex(prefix));
                         if (initial.isEmpty()) latest.forEach((key, value) -> initial.put("initial." + key, value));
                     }
                 }

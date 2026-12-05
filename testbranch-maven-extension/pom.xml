@@ -14,6 +14,7 @@
       <projectsDirectory>src/it</projectsDirectory><cloneProjectsTo>${project.build.directory}/it</cloneProjectsTo>
       <localRepositoryPath>${project.build.directory}/it-repository</localRepositoryPath>
       <postBuildHookScript>verify.groovy</postBuildHookScript>
+      <addTestClassPath>true</addTestClassPath>
       <mavenOpts>-Dapi.version=1.44 -Daether.syncContext.named.factory=file-lock -Daether.syncContext.named.nameMapper=file-gav</mavenOpts><streamLogs>false</streamLogs>
       <parallelThreads>2</parallelThreads>
       <scope>test</scope>

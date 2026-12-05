@@ -57,9 +57,10 @@ public class NegotiationEvidenceTest {
                         details, List.of("fixture-secret"));
                 var report = new Properties(); try (var reader = Files.newBufferedReader(path)) { report.load(reader); }
                 assertEquals(Integer.toString(response), report.getProperty("SSLRequest.responseByte"));
-                assertTrue(report.getProperty("originalException").contains("org.postgresql.util.PSQLException"));
+                String payload = Files.readString(path.getParent().resolve(report.getProperty("exceptionFile")));
+                assertTrue(payload.contains("org.postgresql.util.PSQLException"));
                 assertEquals("[08P01]", report.getProperty("sqlStates"));
-                assertFalse(Files.readString(path).contains("fixture-secret"));
+                assertFalse(payload.contains("fixture-secret"));
             }
         }
     }

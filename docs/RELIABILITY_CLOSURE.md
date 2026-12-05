@@ -6,8 +6,8 @@ an incident is not resolved merely because a later run passed.
 
 | Defect | Established evidence and current status |
 |---|---|
-| Redis invalid first byte | Lettuce 6.9.0 consumed decimal 5 (`0x05`) during initial connection. Its printed buffer index follows consumption. No same-socket capture identifies the sender or distinguishes unexpected wire data from decoder state corruption. Historical incident **unresolved**. |
-| PostgreSQL SSL negotiation | pgjdbc 42.7.12's exact message means a response outside `E`, `N`, `S`; the original byte was not retained. The separate 1,000-request probe returned `N` throughout. Historical incident **unresolved**. |
+| Redis invalid first byte | Reproduced in the Windows reactor at port 33060. A native MySQL listener on that port returns a complete MySQL X ServerHello starting with `0x05`. A controlled occupied-host-port regression with a real owned Redis container reproduces the exception before correction and passes afterward. Host-port selection and server-identity validation are corrected; original full-packet attribution remains qualified below. |
+| PostgreSQL SSL negotiation | The retained failed endpoint was also port 33060. Current unauthenticated SSLRequest probes to that native listener receive the same MySQL X greeting and its leading `0x05` enters pgjdbc's unexpected-response branch. The original reply byte was not captured. Host-port allocation and pre-write server-identity checks are corrected; historical sender attribution remains qualified. |
 | Linux soak release 646/960 | Run 47369449759 recorded HTTP 503 without the provider cause. Later 960/960 completion does not establish its cause. Historical incident **unresolved**. |
 | Release diagnostics | Baseline regression failed because the client exposed only HTTP 503. Release failures now carry a correlation UUID, protected original exception graph/stack and SQLSTATE summary, timestamp, owned container/image IDs, fresh lifecycle/port inspection and the lease endpoint. All original failure objects remain retained in memory if storage fails. |
 | Toxiproxy control refusal | The incomplete Redis attempt retained no pre-teardown proxy state/logs. Supported zero slicer variation is not evidence of the cause. Historical incident **unresolved**. |
@@ -85,6 +85,16 @@ coordinator under `~/.testbranch/diagnostics/`. Known credentials and password
 fields are redacted; arbitrary exception application data still requires review.
 Storage/inspection failures remain attached to original provider exceptions.
 
+Security workflow 47512580278 reported
+`java/cleartext-storage-in-properties` in the initial combined properties report.
+The correction separates an allowlisted infrastructure index (`failure.properties`)
+from the redacted original exception/server-log payload (`exception.log`), with a
+payload SHA-256 in the index. Both files remain owner-private. Regression checks
+reject credential metadata fields, keep application text out of the index, verify
+credential redaction and test owner-only permissions/ACLs on both files. The same
+workflow's inventory job failed before scanning because Maven Central returned
+HTTP 429 for four BOMs. Neither failure is counted as a completed security gate.
+
 The stopped Toxiproxy fixture validates the supported zero-variation slicer
 configuration before stopping its exact owned container. Windows Docker Desktop
 then returns `SocketException: Unexpected end of file from server` from its host
@@ -99,6 +109,85 @@ baseline diagnostic failure and the incorrect platform-specific assertion. The
 complete provider check passed 27 PostgreSQL and 16 Redis integration tests;
 targeted protocol/ownership/private-storage checks also passed. No timeout was
 relaxed and no acquisition retry was added. Full candidate gates follow below.
+
+## Host-port collision and endpoint identity
+
+The first complete Windows reactor attempt in this increment failed in the
+Liquibase consumer's `FourIT`: Redis acquisition at `localhost:33060` received
+`0x05` in the initial Netty inbound buffer before decoding. The owned container
+was running, but the original published-port formatter printed a Java binding-array
+identity instead of its elements. That diagnostic defect is corrected; current
+reports include actual host addresses and numeric bindings. The failed reactor
+and consumer reports remain retained and are not passes.
+
+Both older retained protocol failures also used `localhost:33060`. Windows
+reported `mysqld.exe`, PID 7840, listening on port 33060. Unauthenticated PostgreSQL
+SSLRequest and Redis HELLO3 probes independently returned
+`05 00 00 00 0b 08 05 1a 00`. This is a complete MySQL X global ServerHello notice:
+length 5, NOTICE type 11, SERVER_HELLO type 5, empty payload. MySQL emits this notice
+on connection acceptance. [Official framing](https://github.com/mysql/mysql-server/blob/trunk/plugin/x/protocol/protobuf/mysqlx.proto),
+[notice definitions](https://github.com/mysql/mysql-server/blob/trunk/plugin/x/protocol/protobuf/mysqlx_notice.proto)
+and [server implementation](https://github.com/mysql/mysql-server/blob/trunk/plugin/x/src/ngs/client.cc).
+
+The demonstrated defect is delegating port selection to the Docker VM without
+accounting for native host listeners. The deterministic regression makes a real
+owned Redis container's dynamic allocation choose an occupied host port. An owned
+fixture listener supplies the same MySQL X greeting: the old implementation fails
+with the exact Redis byte-5 exception. The correction reserves distinct free
+loopback ports through the **host OS**, supplies explicit Docker mappings, then
+releases those socket reservations before Docker binds. The corrected test
+publishes a working lease and sends no traffic to the independent host listener.
+This is a bounded local allocation policy, not an atomic cross-host port service;
+a later allocation race must fail startup or identity validation, not trigger a
+blanket acquisition retry.
+
+Redis also now compares the host connection's `run_id` with an independent command
+executed inside the exact owned container before publishing a lease. A second
+real-container regression demonstrated that a healthy reply from another owned
+Redis server previously passed acquisition; it now fails with an identity mismatch.
+PostgreSQL obtains `system_identifier` inside the owned container and checks it
+on administrative connections before executing writes. Its mismatch regression
+verifies SQLSTATE `08006` and that the baseline database was never created. Kafka
+already verifies its configured cluster identity; it now uses the same host-aware
+port selection. Qualified Toxiproxy sidecars also select host-free loopback ports
+and capture startup failures before Testcontainers automatically removes them.
+
+The original historical Redis packet and PostgreSQL reply were not fully captured;
+their sender attribution remains strongly consistent with this independently
+reproduced mechanism, rather than a claim of recovered historical packet evidence.
+The exact Windows/Docker socket-binding implementation is not established. The
+historical Toxiproxy refusal has no retained mapped control port and cannot be
+attributed to MySQL. A newer Toxiproxy startup refusal at port 33033 is retained
+separately: its logs show the HTTP server started, but do not establish why the
+host path refused connections. A later host bind probe succeeded, so it does not
+establish a persistent host exclusion. Those control-path causes remain open.
+
+## Abnormal termination and explicit recovery
+
+Automatic orphan recovery remains **unsupported**. A lightweight watcher of
+current manifests cannot close the PostgreSQL/Kafka startup window before
+`owner.json` publication or the Redis creation/readiness window before lease
+publication. The product owner record also lacks a durable process-start/daemon
+registration handshake. A guardian can die with Maven, particularly within a
+Windows job. Closing those gaps requires creation-time journaling and registration
+semantics beyond this reliability correction; an expired heartbeat is not proof.
+
+The controlled forced-owner fixture now registers canonical full container IDs,
+daemon ID, image ID, creation timestamp and creator-session identity **before**
+deliberate owner termination. The surviving parent verifies the recorded owner
+and worker process-start identities, stops only recorded workers and waits for
+their termination, reinspects every registered ID before removal, and accepts only
+Docker API `NotFoundException` as absence. Transport failures retain the evidence;
+the bootstrap descriptor is removed only after every registered ID is verified
+absent. This qualifies explicit registered-resource recovery, not unattended
+recovery or any unrecorded startup window.
+
+The first strengthened hook failed to compile because the Invoker interpreter
+lacked the project's Docker API classpath. Its records were preserved; all four
+containers were explicitly recovered after daemon/image/creation/session checks
+and successful exact-ID absence queries. Enabling the hook test classpath fixed
+the failure and the targeted forced-owner Invoker scenario passed. The complete
+reactor separately verifies the added worker-termination wait.
 
 ## Candidate and remaining gates
 

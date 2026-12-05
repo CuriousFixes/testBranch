@@ -52,8 +52,11 @@ class RedisHandshakeEvidenceIT {
                     assertEquals(Integer.toString(wireByte), report.getProperty("firstInboundByte"));
                     assertTrue(report.getProperty("remoteSocket").endsWith(":" + endpoint.getLocalPort()));
                     assertEquals(ownedId.get(), report.getProperty("containerId"));
-                    assertTrue(report.getProperty("originalException").contains("RedisProtocolException: Invalid first byte: " + wireByte));
+                    assertTrue(Files.readString(evidence.getParent().resolve(report.getProperty("exceptionFile")))
+                            .contains("RedisProtocolException: Invalid first byte: " + wireByte));
                     assertNotNull(report.getProperty("publishedPorts")); assertNotNull(report.getProperty("timestamp"));
+                    assertTrue(report.getProperty("publishedPorts").matches(".*6379/tcp=\\[127\\.0\\.0\\.1:[0-9]+\\].*"),
+                            "Published bindings must contain addresses and numeric ports, not array object identities");
                     assertTrue(owner.unresolvedRequestIds().isEmpty());
                     assertThrows(com.github.dockerjava.api.exception.NotFoundException.class,
                             () -> org.testcontainers.DockerClientFactory.instance().client().inspectContainerCmd(ownedId.get()).exec());

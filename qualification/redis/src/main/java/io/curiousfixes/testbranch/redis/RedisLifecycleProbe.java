@@ -73,7 +73,7 @@ public final class RedisLifecycleProbe {
             context.data.put("state",inspection.getState().getStatus());
             context.data.put("startedAt",inspection.getState().getStartedAt());
             context.data.put("finishedAt",inspection.getState().getFinishedAt());
-            context.data.put("publishedPorts",inspection.getNetworkSettings().getPorts().toString());
+            context.data.put("publishedPorts",io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.formatBindings(inspection.getNetworkSettings().getPorts().getBindings(), binding -> binding.getHostIp() + ":" + binding.getHostPortSpec()));
             context.data.put("containerExitCode",inspection.getState().getExitCodeLong());
             context.data.put("oomKilled",inspection.getState().getOOMKilled());
             String logs = container.getLogs();
@@ -190,7 +190,7 @@ public final class RedisLifecycleProbe {
         String proxyImage=System.getProperty("testbranch.qualification.toxiproxyImage");
         require(proxyImage!=null && proxyImage.matches("sha256:[a-f0-9]{64}"),"Supply exact qualified Toxiproxy image ID");
         try(Network network=Network.newNetwork();
-            var proxy=new ToxiproxyContainer(DockerImageName.parse(proxyImage).asCompatibleSubstituteFor("ghcr.io/shopify/toxiproxy")).withNetwork(network);
+            var proxy=new OwnedToxiproxy(DockerImageName.parse(proxyImage).asCompatibleSubstituteFor("ghcr.io/shopify/toxiproxy")).withNetwork(network);
             var branch=RedisTestBranch.builder().containers(image->new GenericContainer<>(image).withNetwork(network)).start();
             var lease=branch.acquire("fragmented-protocol")) {
             peak.accumulateAndGet(1,Math::max);

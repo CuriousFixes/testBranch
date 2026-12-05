@@ -12,7 +12,10 @@ import static org.junit.jupiter.api.Assertions.*;
 class PostgreSqlFaultIT {
     @Test void changedPublishedPortInvalidatesOldWorkersBeforeConnectingToAnOwnedDecoy() throws Exception {
         var docker = org.testcontainers.DockerClientFactory.instance().client();
-        try (var owner = PostgreSqlTestBranch.builder().operationTimeout(Duration.ofSeconds(1)).start()) {
+        try (var owner = PostgreSqlTestBranch.builder().operationTimeout(Duration.ofSeconds(1))
+                .portBindings(command -> command.getHostConfig().withPortBindings(java.util.Arrays.stream(command.getExposedPorts())
+                        .map(port -> new com.github.dockerjava.api.model.PortBinding(
+                                com.github.dockerjava.api.model.Ports.Binding.bindIp("127.0.0.1"), port)).toList())).start()) {
             owner.initializeBaseline("CREATE TABLE fault_record(id integer PRIMARY KEY)");
             var lease = owner.acquire("port-reuse");
             var original = docker.inspectContainerCmd(owner.containerId()).exec();
