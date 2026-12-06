@@ -1,7 +1,5 @@
 package io.curiousfixes.testbranch.coordinator;
 
-import java.io.PrintWriter;
-import java.io.StringWriter;
 import java.time.Instant;
 import java.util.*;
 
@@ -48,40 +46,7 @@ final class FailureReport {
     }
 
     static Map<String, Object> serializeThrowable(Throwable t, Collection<String> secrets) {
-        var result = new LinkedHashMap<String, Object>();
-        if (t == null) return result;
-        result.put("type", t.getClass().getName());
-        var msg = t.getMessage();
-        result.put("message", msg != null ? redact(msg, secrets) : null);
-        var frames = new ArrayList<Map<String, Object>>();
-        for (StackTraceElement frame : t.getStackTrace()) {
-            var f = new LinkedHashMap<String, Object>();
-            f.put("class", frame.getClassName());
-            f.put("method", frame.getMethodName());
-            f.put("file", frame.getFileName());
-            f.put("line", frame.getLineNumber());
-            f.put("native", frame.isNativeMethod());
-            frames.add(f);
-        }
-        result.put("stackFrames", frames);
-        if (t.getCause() != null) {
-            result.put("cause", serializeThrowable(t.getCause(), secrets));
-        }
-        if (t.getSuppressed().length > 0) {
-            var suppressed = new ArrayList<Map<String, Object>>();
-            for (Throwable s : t.getSuppressed()) {
-                suppressed.add(serializeThrowable(s, secrets));
-            }
-            result.put("suppressed", suppressed);
-        }
-        if (t instanceof java.sql.SQLException sql) {
-            String state = sql.getSQLState();
-            if (state != null && state.matches("[A-Z0-9]{5}")) {
-                result.put("sqlState", state);
-            }
-            result.put("vendorCode", sql.getErrorCode());
-        }
-        return result;
+        return io.curiousfixes.testbranch.core.internal.ThrowableSnapshot.capture(t, secrets);
     }
 
     static String redact(String value, Collection<String> secrets) {

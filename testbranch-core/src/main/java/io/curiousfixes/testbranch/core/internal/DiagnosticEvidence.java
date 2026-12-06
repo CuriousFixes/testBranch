@@ -31,21 +31,26 @@ public final class DiagnosticEvidence {
         }
         values.setProperty("timestamp", Instant.now().toString());
         values.setProperty("provider", provider);
-        StringWriter stack = new StringWriter(); cause.printStackTrace(new PrintWriter(stack));
-        metadata.forEach((key, value) -> {
-            if (PAYLOAD_FIELDS.contains(key.startsWith("initial.") ? key.substring("initial.".length()) : key))
-                stack.append("\n").append(key).append("\n").append(value);
-        });
-        String payload = redact(stack.toString(), secrets);
+        Map<String, Object> snapshot = ThrowableSnapshot.capture(cause, secrets);
+        StringBuilder stack = new StringBuilder(snapshot.toString());
+        int payloads = 0;
+        for (var entry : metadata.entrySet()) {
+            String key = entry.getKey().startsWith("initial.") ? entry.getKey().substring("initial.".length()) : entry.getKey();
+            if (PAYLOAD_FIELDS.contains(key) && payloads++ < 4) {
+                // The temporary wrapper is never retained and limits/redacts provider logs too.
+                var selected = ThrowableSnapshot.capture(new IllegalStateException(entry.getValue()), secrets);
+                stack.append("\n").append(entry.getKey()).append("\n").append(selected.get("message"));
+            }
+        }
+        String payload = stack.toString();
         var states = new ArrayList<String>();
-        var pending = new ArrayDeque<Throwable>(); pending.add(cause);
-        var seen = Collections.newSetFromMap(new IdentityHashMap<Throwable, Boolean>());
-        while (!pending.isEmpty() && seen.size() < 32) {
-            var next = pending.removeFirst(); if (!seen.add(next)) continue;
-            if (next instanceof java.sql.SQLException sql && sql.getSQLState() != null
-                    && sql.getSQLState().matches("[A-Z0-9]{5}")) states.add(sql.getSQLState());
-            if (next.getCause() != null) pending.add(next.getCause());
-            for (Throwable suppressed : next.getSuppressed()) if (pending.size() < 32) pending.add(suppressed);
+        var pending = new ArrayDeque<Map<?, ?>>(); pending.add(snapshot);
+        while (!pending.isEmpty()) {
+            var next = pending.removeFirst();
+            if (next.get("sqlState") instanceof String state) states.add(state);
+            if (next.get("cause") instanceof Map<?, ?> nested) pending.add(nested);
+            if (next.get("suppressed") instanceof List<?> children)
+                for (Object child : children) if (child instanceof Map<?, ?> nested) pending.add(nested);
         }
         values.setProperty("sqlStates", states.toString());
         Path directory = PrivateFiles.runDirectory(Path.of(System.getProperty("user.home"), ".testbranch", "diagnostics", provider));

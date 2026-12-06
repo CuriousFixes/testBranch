@@ -236,27 +236,22 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
     }
     /** No exception messages, paths, SQL text, credentials or capability values. */
     static String failureSummary(Throwable failure) {
-        var pending = new ArrayDeque<Throwable>();
-        var seen = Collections.newSetFromMap(new IdentityHashMap<Throwable, Boolean>());
+        var pending = new ArrayDeque<Map<?, ?>>();
+        pending.add(io.curiousfixes.testbranch.core.internal.ThrowableSnapshot.capture(failure, List.of()));
         List<String> types = new ArrayList<>();
-        pending.add(failure);
-        while (!pending.isEmpty() && seen.size() < 32) {
-            Throwable next = pending.removeFirst();
-            if (!seen.add(next)) continue;
-            String type = next.getClass().getName();
-            if (next instanceof java.sql.SQLException sql) {
-                String state = sql.getSQLState();
-                if (state != null && state.matches("[A-Z0-9]{5}")) type += "[SQLSTATE=" + state + "]";
+        while (!pending.isEmpty()) {
+            var next = pending.removeFirst();
+            if (next.get("type") instanceof String type && !type.isEmpty()) {
+                if (next.get("sqlState") instanceof String state) type += "[SQLSTATE=" + state + "]";
+                types.add(type);
             }
-            types.add(type);
-            if (next.getCause() != null && pending.size() + seen.size() < 32) pending.add(next.getCause());
-            for (Throwable suppressed : next.getSuppressed()) {
-                if (pending.size() + seen.size() >= 32) break;
-                pending.add(suppressed);
-            }
+            if (next.get("cause") instanceof Map<?, ?> nested) pending.add(nested);
+            if (next.get("suppressed") instanceof List<?> children)
+                for (Object child : children) if (child instanceof Map<?, ?> nested) pending.add(nested);
         }
         return types.toString();
     }
+
     private byte[] body(HttpExchange exchange) throws IOException {
         var deadline = bodyDeadlines.schedule(exchange::close, requestBodyTimeout.toMillis(), TimeUnit.MILLISECONDS);
         try (var stream = exchange.getRequestBody()) {

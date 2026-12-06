@@ -11,6 +11,84 @@ import java.util.Collection;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FailureDiagnosticsTest {
+    @Test void sharedNodesAreReferencesRatherThanFalseCycles() {
+        var shared = new SQLException("private", "08006", -17);
+        var root = new IllegalStateException("root", shared); root.addSuppressed(shared);
+        var report = serializeThrowable(root, List.of());
+        var cause = (Map<?, ?>) report.get("cause");
+        var reference = (Map<?, ?>) ((List<?>) report.get("suppressed")).getFirst();
+        assertEquals(cause.get("id"), reference.get("reference"));
+        assertEquals(false, reference.get("cycle"));
+        assertEquals(-17, cause.get("vendorCode"));
+    }
+
+    @Test void unexpectedSqlAndSecretCollectionBehaviorProducesExplicitUnavailableEvidence() {
+        var sql = new SQLException("original") {
+            @Override public String getSQLState() { throw new AssertionError("SQL accessor"); }
+            @Override public int getErrorCode() { throw new AssertionError("vendor accessor"); }
+        };
+        var report = serializeThrowable(sql, List.of());
+        assertFalse(report.containsKey("sqlState")); assertFalse(report.containsKey("vendorCode"));
+        assertTrue(((List<?>) report.get("unavailable")).containsAll(List.of("sqlState", "vendorCode")));
+        var failingSecrets = new java.util.AbstractCollection<String>() {
+            public int size() { return 1; }
+            public java.util.Iterator<String> iterator() { throw new AssertionError("collection failure"); }
+        };
+        assertEquals("snapshot", serializeThrowable(sql, failingSecrets).get("unavailable"));
+    }
+
+    @Test void boundedRedactionDoesNotExposeSecretsCrossingTruncationBoundary() {
+        String secret = "CAPABILITY-" + "s".repeat(3000);
+        var failure = new IllegalStateException("x".repeat(1000) + secret + "tail");
+        var report = serializeThrowable(failure, List.of(secret));
+        assertFalse(report.toString().contains("CAPABILITY"));
+        assertTrue(report.toString().contains("[REDACTED]"));
+        assertTrue(((String) report.get("message")).length() <= 1024);
+        assertEquals("[OMITTED]", serializeThrowable(failure, List.of("s".repeat(4097))).get("message"));
+    }
+
+    @Test void serializerBoundsCyclesAndRepeatedSharedNodes() {
+        var first = new IllegalStateException("first");
+        var second = new IllegalStateException("second");
+        first.initCause(second); second.initCause(first); first.addSuppressed(second);
+        var report = serializeThrowable(first, List.of());
+        assertTrue(report.toString().contains("reference"));
+        assertTrue(report.toString().length() < 100000);
+    }
+
+    @Test void serializerBoundsDeepWideAndOversizedFailures() {
+        Throwable root = new IllegalStateException("root");
+        for (int i = 0; i < 1000; i++) root = new IllegalStateException("nested", root);
+        for (int i = 0; i < 1000; i++) root.addSuppressed(new IllegalStateException("x".repeat(10000)));
+        var report = serializeThrowable(root, List.of());
+        assertTrue(report.toString().contains("truncated"));
+        assertTrue(report.toString().length() < 100000);
+    }
+
+    @Test void serializerDoesNotInvokeUnexpectedThrowableAccessors() {
+        var failure = new IllegalStateException("original") {
+            @Override public String getMessage() { throw new AssertionError("message accessor"); }
+            @Override public synchronized Throwable getCause() { throw new AssertionError("cause accessor"); }
+            @Override public StackTraceElement[] getStackTrace() { throw new AssertionError("stack accessor"); }
+        };
+        var report = serializeThrowable(failure, List.of());
+        assertDoesNotThrow(() -> PostgreSqlCoordinator.failureSummary(failure));
+        assertTrue(report.toString().contains("unavailable"));
+        assertTrue(report.toString().contains("FailureDiagnosticsTest"));
+    }
+
+    @Test void serializerRejectsMalformedSqlStateAndBoundsFrames() {
+        var failure = new SQLException("sensitive credential", "08006\nSECRET");
+        var frames = new StackTraceElement[10000];
+        java.util.Arrays.fill(frames, new StackTraceElement("Example", "method", "Example.java", 1));
+        failure.setStackTrace(frames);
+        var report = serializeThrowable(failure, List.of("credential"));
+        assertFalse(report.containsKey("sqlState"));
+        assertTrue(((List<?>) report.get("stackFrames")).size() <= 128);
+        assertFalse(report.toString().contains("credential"));
+        assertTrue(report.toString().contains("truncated"));
+    }
+
     private static Map<String, Object> serializeThrowable(Throwable t, Collection<String> secrets) {
         try {
             Method m = FailureReport.class.getDeclaredMethod("serializeThrowable", Throwable.class, Collection.class);

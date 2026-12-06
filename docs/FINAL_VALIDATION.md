@@ -32,7 +32,7 @@ The staged-object hygiene gate rejects generated dependency repositories, tracke
 
 | Gate | Status | Evidence / outstanding work |
 |---|---|---|
-| Generated caches absent from tracked source | Local correction verified; remote CI pending | Inventory and hygiene negative controls |
+| Generated caches absent from tracked source | VERIFIED at 4488fbd | Inventory and hygiene negative controls |
 | Functional, independently tested exporter | BLOCKED | Empty-script false positive reproduced |
 | Cyclic/oversized structured serialization | BLOCKED | Recursive current source; direct regressions pending |
 | Bounded failure retention | BLOCKED | Unrestricted retained Throwable list |
@@ -49,3 +49,11 @@ The staged-object hygiene gate rejects generated dependency repositories, tracke
 | Synchronized remote and clean working tree | IN PROGRESS | Verify after each corrective delivery |
 
 No final test counts, timings, performance comparisons or security conclusions are claimed here. These will be derived from fresh raw reports and machine-readable measurements. Historical Linux 646/960 release failure, Toxiproxy control refusal and Windows acquisition timeout remain open unless independently explained. Maven Central and GitHub release publication remain unauthorized.
+
+## Bounded diagnostic snapshot correction
+
+Four direct coordinator regressions failed against the original serializer (cycles/shared nodes, depth/width/text growth, unexpected accessors and excessive frames). The provider writer regression also failed against its original `printStackTrace` path. A clean targeted build now passes 21 tests (17 coordinator diagnostics, four core diagnostic writer tests), with zero failures, errors or skips. [Machine-readable evidence](evidence/bounded-throwable-snapshot.json) records raw XML hashes and explicit limits. Unexpected overridden accessors are omitted with markers; the original exception object is neither mutated nor replaced by diagnostic fallback. Public summaries consume only selected types/SQLSTATE from the bounded snapshot.
+
+This correction does **not** establish bounded total report storage or unblock lifecycle I/O. Both remain mandatory unresolved gates. Snapshot output/traversal bounds do not imply hard deadlines or bounds on temporary arrays copied by final JDK accessors.
+
+At repository recovery commit `4488fbd8575582cf7e2779ec552d2f1154f65b25`, Repository hygiene (47635990937), Maven CI (47635990959) and Advanced qualification (47635990936) succeeded. Security qualification (47635991171) failed while Maven Central returned HTTP 429 resolving the CycloneDX plugin. That execution supplies no successful security qualification for this or later runtime changes.

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "parentCommit": "4488fbd8575582cf7e2779ec552d2f1154f65b25",
+  "scope": "bounded Throwable serialization only; failure retention, storage quotas and lifecycle I/O remain unresolved",
+  "before": [
+    {
+      "file": "TEST-io.curiousfixes.testbranch.coordinator.FailureDiagnosticsTest.xml",
+      "sha256": "c90cbbc4222e0204418371ba0ddc2de75354792a3709a87a32ee6d9e2da2f982",
+      "tests": 14,
+      "failures": 4,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "TEST-io.curiousfixes.testbranch.core.DiagnosticEvidenceTest.xml",
+      "sha256": "98bad3bfae48e450a9c7ad22d6bb2c08e52965c738823a99de88cd2208ec4d80",
+      "tests": 4,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "after": [
+    {
+      "file": "TEST-io.curiousfixes.testbranch.coordinator.FailureDiagnosticsTest.xml",
+      "sha256": "0427537adbb4cf19b2f2814dcee653adec4ae7cd95d31f787f56c54a74dc9462",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "TEST-io.curiousfixes.testbranch.core.DiagnosticEvidenceTest.xml",
+      "sha256": "4376781bcee6510a0437594cae808194dc388976a2c3f74d39af306329b528da",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "bounds": {
+    "depth": 8,
+    "nodes": 32,
+    "totalFrames": 128,
+    "suppressedPerNode": 8,
+    "messageCharacters": 1024,
+    "fieldCharacters": 256,
+    "totalRetainedTextCharacters": 16384,
+    "secrets": 128,
+    "secretCharacters": 4096
+  },
+  "limitations": [
+    "JDK final Throwable accessors can allocate copies of existing arrays; output limits do not bound those temporary JVM allocations.",
+    "No wall-clock guarantee for JVM monitor acquisition.",
+    "Filesystem, Docker inspection and report retention are separate unresolved work."
+  ],
+  "preservedAttempts": [
+    "serializer-before.log",
+    "core-diagnostic-before.log",
+    "serializer-final-targeted.log",
+    "serializer-clean-targeted.log"
+  ],
+  "staleBuildAttempt": "Restoring the pre-correction source timestamp allowed Maven incremental compilation to reuse the old class. A clean targeted build compiled corrected sources and passed."
+}

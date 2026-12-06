@@ -9,6 +9,21 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DiagnosticEvidenceTest {
+    @Test void providerPayloadUsesBoundedSnapshotAndNeverCallsPrintStackTrace() throws Exception {
+        var failure = new IllegalStateException("provider-original") {
+            @Override public void printStackTrace(java.io.PrintWriter writer) { throw new AssertionError("unsafe printer"); }
+        };
+        var second = new IllegalArgumentException("second");
+        failure.initCause(second); second.initCause(failure);
+        Path index = DiagnosticEvidence.write("core-negative-control", failure,
+                Map.of("serverLogs", "password=private-value " + "x".repeat(1000000)), List.of());
+        String payload = Files.readString(index.getParent().resolve("exception.log"));
+        assertTrue(payload.contains("provider-original"));
+        assertTrue(payload.contains("reference"));
+        assertFalse(payload.contains("private-value"));
+        assertTrue(payload.length() < 100000);
+    }
+
     @Test void infrastructureIndexExcludesApplicationPayloadAndCredentials() throws Exception {
         var original = new SQLException("application-record-42 known-secret password=unlisted-secret", "08006");
         Path index = DiagnosticEvidence.write("core-negative-control", original, Map.of("operation", "test"), List.of("known-secret"));
