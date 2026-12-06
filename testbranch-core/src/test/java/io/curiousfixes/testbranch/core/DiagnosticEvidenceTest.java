@@ -33,6 +33,7 @@ class DiagnosticEvidenceTest {
         var properties = new Properties(); try (var input = Files.newBufferedReader(index)) { properties.load(input); }
         String payload = Files.readString(index.getParent().resolve(properties.getProperty("exceptionFile")));
         assertTrue(payload.contains("application-record-42")); assertTrue(payload.contains("SQLException"));
+        assertTrue(payload.contains("SQLException: application-record-42"), "Preserve the provider exception text contract");
         assertFalse(payload.contains("known-secret")); assertFalse(payload.contains("unlisted-secret"));
         assertEquals("[08006]", properties.getProperty("sqlStates"));
         assertEquals(properties.getProperty("exceptionSha256"), HexFormat.of().formatHex(

@@ -51,7 +51,7 @@ jobs:
           java -Dapi.version=1.44 -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -Dsun.net.client.defaultConnectTimeout=3000 -Dsun.net.client.defaultReadTimeout=3000 "-Dtestbranch.qualification.toxiproxyImage=$proxy_image" -Xmx512m -cp "$classpath" io.curiousfixes.testbranch.redis.RedisLifecycleProbe .audit/advanced-redis/linux.json 100
       - name: Retain allowlisted release failure evidence
         if: always()
-        run: python3 scripts/export-release-diagnostics.py --output target/release-diagnostics.json
+        run: python3 -I scripts/verify-release-diagnostics.py --output target/release-diagnostics.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -97,7 +97,7 @@ jobs:
           java -Dapi.version=1.44 -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -XX:ActiveProcessorCount=2 -Xmx256m -cp "$classpath" qualification.PostgresConnectionProbe .audit/postgres-connections/linux.json 20
       - name: Retain allowlisted release failure evidence
         if: always()
-        run: python3 scripts/export-release-diagnostics.py --output target/release-diagnostics.json
+        run: python3 -I scripts/verify-release-diagnostics.py --output target/release-diagnostics.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

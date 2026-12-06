@@ -42,6 +42,7 @@ public final class ThrowableSnapshot {
         Integer previous = seen.get(failure);
         if (previous != null) return Map.of("reference", previous, "cycle", active.contains(failure));
         if (depth >= MAX_DEPTH || seen.size() >= MAX_NODES) return Map.of("truncated", "traversal");
+        if (text > MAX_TEXT - MAX_FIELD) return Map.of("truncated", "text");
         var result = new LinkedHashMap<String, Object>();
         int id = seen.size() + 1; seen.put(failure, id); active.add(failure);
         result.put("id", id);
@@ -57,15 +58,22 @@ public final class ThrowableSnapshot {
                 var elements = failure.getStackTrace();
                 int available = Math.min(elements.length, MAX_FRAMES - frames);
                 for (int i = 0; i < available; i++) {
+                    if (text > MAX_TEXT - 3 * MAX_FIELD) {
+                        result.put("truncatedFrames", elements.length - i); break;
+                    }
                     StackTraceElement frame = elements[i];
+                    frames++;
+                    if (frame == null || frame.getClassName().length() > MAX_FIELD
+                            || frame.getMethodName().length() > MAX_FIELD
+                            || (frame.getFileName() != null && frame.getFileName().length() > MAX_FIELD)) continue;
                     var entry = new LinkedHashMap<String, Object>();
                     entry.put("class", field(frame.getClassName(), MAX_FIELD, result));
                     entry.put("method", field(frame.getMethodName(), MAX_FIELD, result));
                     entry.put("file", field(frame.getFileName(), MAX_FIELD, result));
                     entry.put("line", frame.getLineNumber()); entry.put("native", frame.isNativeMethod());
-                    stack.add(entry); frames++;
+                    stack.add(entry);
                 }
-                if (available < elements.length) result.put("truncatedFrames", elements.length - available);
+                if (stack.size() < elements.length) result.put("truncatedFrames", elements.length - stack.size());
             } catch (Throwable ignored) { unavailable.add("stackFrames"); }
         } else unavailable.add("stackFrames");
         result.put("stackFrames", stack);

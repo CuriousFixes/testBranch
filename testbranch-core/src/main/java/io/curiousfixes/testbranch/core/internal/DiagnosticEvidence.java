@@ -42,17 +42,21 @@ public final class DiagnosticEvidence {
                 stack.append("\n").append(entry.getKey()).append("\n").append(selected.get("message"));
             }
         }
-        String payload = stack.toString();
         var states = new ArrayList<String>();
         var pending = new ArrayDeque<Map<?, ?>>(); pending.add(snapshot);
         while (!pending.isEmpty()) {
             var next = pending.removeFirst();
+            if (next.get("type") instanceof String type) {
+                stack.append("\n").append(type);
+                if (next.get("message") instanceof String message) stack.append(": ").append(message);
+            }
             if (next.get("sqlState") instanceof String state) states.add(state);
             if (next.get("cause") instanceof Map<?, ?> nested) pending.add(nested);
             if (next.get("suppressed") instanceof List<?> children)
                 for (Object child : children) if (child instanceof Map<?, ?> nested) pending.add(nested);
         }
         values.setProperty("sqlStates", states.toString());
+        String payload = stack.toString();
         Path directory = PrivateFiles.runDirectory(Path.of(System.getProperty("user.home"), ".testbranch", "diagnostics", provider));
         // Keep arbitrary provider/application text out of the shareable infrastructure index.
         // Both files remain owner-private; the exception payload still requires review before sharing.

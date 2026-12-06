@@ -1,0 +1,50 @@
+name: Diagnostic export contract
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Produce a bounded real Java Throwable fixture and execute direct regressions
+        run: mvn -B -ntp -pl testbranch-coordinator -am clean -Dtest=FailureDiagnosticsTest,DiagnosticEvidenceTest -Dsurefire.failIfNoSpecifiedTests=false test
+      - name: Exercise typed export and independent negative controls
+        run: python3 -I -W error::ResourceWarning scripts/tests/test_diagnostic_export.py
+      - name: Require actual test execution and successful counts
+        run: |
+          python3 -I scripts/verify-test-counts.py target/diagnostic-export-tests.json --expected-tests 21
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          suites = [("testbranch-core", "DiagnosticEvidenceTest", 4), ("testbranch-coordinator", "FailureDiagnosticsTest", 18)]
+          for module, name, expected in suites:
+              files = list(Path(module, "target/surefire-reports").glob("TEST-*" + name + ".xml"))
+              assert len(files) == 1, "Missing or duplicate direct Java test report"
+              suite = ET.parse(files[0]).getroot()
+              assert int(suite.attrib["tests"]) == expected
+              assert all(int(suite.attrib[key]) == 0 for key in ("failures", "errors", "skipped"))
+              assert len(suite.findall("testcase")) == expected
+          fixture = Path("testbranch-coordinator/target/structured-diagnostic-fixture.json")
+          assert fixture.is_file() and fixture.stat().st_size > 0
+          PY
+      - name: Verify an explicit empty-directory export too
+        run: python3 -I scripts/verify-release-diagnostics.py --directory .audit/no-diagnostic-reports --output target/empty-release-diagnostics.json --expected-reports 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diagnostic-export-contract
+          path: |
+            target/diagnostic-export-tests.json
+            target/empty-release-diagnostics.json
+            testbranch-core/target/surefire-reports/
+            testbranch-coordinator/target/surefire-reports/
+          if-no-files-found: error

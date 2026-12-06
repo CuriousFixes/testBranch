@@ -11,6 +11,23 @@ import java.util.Collection;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FailureDiagnosticsTest {
+    @Test void emitsStructuredFixtureForIndependentExporterContract() throws Exception {
+        var failure = new SQLException("PRIVATE-FIXTURE-SENTINEL " + "m".repeat(10000), "08006", 17);
+        var frames = new StackTraceElement[128];
+        java.util.Arrays.fill(frames, new StackTraceElement("Example" + "x".repeat(180),
+                "method" + "y".repeat(180), "Source" + "z".repeat(180) + ".java", 42));
+        frames[0] = new StackTraceElement("Oversized" + "x".repeat(2000), "method", "x".repeat(2000) + ".java", 1);
+        failure.setStackTrace(frames);
+        var cause = new IllegalStateException("nested"); failure.initCause(cause); cause.initCause(failure);
+        failure.addSuppressed(cause);
+        var report = FailureReport.capture("17465389-6dab-47b5-9f6e-ad37ce3ec711", "release",
+                Map.of("state", "CLEANUP_PENDING"), failure, List.of("PRIVATE-FIXTURE-SENTINEL"));
+        String encoded = Protocol.encode(report);
+        assertTrue(encoded.length() < 100000);
+        assertFalse(encoded.contains("PRIVATE-FIXTURE-SENTINEL"));
+        java.nio.file.Files.writeString(java.nio.file.Path.of("target/structured-diagnostic-fixture.json"), encoded);
+    }
+
     @Test void sharedNodesAreReferencesRatherThanFalseCycles() {
         var shared = new SQLException("private", "08006", -17);
         var root = new IllegalStateException("root", shared); root.addSuppressed(shared);
