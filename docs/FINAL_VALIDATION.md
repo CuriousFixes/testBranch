@@ -1,0 +1,51 @@
+# Final validation: recovery in progress
+
+Classification: **BLOCKED**. No developer-preview completion or publication is authorized by this report.
+
+Audited source: `de47012e21ab9095482a56d70ec9623607b4933b`.
+Previous checkpoint: `f1453770e0f8e129e699eea93e437676293c6f63`.
+The current recovery candidate will be pinned after its corrections and mandatory gates are executed. Previous AI handoffs are claims, not evidence.
+
+## Repository recovery
+
+The current-tree audit found **9,031 generated files / 680,697,009 bytes** in three preview roots. Their contents were moved, without deletion, to ignored `.audit/recovery-2026-12-06/generated/`. Every tracked file's SHA-256 was verified after preservation. A normal corrective commit removes tracking; historical Git objects remain reachable. No history rewrite is performed.
+
+[Machine-readable recovery evidence](evidence/repository-recovery-2026-12-06.json) records the inventory, manifest hashes and inspection scope. Token/private-key pattern checks, archive sensitive-filename checks and Maven server-credential checks found no matches in that scope. This is not proof that all binary content is free of sensitive data. No private diagnostic filename candidates or local profile repository URL files were found. The dependency caches include third-party binaries, POM license declarations and 1,133 embedded license/notice entries; their historical redistribution is not represented as legally cleared.
+
+Both inspected preview.2 manifests say `completed: false`, with empty artifact and transformation inventories. The third generated root has no corresponding completed candidate manifest. No final preview bundle is accepted from these trees.
+
+The staged-object hygiene gate rejects generated dependency repositories, tracked archives/executables, disguised binary content, oversized files and excessive source-tree size. It has four executable positive/negative controls and requires both machine-readable CI outputs. Generated files remain excluded from Git; no unrelated user files were removed.
+
+## Audit ledger
+
+| Previous claim | Actual implementation/evidence | Confirmed discrepancy | Correction / status |
+|---|---|---|---|
+| Completed preview.2 handoff | Two actual manifests are incomplete and empty | No accepted completed final artifact inventory | BLOCKED; rebuild and verify one immutable candidate |
+| Working diagnostic export | `scripts/export-release-diagnostics.py` is exactly zero bytes; invocation exits 0 with no output | False-positive CI execution | BLOCKED; restore structured exporter with independent controls |
+| Bounded structured exceptions | Serializer recursively traverses causes/suppressed nodes without identity/depth/frame bounds | Cycles and oversized graphs are not handled safely | BLOCKED; direct serializer regressions required |
+| Bounded failure retention | Coordinator appends each failed release to `ArrayList<Throwable>` | Request capacity does not bound histories | BLOCKED; separate memory/storage/capture limits required |
+| Final source equals f145377 | de47012 changes runtime serializer and its tests after that checkpoint | Older qualification cannot qualify changed implementation | Pin and requalify the corrected source |
+| Independent Petclinic demonstration | Not yet independently reconciled | Internal full-stack fixture must not be labeled upstream Petclinic | BLOCKED pending pinned upstream reproduction |
+| Reliable parallel acquisition | Prior failed executions retained; fresh current reproduction pending | Supported four-fork behavior remains unqualified | BLOCKED; measure queued/provisioning/response phases |
+
+## Mandatory acceptance gates
+
+| Gate | Status | Evidence / outstanding work |
+|---|---|---|
+| Generated caches absent from tracked source | Local correction verified; remote CI pending | Inventory and hygiene negative controls |
+| Functional, independently tested exporter | BLOCKED | Empty-script false positive reproduced |
+| Cyclic/oversized structured serialization | BLOCKED | Recursive current source; direct regressions pending |
+| Bounded failure retention | BLOCKED | Unrestricted retained Throwable list |
+| Ownership survives diagnostic failure | UNVERIFIED on corrected candidate | Preserve valid ownership fixes; execute blocked-sink tests |
+| False-positive CI gates corrected | BLOCKED | Export/no-output gate still unresolved |
+| Repeated supported four-fork execution | BLOCKED | Exact versioned consumer reproduction pending |
+| Final reactor and Invoker scenarios | UNVERIFIED | Fresh exact-source reports required |
+| Independent versioned consumer | BLOCKED | No completed accepted final manifest |
+| Genuine external application demonstration | UNVERIFIED | Fresh pinned Petclinic baseline/adaptation required |
+| Artifact inventory/file/hash agreement | BLOCKED | Empty manifest inventories |
+| Completed final preview manifest | BLOCKED | Actual manifests incomplete |
+| Exact-source security workflows | UNVERIFIED | Do not reuse f145377 security for changed runtime |
+| Accurate evidence-backed documentation | IN PROGRESS | This ledger supersedes completion claims |
+| Synchronized remote and clean working tree | IN PROGRESS | Verify after each corrective delivery |
+
+No final test counts, timings, performance comparisons or security conclusions are claimed here. These will be derived from fresh raw reports and machine-readable measurements. Historical Linux 646/960 release failure, Toxiproxy control refusal and Windows acquisition timeout remain open unless independently explained. Maven Central and GitHub release publication remain unauthorized.

@@ -3,4 +3,10 @@ target/
 *.log
 *.tmp
 /.audit/
+/preview-*/
+**/build-repository/
+**/maven-repository/
+**/.m2/
+**/__pycache__/
+*.pyc
 .jqwik-database

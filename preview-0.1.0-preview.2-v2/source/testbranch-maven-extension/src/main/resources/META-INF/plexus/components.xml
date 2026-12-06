@@ -1,5 +1,0 @@
-<component-set><components><component>
-  <role>org.apache.maven.AbstractMavenLifecycleParticipant</role>
-  <role-hint>testbranch</role-hint>
-  <implementation>io.curiousfixes.testbranch.maven.TestBranchLifecycleParticipant</implementation>
-</component></components></component-set>

@@ -1,6 +1,0 @@
-#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
-#Sun Dec 06 01:45:10 IST 2026
-testbranch-coordinator-0.1.0-preview.2-javadoc.jar>=
-testbranch-coordinator-0.1.0-preview.2-sources.jar>=
-testbranch-coordinator-0.1.0-preview.2.jar>=
-testbranch-coordinator-0.1.0-preview.2.pom>=

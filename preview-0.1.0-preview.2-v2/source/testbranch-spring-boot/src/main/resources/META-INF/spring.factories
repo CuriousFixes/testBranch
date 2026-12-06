@@ -1,1 +1,0 @@
-org.springframework.test.context.ContextCustomizerFactory=io.curiousfixes.testbranch.spring.boot.TestBranchPostgreSqlContextCustomizerFactory,io.curiousfixes.testbranch.spring.boot.EnvironmentContextCustomizerFactory

@@ -1,6 +1,0 @@
-#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
-#Sun Dec 06 01:37:52 IST 2026
-postgres-java-example-0.1.0-preview.2-javadoc.jar>=
-postgres-java-example-0.1.0-preview.2-sources.jar>=
-postgres-java-example-0.1.0-preview.2.jar>=
-postgres-java-example-0.1.0-preview.2.pom>=

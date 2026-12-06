@@ -1,0 +1,73 @@
+{
+  "auditedCommit": "de47012e21ab9095482a56d70ec9623607b4933b",
+  "generatedTrackedFiles": 9031,
+  "generatedTrackedBytes": 680697009,
+  "preservedFilesHashVerified": 9031,
+  "allPreservedHashesMatch": true,
+  "localEvidence": "Ignored .audit/recovery-2026-12-06/generated; no generated contents deleted",
+  "sensitiveReview": {
+    "tokenAndPrivateKeyPatternMatches": 0,
+    "sensitiveArchiveFilenames": 0,
+    "serverCredentialElements": [],
+    "privateDiagnosticFilenameCandidates": [],
+    "localProfileRepositoryUrlFiles": [],
+    "limitations": "Pattern/schema screening is not proof of absence of credentials in all binaries. Values are not exported."
+  },
+  "licenseNames": {
+    "Public Domain": 4,
+    "Apache License, Version 2.0": 280,
+    "EPL-2.0": 12,
+    "LGPL-2.1-only": 4,
+    "The Apache Software License, Version 2.0": 206,
+    "BSD 2-Clause License": 12,
+    "Apache-2.0": 98,
+    "Apache 2": 6,
+    "Eclipse Distribution License - v 1.0": 12,
+    "Apache License 2.0": 26,
+    "The Apache License, Version 2.0": 32,
+    "MIT": 66,
+    "Apache 2.0": 16,
+    "EDL 1.0": 8,
+    "EPL 2.0": 8,
+    "GPL2 w/ CPE": 10,
+    "Eclipse Public License v. 2.0": 20,
+    "Eclipse Distribution License v. 1.0": 4,
+    "CDDL 1.1": 2,
+    "Eclipse Public License 1.0": 4,
+    "LGPL-2.1-or-later": 4,
+    "Eclipse Public License - v 2.0": 14,
+    "BSD-3-Clause": 22,
+    "GNU General Public License, version 2 with the GNU Classpath Exception": 16,
+    "Eclipse Public License, Version 2.0": 4,
+    "New BSD License": 4,
+    "Apache License Version 2.0": 4,
+    "GNU Library General Public License v2.1 or later": 4,
+    "Eclipse Public License v2.0": 110,
+    "The MIT License": 4,
+    "BSD-2-Clause": 4,
+    "MIT-0": 4,
+    "MIT License": 12,
+    "Apache Public License 2.0": 4,
+    "0BSD": 2
+  },
+  "archiveNoticeEntries": 1133,
+  "manifests": [
+    {
+      "root": "preview-0.1.0-preview.2-v2",
+      "sourceCommit": "1b2f08da9770efdebafbcee5532e65c5ee0c5c60",
+      "completed": false,
+      "artifacts": 0,
+      "transforms": 0,
+      "sha256": "1fb10904d7ef1a4ac846faacb58cba4205f46651e08b73ed68684aec0663c890"
+    },
+    {
+      "root": "preview-0.1.0-preview.2-v3",
+      "sourceCommit": "1b2f08da9770efdebafbcee5532e65c5ee0c5c60",
+      "completed": false,
+      "artifacts": 0,
+      "transforms": 0,
+      "sha256": "1fb10904d7ef1a4ac846faacb58cba4205f46651e08b73ed68684aec0663c890"
+    }
+  ],
+  "history": "Normal index removal only. Prior Git objects remain reachable; no history rewrite or release publication."
+}
