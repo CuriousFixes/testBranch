@@ -1,0 +1,24 @@
+{
+  "classification": "Scanner-format probe; current-source CI execution pending",
+  "scannerVersion": "osv-scanner version: 2.7.1\nosv-scalibr version: 0.5.3\ncommit: 02f96a40691c2d155fdda799af436e111231e365\nbuilt at: 2026-11-09T03:39:40Z\n",
+  "windowsScannerSha256": "7121dcf420aefbbf89a7f0050c4d3094e079ff93afd334dfc96f16b02ec85800",
+  "linuxScannerPinnedSha256": "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8",
+  "releaseMetadata": "https://github.com/google/osv-scanner/releases/tag/v2.7.1",
+  "testedBomSource": "9e7870fd02774313dd7cfffd7d9b560981c28226",
+  "testedBomSha256": "6d8e4c6ae47aac4dffef26eef4672801f8762dd2c0aedc8f3018affd50c05211",
+  "scanExitCode": 0,
+  "reportSha256": "5644d9d2d20aa06e5a6bfa3f7a6d1dfcb1aac9694a181dcab2118b0c65ed89db",
+  "coverage": {
+    "packages": 194,
+    "findings": 0,
+    "exactPackageIdentityCoverage": true
+  },
+  "controls": {
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": true
+  },
+  "workflowScope": "Six Maven inventories; exact package identity coverage with full JSON and scanner identity. Existing SARIF and plotting-dependency scans remain."
+}

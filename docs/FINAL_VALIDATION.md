@@ -215,3 +215,12 @@ their source blobs byte for byte. The failed attempt remains incomplete, with no
 pass. [Byte-identity evidence](evidence/preview-tool-line-endings.json) records each before/after hash.
 The [preview guide](DEVELOPER_PREVIEW.md) now documents preview.3, atomic completion, exact-source
 assembly, admission guards and independent bundle verification; it no longer invokes rejected preview.2.
+
+
+Security CI now has an additional pinned OSV JSON job for all six resolved Maven inventories.
+Each inventory must exactly match scanned Maven package URLs, with no findings; complete JSON,
+scanner version/hash and individual coverage outputs are retained. Existing SARIF and plotting
+scans remain. A checksum-verified Windows v2.7.1 binary produced real output accepted for all 194
+packages in a retained source-9e reactor BOM, with no findings. This scanner-format probe is not a
+new-source security qualification. Fourteen security contract tests pass; the new CI execution is
+pending. [Scanner identity and scope](evidence/osv-package-coverage-job.json) preserve those limits.

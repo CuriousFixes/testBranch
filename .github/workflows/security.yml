@@ -92,6 +92,42 @@ jobs:
       scan-args: --lockfile=bom.json --lockfile=reference/bom.json --lockfile=qualification/concurrency/bom.json --lockfile=qualification/redis/bom.json --lockfile=qualification/reliability/bom.json --lockfile=qualification/scale/bom.json --lockfile=qualification/plotting/requirements.txt --all-packages --all-vulns
       fail-on-vuln: true
 
+  osv-package-coverage:
+    needs: sbom
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GOMEMLIMIT: 256MiB
+      GOMAXPROCS: '2'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: resolved-sbom
+          path: .audit/osv-input
+      - name: Install the exact scanner and record its identity
+        run: |
+          mkdir -p .audit/tools .audit/osv-package-coverage
+          curl --fail --location --retry 0 --max-time 120 https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64 -o .audit/tools/osv-scanner
+          printf '%s  %s\n' 'fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8' '.audit/tools/osv-scanner' | sha256sum --check -
+          chmod +x .audit/tools/osv-scanner
+          sha256sum .audit/tools/osv-scanner > .audit/osv-package-coverage/scanner.sha256
+          .audit/tools/osv-scanner --version > .audit/osv-package-coverage/scanner-version.txt
+      - name: Require exact per-package coverage for each resolved Maven inventory
+        run: |
+          for entry in reactor:bom.json reference:reference/bom.json concurrency:qualification/concurrency/bom.json redis:qualification/redis/bom.json reliability:qualification/reliability/bom.json scale:qualification/scale/bom.json; do
+            label="${entry%%:*}"
+            bom=".audit/osv-input/${entry#*:}"
+            .audit/tools/osv-scanner scan source --lockfile="$bom" --all-packages --all-vulns --format=json --output-file=".audit/osv-package-coverage/$label.json" > ".audit/osv-package-coverage/$label.log" 2>&1
+            python3 -I -O scripts/verify-security-report.py osv ".audit/osv-package-coverage/$label.json" --bom "$bom" > ".audit/osv-package-coverage/$label-coverage.json"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: osv-package-coverage
+          path: .audit/osv-package-coverage/
+          if-no-files-found: error
+
   images:
     needs: report-contract
     runs-on: ubuntu-latest
