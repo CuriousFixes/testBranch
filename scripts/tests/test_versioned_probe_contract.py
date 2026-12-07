@@ -141,10 +141,18 @@ class ProbeContractTests(unittest.TestCase):
             changed = copy.deepcopy(valid); changed[0][key] = value
             with self.assertRaises(ValueError): probe.verify_phase_rows(changed, 4)
 
+    def test_only_exact_daemon_not_found_proves_owned_resource_absence(self):
+        identity='a'*64
+        self.assertTrue(probe.missing_owned_resource('Error response from daemon: No such container: '+identity,'container',identity))
+        self.assertTrue(probe.missing_owned_resource('Error: No such object: '+identity,'container',identity))
+        self.assertTrue(probe.missing_owned_resource('Error response from daemon: get '+identity+': no such volume','volume',identity))
+        for text in ('Cannot connect: no such file or directory','Docker endpoint not found','Error response from daemon: No such container: '+'b'*64,'permission denied','Error response from daemon: No such container: '+identity+'\nconnection failed'):
+            self.assertFalse(probe.missing_owned_resource(text,'container',identity))
+
 
 if __name__ == "__main__":
     result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(ProbeContractTests))
-    summary = dict(tests=result.testsRun, failures=len(result.failures), errors=len(result.errors), skipped=len(result.skipped), passed=result.wasSuccessful() and result.testsRun == 12)
+    summary = dict(tests=result.testsRun, failures=len(result.failures), errors=len(result.errors), skipped=len(result.skipped), passed=result.wasSuccessful() and result.testsRun == 13)
     output = ROOT / "target/versioned-probe-contract-tests.json"; output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(summary, indent=2) + "\n")
     raise SystemExit(0 if summary["passed"] else 1)

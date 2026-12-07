@@ -29,6 +29,18 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def missing_owned_resource(stderr, kind, identity):
+    """Only an exact daemon not-found response proves absence; connection errors never do."""
+    if type(stderr) is not str or type(identity) is not str or re.fullmatch('[a-f0-9]{64}',identity) is None:
+        return False
+    prefix=r'(?:Error response from daemon: |Error: )?'
+    quoted=re.escape(identity)
+    if kind=='container':pattern=prefix+r'No such (?:container|object):\s*'+quoted
+    elif kind=='volume':pattern=prefix+r'(?:get '+quoted+r': no such volume|No such volume:\s*'+quoted+r')'
+    else:return False
+    return re.fullmatch(pattern,stderr.strip(),re.IGNORECASE) is not None
+
+
 def private_directory(path):
     require(not path.exists(), "Preserve the earlier attempt and choose a new destination")
     for ancestor in (path, *path.parents):
@@ -290,7 +302,8 @@ def run(args):
 
     def docker(*words, missing=False):
         r = subprocess.run(['docker', *words], env=env, capture_output=True, text=True, timeout=15)
-        if missing and r.returncode and ('no such' in r.stderr.lower() or 'not found' in r.stderr.lower()):
+        kind='volume' if words[:2]==('volume','inspect') else 'container'
+        if missing and r.returncode and missing_owned_resource(r.stderr,kind,words[-1]):
             return None
         if r.returncode:
             raise RuntimeError('Docker ' + words[0] + ' failed')
@@ -443,7 +456,7 @@ def run(args):
         owned = {cid: v for cid, v in snapshots.items() if v['session'] in sessions}
         require({r['redisContainerId'] for r in workers} <= owned.keys())
         for cid, info in owned.items():
-            require(docker('inspect', cid, missing=True) is None)
+            require(docker('container','inspect', cid, missing=True) is None)
             for mount in info['mounts']:
                 require(docker('volume', 'inspect', mount['Name'], missing=True) is None)
         require(docker('info', '--format', '{{.ID}}') == state['daemonId'])
