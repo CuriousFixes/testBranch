@@ -19,9 +19,12 @@ jobs:
         run: mvn -B -ntp -pl testbranch-coordinator -am clean -Dtest=DiagnosticJournalTest,FailureDiagnosticsTest,DiagnosticEvidenceTest -Dsurefire.failIfNoSpecifiedTests=false test
       - name: Exercise typed export and independent negative controls
         run: python3 -I -W error::ResourceWarning scripts/tests/test_diagnostic_export.py
+      - name: Reject corrupted, missing and nonexecuted root JUnit reports
+        run: python3 -I -W error::ResourceWarning scripts/tests/test_report_contract.py
       - name: Require actual test execution and successful counts
         run: |
           python3 -I scripts/verify-test-counts.py target/diagnostic-export-tests.json --expected-tests 21
+          python3 -I scripts/verify-test-counts.py target/report-contract-tests.json --expected-tests 12
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
           from pathlib import Path
@@ -44,6 +47,7 @@ jobs:
           name: diagnostic-export-contract
           path: |
             target/diagnostic-export-tests.json
+            target/report-contract-tests.json
             target/empty-release-diagnostics.json
             testbranch-core/target/surefire-reports/
             testbranch-coordinator/target/surefire-reports/

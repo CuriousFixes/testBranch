@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "parentCommit": "ae817484c1031df77b105de0b8e910def3291d4d",
+  "scope": "root JUnit XML integrity gate; Invoker negative consumers remain separate",
+  "previousSource": "1683d8fce13902ef2aca56af0a65c5dc5e5a1261",
+  "before": {
+    "controls": 12,
+    "failingControls": 9,
+    "rawLogSha256": "a7db95b97e9697ba6fec42b1c4254f1658ee18888ecd8f6d5911e840a3ea7f7c"
+  },
+  "after": {
+    "tests": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": true
+  },
+  "afterLogSha256": "7f22bba7fcf565b2d5944571a2475674ad86202c032ed51767d19cca97ee6c81",
+  "corrections": [
+    "Require all four nonnegative canonical count attributes",
+    "Require nonempty executed testcase records and exact count agreement",
+    "Validate failure/error/skipped elements against declared outcomes",
+    "Reject duplicate suites and duplicate testcase identities",
+    "Reject unexpected source suites",
+    "Reject flaky/rerun failure markers as ordinary passes",
+    "Reject unsafe XML declarations and oversized reports"
+  ],
+  "limitations": [
+    "Synthetic XML fixtures validate the checker; they are not actual Java execution evidence.",
+    "Freshness still uses report timestamps and clean CI builds; no formal execution attestation is claimed.",
+    "Full exact-source reactor counts are recorded separately after execution completes."
+  ]
+}
