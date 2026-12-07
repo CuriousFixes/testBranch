@@ -82,9 +82,10 @@ public final class RedisTestBranch implements AutoCloseable {
             return resource.lease;
         } catch (RuntimeException failure) {
             resource.failed = true;
-            evidence(resource, id, failure); // Capture the failing channel and exact server before cleanup.
-            try { cleanup(resource); } catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
-            throw new RedisTestBranchException("Redis acquisition failed; unresolved resources remain tracked. requestId=" + id, failure);
+            var result = new RedisTestBranchException("Redis acquisition failed; unresolved resources remain tracked. requestId=" + id, failure);
+            result.addSuppressed(evidence(resource, id, failure));
+            try { cleanup(resource); } catch (RuntimeException cleanup) { result.addSuppressed(cleanup); }
+            throw result;
         }
     }
 
@@ -97,14 +98,14 @@ public final class RedisTestBranch implements AutoCloseable {
     private void cleanup(Resource resource) {
         if (resource.cleaned) return;
         if (resource.lease != null) resource.lease.markCleanupStarted();
-        RuntimeException failure = null;
+        RedisTestBranchException failure = null;
         if (!resource.connectionClosed) {
             try { if (resource.connection != null) resource.connection.close(); resource.connectionClosed = true; }
-            catch (RuntimeException e) { failure = e; }
+            catch (RuntimeException e) { failure = cleanupFailure(failure, e); }
         }
         if (!resource.clientClosed) {
             try { if (resource.client != null) resource.client.shutdown(Duration.ZERO, timeout); resource.clientClosed = true; }
-            catch (RuntimeException e) { if (failure == null) failure = e; else failure.addSuppressed(e); }
+            catch (RuntimeException e) { failure = cleanupFailure(failure, e); }
         }
         if (!resource.resourcesClosed) {
             try {
@@ -114,10 +115,10 @@ public final class RedisTestBranch implements AutoCloseable {
             } catch (Exception e) {
                 if (e instanceof InterruptedException) Thread.currentThread().interrupt();
                 var shutdownFailure = new RedisTestBranchException("Redis client-resource shutdown pending.", e);
-                if (failure == null) failure = shutdownFailure; else failure.addSuppressed(shutdownFailure);
+                failure = cleanupFailure(failure, shutdownFailure);
             }
         }
-        if (failure != null) evidence(resource, "cleanup", failure);
+        if (failure != null) failure.addSuppressed(evidence(resource, "cleanup", failure.getCause()));
         if (!resource.containerDestroyed) {
             try {
                 if (resource.container != null) {
@@ -138,19 +139,32 @@ public final class RedisTestBranch implements AutoCloseable {
                 }
                 resource.containerDestroyed = true;
             } catch (RuntimeException e) {
-                evidence(resource, "container-cleanup", e);
-                if (failure == null) failure = e; else failure.addSuppressed(e);
+                failure = cleanupFailure(failure, e);
+                failure.addSuppressed(evidence(resource, "container-cleanup", e));
             }
         }
         if (failure != null) {
             if (resource.lease != null) resource.lease.markCleanupFailed();
-            throw new RedisTestBranchException("Redis cleanup pending; ownership retained for retry.", failure);
+            throw failure;
         }
         resource.cleaned = true;
         if (resource.lease != null) resource.lease.markCleaned();
     }
 
-    private void evidence(Resource resource, String operation, Throwable failure) {
+    private static RedisTestBranchException cleanupFailure(RedisTestBranchException aggregate, RuntimeException cause) {
+        if (aggregate == null) return new RedisTestBranchException("Redis cleanup pending; ownership retained for retry.", cause);
+        aggregate.addSuppressed(cause); return aggregate;
+    }
+
+    private RuntimeException evidence(Resource resource, String operation, Throwable failure) {
+        try { return capturedEvidence(resource, operation, failure); }
+        catch (Throwable unavailable) {
+            String type = unavailable.getClass().getName();
+            return new RedisTestBranchException("Protected provider diagnostics unavailable; causeType=" + type.substring(0, Math.min(256, type.length())));
+        }
+    }
+
+    private RuntimeException capturedEvidence(Resource resource, String operation, Throwable failure) {
         var details = new LinkedHashMap<String, String>();
         details.put("operation", operation);
         if (image.matches("sha256:[a-f0-9]{64}")) details.put("imageId", image);
@@ -174,12 +188,15 @@ public final class RedisTestBranch implements AutoCloseable {
                 }
             }
         } catch (NotFoundException verifiedAbsent) { details.put("state", "absent-after-startup-compensation"); }
-        catch (RuntimeException inspection) { failure.addSuppressed(inspection); }
+        catch (Throwable inspection) { details.put("metadataSource", "startup snapshot unavailable; causeType=" + inspection.getClass().getName()); }
         try {
             var collector = resource.container == null ? null : optionalEvidence(resource.container.getDockerClient(), timeout.toMillis());
             var path = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("redis", failure, details, List.of(), collector);
-            failure.addSuppressed(new RedisTestBranchException("Protected pre-teardown failure evidence: " + path));
-        } catch (Exception diagnostic) { failure.addSuppressed(diagnostic); }
+            return new RedisTestBranchException("Protected pre-teardown failure evidence: " + path);
+        } catch (Exception diagnostic) {
+            String summary = io.curiousfixes.testbranch.core.internal.ThrowableSnapshot.capture(diagnostic, List.of()).toString();
+            return new RedisTestBranchException("Protected provider diagnostics unavailable: " + summary.substring(0, Math.min(2048, summary.length())));
+        }
     }
 
     private static io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.Enricher optionalEvidence(

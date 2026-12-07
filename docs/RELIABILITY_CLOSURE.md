@@ -143,3 +143,26 @@ mechanism, while the historical handle's live/zombie state remains unknown. Futu
 selected process state, the exact ownership snapshot and the killed-owner marker before assertions.
 [Process-guard evidence](evidence/guardian-process-guard.json) keeps actual Invoker execution separate
 from these controlled decisions. A full corrected scenario remains pending CI.
+
+
+## Provider-owned cause mutation found after the source-13 checkpoint
+
+A new real-Redis regression against `13aec32c485ebeadaa8f5d4d12a8a9120c99dc0c`
+failed after 100 cleanup attempts: the same backend exception had acquired 100 suppressed diagnostic
+exceptions. Ownership remained tracked, and final retry removed the exact container and volume.
+A separate real-Redis case showed an optional metadata getter's `AssertionError` replacing the original
+provider cleanup failure. Both expected-negative executions and initial fixture compilation errors are
+retained; none is counted as a passing library test.
+
+The Redis correction places diagnostics and secondary cleanup failures on a fresh aggregate, preserving
+the original primary cause identity without mutating its graph. Optional metadata/capture errors become
+bounded diagnostic hints; the original provider failure and cleanup ownership remain visible. The
+identical before/after fixtures now pass, including protected original evidence after a metadata error.
+Selected Windows verification passes 13 unit and 12 integration cases, with zero failures/errors/skips,
+in 38.830 seconds. [Executed evidence](evidence/redis-provider-cause-retention.json) records the hashes.
+PostgreSQL/Kafka mutation paths remain under audit; no universal caller-owned graph bound is claimed.
+
+The completed local preview.3 bundle and source-13 reactor/fork/security passes remain historical
+checkpoints. That bundle is not the final release candidate after these newly reproduced defects.
+The next runtime candidate needs a new preview version and complete qualification. Release acceptance
+remains **BLOCKED**.

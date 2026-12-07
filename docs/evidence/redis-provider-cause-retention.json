@@ -1,0 +1,121 @@
+{
+  "beforeSource": "13aec32c485ebeadaa8f5d4d12a8a9120c99dc0c",
+  "beforeRetention": {
+    "sourceCommit": "13aec32c485ebeadaa8f5d4d12a8a9120c99dc0c",
+    "hostFreeBytes": 2010861568,
+    "requiredHostBytes": 1476395008,
+    "status": "FINISHED",
+    "fixtureSha256": "d1579bcb2449e06dc8cc4355a0df3dcc7b2228b12db452f5a55b569d198cc57e",
+    "launcherPid": 28232,
+    "mavenExitCode": 1,
+    "expectedNegative": true,
+    "expectedJUnitFailures": 1,
+    "ordinaryQualifiedTests": 0,
+    "reusedOriginalSuppressedCount": 100,
+    "originalCauseIdentityPreserved": true,
+    "exactCleanupVerifiedInTest": true,
+    "containerId": "6632ccf998a262a0241397248a5b401411f53e6e5330921d5e2c8a230e12a024",
+    "reportSha256": "06cfbcc2d006bba465dec5604cc31df137332a6627a9a2043c4c986a94c7198e"
+  },
+  "beforeMetadataError": {
+    "sourceCommit": "13aec32c485ebeadaa8f5d4d12a8a9120c99dc0c",
+    "hostFreeBytes": 2794721280,
+    "requiredHostBytes": 1476395008,
+    "status": "FINISHED",
+    "fixtureSha256": "adae030c61abc3e835e53a282b2ef3708f6c352f5f749f6125e70bbc574cd308",
+    "launcherPid": 29948,
+    "mavenExitCode": 1,
+    "expectedNegative": true,
+    "ordinaryQualifiedTests": 0,
+    "expectedJUnitFailures": 1,
+    "mechanism": "Optional metadata AssertionError replaces the original provider cleanup exception",
+    "reportSha256": "e987aed3418bb9b01de7b65148ef40144a153b9ed9d95257a3c3014f3f76c9dc"
+  },
+  "beforeCompilationAttemptsRetained": [
+    "redis-exception-retention-before",
+    "redis-metadata-error-before"
+  ],
+  "afterReports": [
+    {
+      "suite": "DiagnosticEvidenceTest",
+      "kind": "surefire",
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sha256": "8734116ce2778c8ca2b7f1350d85e942665e0446e78289af5d3a952c2db0c504"
+    },
+    {
+      "suite": "ProviderDiagnosticStoreTest",
+      "kind": "surefire",
+      "counts": {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sha256": "59aa7a82294f0200c9f8c89ab28b734965987878fe4a4397841b41d714aed6fc"
+    },
+    {
+      "suite": "RedisCleanupExceptionRetentionIT",
+      "kind": "failsafe",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sha256": "44ab225d77835d901ed18dc494a9af17eb1a43d6add90bbd981e9fb32b2080da"
+    },
+    {
+      "suite": "RedisDiagnosticMetadataErrorIT",
+      "kind": "failsafe",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sha256": "8b6cf323f6d375a0ccc6c25a31e822606a03945cb6266593aba980e83e18a882"
+    },
+    {
+      "suite": "RedisDiagnosticBlockingIT",
+      "kind": "failsafe",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sha256": "9cb455f2f94fc9dcfa36dbc397952bb288ff8007be3432344ca1c2e49c5e77b8"
+    },
+    {
+      "suite": "RedisHandshakeEvidenceIT",
+      "kind": "failsafe",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sha256": "fcd7b5f28cec943ee4d5e2f28922718fc3ca730146ab12f2908ed95f03ffa062"
+    },
+    {
+      "suite": "RedisOwnershipIT",
+      "kind": "failsafe",
+      "counts": {
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sha256": "d4b1b27421fa39a238882072dcf508d97f9178ffe4b4f08556bc464244cc8e3b"
+    }
+  ],
+  "afterMavenDurationSeconds": 38.83,
+  "afterLogSha256": "bbf48201f0c211505868c67dcd909abec080ea648a2344548475e34a479693bc",
+  "implementationFileSha256": "40af021984d16c0427f4f862a58c568613b05576e8becbd36138a81c95f50c95",
+  "releaseStatus": "BLOCKED; full source qualification and PostgreSQL/Kafka equivalent mutation audit remain pending"
+}
