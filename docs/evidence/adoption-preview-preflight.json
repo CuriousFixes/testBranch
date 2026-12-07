@@ -1,0 +1,21 @@
+{
+  "scope": "Adoption-tool preflight controls only; actual application runs remain pending",
+  "sourceCommit": "67643c4137eb75bfeb177b427f8459c471bdcbd8",
+  "librarySource": "13aec32c485ebeadaa8f5d4d12a8a9120c99dc0c",
+  "version": "0.1.0-preview.3",
+  "validVersionedPatchCheckedAndApplied": true,
+  "recordedPatchSha256": "da6099648bcdbd3b24909493a73c31723ff8c2b8459d0454c8a96c10c9803dc0",
+  "versionedPatchSha256": "17dab01c37aedc13a6495f48ae8dca9cf302f016c6360ace593a6252431e5f1b",
+  "dirtyCheckoutRejected": true,
+  "invalidVersionRejected": true,
+  "corruptInventoryRejectedBeforeLaunch": true,
+  "sourceFiles": {
+    "prepare-adoption.py": "ae78c23202a5ab50f3ec9438a85780258eb24a7871fa33c78da26252ffe43342",
+    "observe-adoption-windows.py": "2373f16095e35fc9d3d64db5165c37894486eba381418594000c550b9273d6e6"
+  },
+  "firstBaselineAdmission": {
+    "hostFreeBytes": 2087198720,
+    "requiredHostBytes": 2147483648,
+    "admitted": false
+  }
+}

@@ -12,16 +12,23 @@ Clone the named repository into a separate local directory, checkout that exact
 revision, then run:
 
 ```powershell
-python scripts/prepare-adoption.py petclinic C:/path/to/clean/petclinic
+python -I scripts/prepare-adoption.py petclinic C:/path/to/clean/petclinic --library-version 0.1.0-preview.3
 ```
 
 Substitute `jhipster` or `kafka-microservices` and its checkout as needed.
 The script refuses dirty or mismatched checkouts. `--check-only` verifies
-applicability without modifying files. Install TestBranch locally first:
+applicability without modifying files. The recorded patch is hash-checked first;
+only its TestBranch version fields are transformed for the chosen preview.
+Original business assertions remain unchanged. The default snapshot option is
+retained for historical reproduction and does not qualify final artifacts.
 
-```powershell
-mvn -B -ntp install -DskipTests "-Dinvoker.skip=true"
-```
+For a current preview experiment, start with a separately completed, verified
+candidate bundle. Copy only its 33 intended own artifact files into a fresh local
+Maven repository and use that repository for every upstream Maven invocation.
+Resolve third-party dependencies through a cache excluding `io/curiousfixes` or
+normal remote resolution. Keep original/adapted checkouts and their repositories
+separate. Current final-artifact results remain pending; the internal Spring
+fixture is not upstream Petclinic.
 
 Use Java 21, Maven 3.9.16, Linux Docker, and the Docker variables from AGENTS.md.
 The Windows upstream Petclinic wrapper failed with a spaced user-home path;
@@ -111,3 +118,21 @@ unprofiled timings. Fresh original worktrees compile sources while adapted
 worktrees can reuse outputs, and adapted classes include one extra isolation
 assertion. Separate Java/Docker maxima are not an aligned total peak or a causal
 comparison. See [all attempts and limitations](../../docs/evidence/advanced/external-adoption-resources.json).
+
+
+The Windows observer now accepts `--library-version`, `--library-artifact-evidence`,
+`--maven-repository`, `--maven-settings` and `--image-evidence`. Adapted runs require
+a completed preview manifest and a runtime image reference. It verifies all 33
+artifact files before and after consumption, exact original-plus-peer XML counts,
+Docker daemon continuity and observed anonymous-volume removal. It stores private
+candidate/ownership observations before validation and preserves pending process
+handles. A container log line does not authorize forced deletion: unresolved
+non-Compose provider cleanup remains an explicit recovery task. A baseline's
+per-invocation Compose nonce is checked together with full container/image/creation
+identity before its owned container can be removed. Runtime image identity
+references are not vulnerability scan reports.
+
+The first new Petclinic baseline was blocked before launch by the unchanged
+2 GiB host guard. [Preflight evidence](../../docs/evidence/adoption-preview-preflight.json)
+records the valid version transformation, dirty-checkout/version/corrupt-inventory
+negative controls and that admission refusal. No new application pass is claimed.

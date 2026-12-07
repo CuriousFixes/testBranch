@@ -2,6 +2,7 @@
 import argparse
 import datetime as dt
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -11,7 +12,6 @@ import subprocess
 import threading
 import time
 import uuid
-import xml.etree.ElementTree as ET
 
 
 def require(condition, message):
@@ -28,14 +28,22 @@ parser.add_argument("--library-artifact-evidence", type=Path,
                     help="Source/build inventory whose binary hashes must match the installed Maven artifacts")
 parser.add_argument("--maven-repository", type=Path, default=Path.home()/".m2/repository")
 parser.add_argument("--image-evidence", type=Path,
-                    help="Scan summary with windowsImages identities; defaults to the recorded Windows qualification images")
+                    help="Runtime image identity reference with windowsImages; this does not imply a vulnerability scan")
+parser.add_argument("--library-version", default="0.1.0-SNAPSHOT")
+parser.add_argument("--maven-settings", type=Path)
 args = parser.parse_args()
 require(os.name == "nt", "This observer uses Windows process counters")
 root = Path(__file__).resolve().parents[1]
+def module(name):
+    spec = importlib.util.spec_from_file_location(name.replace('-', '_'), root / 'scripts' / name)
+    value = importlib.util.module_from_spec(spec); spec.loader.exec_module(value); return value
+contracts = module('verify-preview-artifacts.py')
+reports = module('summarize-test-reports.py')
+forks = module('qualify-versioned-forks.py')
 observer_sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 checkout = args.checkout.resolve()
 output = args.output.resolve()
-output.mkdir(parents=True, exist_ok=False)
+forks.private_directory(output)
 metadata = next(a for a in json.loads((root / "docs/evidence/advanced/adoption-patches.json").read_text())
                 if a["application"] == args.application)
 revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout, text=True).strip()
@@ -45,8 +53,12 @@ if args.mode == "original":
 else:
     patch = root/metadata["patch"]
     require(hashlib.sha256(patch.read_bytes()).hexdigest() == metadata["patch_sha256"], "Patch inventory hash mismatch")
+    require(args.library_artifact_evidence is not None and args.image_evidence is not None, "Adapted runs require exact artifact and runtime-image inventories")
+    require(re.fullmatch(r"0\.1\.0-preview\.[1-9][0-9]{0,5}", args.library_version) is not None, "Final adoption requires explicit versioned preview artifacts")
+    versioned_patch = output / 'versioned-adapter.patch'
+    versioned_patch.write_bytes(patch.read_bytes().replace(b'0.1.0-SNAPSHOT', args.library_version.encode('ascii')))
     expected_index = os.environ | {"GIT_INDEX_FILE":str(output/"expected-patch.index")}
-    for words in (["read-tree", "HEAD"], ["apply", "--cached", str(patch)], ["diff", "--quiet", "--no-ext-diff"]):
+    for words in (["read-tree", "HEAD"], ["apply", "--cached", str(versioned_patch)], ["diff", "--quiet", "--no-ext-diff"]):
         subprocess.run(["git", *words], cwd=checkout, env=expected_index, check=True, capture_output=True)
     require(not subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard"], cwd=checkout, env=expected_index, text=True).strip(),
             "Adapted checkout contains unexpected untracked files")
@@ -54,17 +66,24 @@ repository = args.maven_repository.resolve()
 library_commit = None
 library_artifacts = {}
 if args.mode == "adapted" and args.library_artifact_evidence:
-    inventory = json.loads(args.library_artifact_evidence.read_text())
+    inventory = contracts.read_manifest(args.library_artifact_evidence)
+    require(inventory.get('completed') is True and inventory.get('version') == args.library_version, "Incomplete or different preview candidate")
+    contracts.validate_repository(repository, inventory)
     library_commit = inventory["sourceCommit"]
     for row in inventory["artifacts"]:
-        name = Path(row["artifact"]).name
-        if name.endswith(("-sources.jar", "-javadoc.jar")):continue
-        module = name.removesuffix("-0.1.0-SNAPSHOT.jar")
-        artifact = repository/"io/curiousfixes"/module/"0.1.0-SNAPSHOT"/name
+        coordinate = row['coordinates']
+        if coordinate['type'] != 'jar' or coordinate['classifier'] is not None: continue
+        name = coordinate['artifactId']; artifact = repository/row['path']
         digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
-        require(digest == row["sha256"], "Installed artifact differs from supplied source/build inventory: " + module)
-        library_artifacts[module] = digest
+        require(digest == row["sha256"], "Installed artifact differs from supplied source/build inventory: " + name)
+        library_artifacts[name] = digest
     require(len(library_artifacts) == 8, "Require all eight installed library binaries")
+available = forks.host_free_bytes()
+required = (2560 if args.application == 'jhipster' else 2048) * 1024 * 1024
+(output/'admission.json').write_text(json.dumps(dict(hostFreeBytes=available, requiredHostBytes=required,
+                                                  admitted=available >= required), indent=2)+'\n')
+if available < required:
+    raise SystemExit('BLOCKED_HEADROOM before application/Docker launch; preserve this attempt')
 env = os.environ | {"DOCKER_HOST": "npipe:////./pipe/docker_engine_linux", "TESTCONTAINERS_RYUK_DISABLED": "true",
                    "TESTCONTAINERS_REUSE_ENABLE": "false",
                    "MAVEN_OPTS": "-Xmx512m -XX:ActiveProcessorCount=2 -Duser.timezone=UTC"}
@@ -72,8 +91,11 @@ env = os.environ | {"DOCKER_HOST": "npipe:////./pipe/docker_engine_linux", "TEST
 
 def docker(*words, missing=False):
     result = subprocess.run(["docker", *words], env=env, capture_output=True, text=True, timeout=20)
-    absent = "no such object:" in result.stderr.lower() or "no such container:" in result.stderr.lower()
-    absent = absent or (words[0] == "network" and "not found" in result.stderr.lower())
+    kind = words[0] if words[0] in ('volume', 'network') else 'container'
+    identity = words[-1]
+    absent = forks.missing_owned_resource(result.stderr, kind, identity)
+    if kind == 'network' and re.fullmatch('[a-f0-9]{64}', identity):
+        absent = re.fullmatch(r'(?:Error response from daemon: )?network '+re.escape(identity)+r' not found', result.stderr.strip(), re.IGNORECASE) is not None
     if result.returncode and missing and absent:
         return ""
     if result.returncode:
@@ -83,7 +105,7 @@ def docker(*words, missing=False):
 
 def inspect(identity):
     require(re.fullmatch(r"[0-9a-f]{64}", identity) is not None, "Only canonical full container IDs are accepted")
-    template = '{"id":{{json .Id}},"image":{{json .Image}},"created":{{json .Created}},"running":{{json .State.Running}},"labels":{{json .Config.Labels}},"networks":{{json .NetworkSettings.Networks}}}'
+    template = '{"id":{{json .Id}},"image":{{json .Image}},"created":{{json .Created}},"running":{{json .State.Running}},"startedAt":{{json .State.StartedAt}},"ports":{{json .NetworkSettings.Ports}},"labels":{{json .Config.Labels}},"networks":{{json .NetworkSettings.Networks}},"mounts":{{json .Mounts}}}'
     text = docker("inspect", "--format", template, identity, missing=True)
     info = json.loads(text) if text else None
     require(info is None or info["id"] == identity, "Inspected canonical container ID must match the recorded full ID")
@@ -95,10 +117,11 @@ def literal(value):
 
 
 before = set(docker("ps", "-aq", "--no-trunc").splitlines())
+daemon_id = docker('info', '--format', '{{.ID}}')
+require(bool(daemon_id), 'Missing Docker daemon identity')
 project = "tb-resource-" + uuid.uuid4().hex
 env["COMPOSE_PROJECT_NAME"] = project
-image_evidence = args.image_evidence or root/"docs/evidence/advanced/security-63.json"
-images = {r["name"]: r["imageId"] for r in json.loads(image_evidence.read_text())["windowsImages"]}
+images = {r["name"]: r["imageId"] for r in json.loads(args.image_evidence.read_text())["windowsImages"]} if args.image_evidence else {}
 expected_image = None
 if args.application == "petclinic":
     arguments = ["-Dtest=PostgresIntegrationTests", "-DargLine=-Xmx512m -XX:ActiveProcessorCount=2 -Duser.timezone=UTC", "test"]
@@ -143,8 +166,9 @@ ConvertTo-Json -InputObject $rows -Compress
 ''', newline="\n")
 launcher = output / "launch.ps1"
 maven = Path(shutil.which("mvn.cmd")).resolve()
-launcher.write_text("& " + literal(maven) + " " + " ".join(map(literal, ["-B", "-ntp", "-Dapi.version=1.44", "-Dmaven.repo.local="+str(repository), *arguments])) + "\nexit $LASTEXITCODE\n", newline="\n")
-owned, streams, java_samples, cpu = {}, {}, [], {}
+selected_settings = ['--settings', str(args.maven_settings.resolve())] if args.maven_settings else []
+launcher.write_text("& " + literal(maven) + " " + " ".join(map(literal, ["-B", "-ntp", *selected_settings, "-Dapi.version=1.44", "-Dmaven.repo.local="+str(repository), *arguments])) + "\nexit $LASTEXITCODE\n", newline="\n")
+owned, streams, java_samples, cpu, observed_candidates = {}, {}, [], {}, {}
 started_wall = time.time()
 started = time.monotonic()
 stop = threading.Event()
@@ -208,8 +232,12 @@ try:
                 if any(pid == owner.get("coordinatorPid") for pid, _ in cpu):
                     candidates.update(owner[k] for k in ("postgresContainerId", "kafkaContainerId") if k in owner)
             for identity in candidates - owned.keys():
+                observed_candidates[identity] = dict(id=identity, ownershipState='UNVERIFIED', observedAt=dt.datetime.now(dt.timezone.utc).isoformat())
+                (output/'ownership-observation.json').write_text(json.dumps(dict(daemonId=daemon_id, candidates=observed_candidates), indent=2)+'\n')
                 require(identity not in before, "Refuse a pre-existing resource")
                 info = inspect(identity)
+                observed_candidates[identity]['inspection'] = info
+                (output/'ownership-observation.json').write_text(json.dumps(dict(daemonId=daemon_id, candidates=observed_candidates), indent=2)+'\n')
                 if info is None:
                     raise RuntimeError("Owned container disappeared before provenance/sampling was captured")
                 require(info["image"] == expected_image, "Unexpected image identity; provide matching --image-evidence")
@@ -217,7 +245,17 @@ try:
                 require(created >= started_wall-5, "Unexpected resource creation time")
                 if args.application == "petclinic" and args.mode == "original":
                     require(info["labels"].get("com.docker.compose.project") == project, "Compose provenance mismatch")
+                info['anonymousVolumes'] = []
+                for mount in info['mounts']:
+                    if mount.get('Type') != 'volume': continue
+                    name = mount.get('Name', '')
+                    require(re.fullmatch('[a-f0-9]{64}', name) is not None, 'Unexpected named volume; explicit ownership qualification required')
+                    volume = json.loads(docker('volume', 'inspect', name))[0]
+                    require(volume.get('Name') == name and volume.get('Driver') == 'local' and volume.get('CreatedAt'), 'Missing immutable anonymous-volume identity')
+                    info['anonymousVolumes'].append({key: volume[key] for key in ('Name', 'Driver', 'CreatedAt')})
                 owned[identity] = info
+                observed_candidates[identity]['ownershipState'] = 'OBSERVED; explicit Compose nonce or provider cleanup required'
+                (output/'ownership-observation.json').write_text(json.dumps(dict(daemonId=daemon_id, candidates=observed_candidates), indent=2)+'\n')
             for identity, info in owned.items():
                 current = inspect(identity) if identity not in streams else None
                 if current is not None and current["running"]:
@@ -229,9 +267,9 @@ try:
     command_millis = round((time.monotonic()-started)*1000)
     require(process.returncode == 0, "Application Maven command failed")
     require(report.exists() and report.stat().st_mtime >= started_wall-2, "Missing fresh application report")
-    suite = ET.parse(report).getroot()
-    tests = {key:int(suite.get(key, "0")) for key in ("tests", "failures", "errors", "skipped")}
+    suite, tests = reports.validated_suite(report)
     require(tests == {"tests":expected_tests, "failures":0, "errors":0, "skipped":0}, "Unexpected application test counts: " + str(tests))
+    if args.mode == 'adapted': contracts.validate_repository(repository, inventory)
     require(len(java_samples) >= 3, "Insufficient Java process observations")
 except BaseException as error:
     failure = type(error).__name__
@@ -247,7 +285,11 @@ finally:
     # Cleanup requires the exact new ID, original image and provenance; names alone never authorize it.
     cleanup = []
     cleanup_errors = []
-    if process is not None and process.poll() is not None:
+    try: same_daemon = docker('info', '--format', '{{.ID}}') == daemon_id
+    except Exception as unavailable:
+        same_daemon = False; cleanup_errors.append(dict(failureClass=type(unavailable).__name__, state='Docker daemon identity unavailable; cleanup refused'))
+    if not same_daemon: cleanup_errors.append(dict(state='Docker daemon identity changed or unavailable; ownership retained'))
+    if same_daemon and process is not None and process.poll() is not None:
         for identity, original in owned.items():
             try:
                 info = inspect(identity)
@@ -255,8 +297,16 @@ finally:
                     require(identity not in before and original["id"] == identity, "Container ownership provenance mismatch")
                     require(info["image"] == original["image"] and info["created"] == original["created"], "Container identity changed")
                     require(info["labels"] == original["labels"], "Container provenance labels changed")
+                    require(info['mounts'] == original['mounts'], 'Recorded volume bindings changed')
+                    # Compose's per-invocation nonce is verified ownership. Other applications must
+                    # complete their own registered cleanup; a log line alone never authorizes deletion.
+                    require(args.application == 'petclinic' and args.mode == 'original'
+                            and info['labels'].get('com.docker.compose.project') == project,
+                            'Provider cleanup unresolved; retain exact ownership for explicit recovery')
                     docker("rm", "--force", "--volumes", identity)
                 require(inspect(identity) is None, "Owned container remains after cleanup")
+                for volume in original['anonymousVolumes']:
+                    require(not docker('volume', 'inspect', volume['Name'], missing=True), 'Owned anonymous volume remains after cleanup')
                 cleanup.append(identity)
             except BaseException as error:
                 cleanup_errors.append({"id":identity,"failureClass":type(error).__name__})
@@ -280,10 +330,14 @@ finally:
     if failure is None and (cleanup_errors or not valid_resources):failure="IncompleteResourceObservationOrCleanup"
     result = {"application":args.application,"mode":args.mode,"upstreamCommit":revision,
               "testbranchLibrarySourceCommit":library_commit,"verifiedInstalledBinaryArtifacts":library_artifacts,
+              "libraryVersion":args.library_version,"dockerDaemonId":daemon_id,
+              "versionedPatchSha256":hashlib.sha256(versioned_patch.read_bytes()).hexdigest() if args.mode=='adapted' else None,
               "libraryArtifactEvidenceSha256":hashlib.sha256(args.library_artifact_evidence.read_bytes()).hexdigest() if args.library_artifact_evidence else None,
               "observerSha256":observer_sha,
               "complete":failure is None,"failureClass":failure,"commandExit":process.returncode if process else None,
               "ownedLauncherPid":process.pid if process else None,"cleanupErrors":cleanup_errors,
+              "launcherStillAlive":process is not None and process.poll() is None,
+              "observedCandidateIds":list(observed_candidates),
               "commandElapsedMillis":locals().get("command_millis"),"tests":locals().get("tests"),
               "javaSamples":java_samples,"javaMaxObservedWorkingSetSumBytes":max((sum(p["workingSet"] for p in s["processes"]) for s in java_samples),default=0),
               "javaMaxObservedPrivateBytesSum":max((sum(p["privateBytes"] for p in s["processes"]) for s in java_samples),default=0),
