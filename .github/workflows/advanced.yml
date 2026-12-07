@@ -40,7 +40,7 @@ jobs:
         working-directory: qualification/concurrency/target
         run: java -Xmx256m -jar ledger-jcstress.jar -m quick -c 2 -f 1 -fsm 1 -iters 5 -time 100 -hs 128 -af NONE -r "$GITHUB_WORKSPACE/.audit/jcstress" -t 'qualification.*'
       - name: Build the Redis investigation harness
-        run: mvn -B -ntp -f qualification/redis/pom.xml package dependency:build-classpath -Dmdep.outputFile=target/probe-classpath.txt
+        run: mvn -B -ntp -f qualification/redis/pom.xml package org.apache.maven.plugins:maven-dependency-plugin:3.7.0:build-classpath -Dmdep.outputFile=target/probe-classpath.txt
       - name: Build the exact Toxiproxy sidecar
         run: docker build --tag testbranch/toxiproxy-qualification:local testbranch-redis/src/test/resources/testbranch/images/toxiproxy
       - name: Run the connection matrix without acquisition retries
@@ -78,7 +78,7 @@ jobs:
       - name: Install exact candidate artifacts
         run: mvn -B -ntp -DskipTests -Dinvoker.skip=true install
       - name: Build the bounded mixed-provider harness
-        run: mvn -B -ntp -f qualification/reliability/pom.xml package dependency:build-classpath -Dmdep.outputFile=target/probe-classpath.txt
+        run: mvn -B -ntp -f qualification/reliability/pom.xml package org.apache.maven.plugins:maven-dependency-plugin:3.7.0:build-classpath -Dmdep.outputFile=target/probe-classpath.txt
       - name: Run bounded mixed-provider owner and worker lifecycles
         env:
           SOAK_CYCLES: ${{ inputs.soak_cycles || '6' }}

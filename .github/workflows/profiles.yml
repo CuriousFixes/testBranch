@@ -15,7 +15,7 @@ jobs:
           java-version: '21'
           cache: maven
       - run: mvn -B -ntp -DskipTests -Dinvoker.skip=true install
-      - run: mvn -B -ntp -f qualification/reliability/pom.xml package dependency:build-classpath -Dmdep.outputFile=target/probe-classpath.txt
+      - run: mvn -B -ntp -f qualification/reliability/pom.xml package org.apache.maven.plugins:maven-dependency-plugin:3.7.0:build-classpath -Dmdep.outputFile=target/probe-classpath.txt
       - name: Verify pinned upstream async-profiler 4.6 archive
         run: |
           mkdir -p .audit/profiles .audit/tools
