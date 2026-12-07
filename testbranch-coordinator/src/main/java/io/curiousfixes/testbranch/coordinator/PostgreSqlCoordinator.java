@@ -26,6 +26,8 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
         Thread thread = new Thread(runnable, "testbranch-http-deadline"); thread.setDaemon(true); return thread;
     });
     private final ManifestWriter writer;
+    private final DiagnosticJournal diagnostics;
+    private final Semaphore diagnosticCapture = new Semaphore(1);
     private final Duration requestBodyTimeout;
     private final String baselineHash;
     private final KafkaTestBranch kafka;
@@ -41,6 +43,7 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
         token = builder.coordinatorToken;
         directory = PrivateFiles.runDirectory(builder.manifestDirectory);
         writer = builder.writer;
+        diagnostics = new DiagnosticJournal(directory, builder.diagnosticSink, builder.diagnosticEnricher);
         requestBodyTimeout = builder.requestBodyTimeout;
         baselineHash = Protocol.baselineHash(builder.baselineSql);
         bodyDeadlines.setRemoveOnCancelPolicy(true);
@@ -173,6 +176,11 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
             input = Protocol.decode(body(exchange), Protocol.Release.class); validateId(input.requestId());
             if (input.leaseToken() == null || input.leaseToken().length() > 128) throw new IllegalArgumentException();
         } catch (Exception invalid) { respond(exchange, 400, Map.of("error", "invalid_request")); return; }
+        Request failedRequest = null;
+        Throwable providerFailure = null;
+        String failureCorrelation = null;
+        Map<String, Object> failureOwnership = null;
+        List<String> failureSecrets = null;
         synchronized (lifecycle) {
             Request request = requests.get(input.requestId());
             if (request == null) { respond(exchange, 404, Map.of("error", "unknown_request")); return; }
@@ -190,23 +198,44 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
                 respond(exchange, 200, Map.of("released", true));
             } catch (Exception failure) {
                 String correlation = UUID.randomUUID().toString();
-                request.failures.add(failure);
+                request.failures.begin(correlation, failure.getClass().getName());
                 request.correlationId = correlation;
                 try { manifest(request); } catch (IOException diagnostic) { if (diagnostic != failure) failure.addSuppressed(diagnostic); }
-                try {
-                    var secrets = new ArrayList<String>();
-                    secrets.add(token);
-                    for (Request retained : requests.values()) if (retained.remote != null) {
-                        secrets.add(retained.remote.password()); secrets.add(retained.remote.leaseToken());
-                    }
-                    PrivateFiles.writeAtomic(PrivateFiles.contained(directory, "failure-" + correlation + ".json"),
-                            Protocol.encode(FailureReport.capture(correlation, "release", diagnostic(request), failure, secrets)));
-                } catch (Exception diagnostic) { if (diagnostic != failure) failure.addSuppressed(diagnostic); }
-                LOG.log(System.Logger.Level.WARNING, "Cleanup pending; correlationId={0}; sanitized cause types: {1}",
-                        correlation, failureSummary(failure));
-                respond(exchange, 503, Map.of("error", "cleanup_pending", "requestId", input.requestId(), "correlationId", correlation));
+                failureSecrets = new ArrayList<>(); failureSecrets.add(token);
+                for (Request retained : requests.values()) if (retained.remote != null) {
+                    failureSecrets.add(retained.remote.password()); failureSecrets.add(retained.remote.leaseToken());
+                }
+                failedRequest = request; providerFailure = failure; failureCorrelation = correlation;
+                failureOwnership = diagnostic(request);
             }
         }
+        if (providerFailure != null) {
+            String status = retainFailure(failedRequest.failures, failureCorrelation, failureOwnership, providerFailure, failureSecrets);
+            LOG.log(System.Logger.Level.WARNING, "Cleanup pending; correlationId={0}; diagnosticStatus={1}", failureCorrelation, status);
+            respond(exchange, 503, Map.of("error", "cleanup_pending", "requestId", input.requestId(),
+                    "correlationId", failureCorrelation, "diagnosticStatus", status));
+        }
+    }
+
+    private String retainFailure(DiagnosticJournal.History history, String correlation, Map<String, Object> ownership,
+                                  Throwable failure, Collection<String> secrets) {
+        CompletableFuture<Void> completion;
+        boolean admitted = diagnosticCapture.tryAcquire();
+        try {
+            Map<String, Object> report;
+            if (admitted) report = FailureReport.base(correlation, "release", ownership, failure, secrets);
+            else {
+                report = FailureReport.base(correlation, "release", ownership, null, List.of());
+                report.put("exception", Map.of("type", failure.getClass().getName(), "unavailable", List.of("captureBusy")));
+            }
+            completion = diagnostics.record(history, correlation, Protocol.encode(report));
+        } catch (Throwable diagnosticFailure) {
+            return "SNAPSHOT_UNAVAILABLE"; // Ownership and first/latest correlation metadata remain in the request ledger.
+        } finally { if (admitted) diagnosticCapture.release(); }
+        try { completion.get(2, TimeUnit.SECONDS); return "STORED"; }
+        catch (TimeoutException pending) { return "PENDING"; } // A client deadline never cancels the tracked server task.
+        catch (InterruptedException pending) { Thread.currentThread().interrupt(); return "PENDING"; }
+        catch (ExecutionException unavailable) { return "CAPTURE_UNAVAILABLE"; }
     }
     private void inspect(HttpExchange exchange) throws IOException {
         if (!permit(exchange, "GET")) return;
@@ -217,6 +246,9 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
             }
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("leases", leases); result.put("closed", stopping);
+            var diagnosticStatus = diagnostics.status();
+            if ("diagnostics".equals(exchange.getRequestURI().getRawQuery()))
+                result.put("diagnostics", diagnosticStatus);
             respond(exchange, 200, result);
         }
     }
@@ -272,6 +304,7 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
         info.put("requestId", request.input.requestId()); info.put("workerName", request.input.workerName());
         info.put("state", request.state.name()); info.put("processId", request.input.processId());
         if (request.correlationId != null) info.put("correlationId", request.correlationId);
+        info.putAll(request.failures.summary());
         info.put("postgresContainerId", manager.containerId());
         if (kafka != null) info.put("kafkaContainerId", kafka.containerId());
         if (redis != null) {
@@ -333,6 +366,7 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
         try {
             if (!executor.awaitTermination(5, TimeUnit.SECONDS)) throw new CoordinatorException("HTTP executor did not terminate.");
         } catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new CoordinatorException("Interrupted during shutdown.", e); }
+        diagnostics.close();
     }
     enum State { RESERVED, ACTIVE, CLEANUP_PENDING, RELEASED, FAILED }
     private static final class Request {
@@ -341,7 +375,7 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
         WorkerEnvironment environment;
         RemoteWorkerLease remote;
         State state = State.RESERVED;
-        final List<Throwable> failures = new ArrayList<>(); // Retain originals if protected storage fails.
+        final DiagnosticJournal.History failures = new DiagnosticJournal.History();
         String correlationId;
         Request(Protocol.Acquire input) { this.input = input; }
     }
@@ -354,6 +388,8 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
         private Duration requestBodyTimeout = Duration.ofSeconds(30);
         private int maximumPoolSize = 10, requestThreads = 8, requestQueueCapacity = 32;
         private ManifestWriter writer = PrivateFiles::writeAtomic;
+        private DiagnosticJournal.Sink diagnosticSink = PrivateFiles::writeAtomic;
+        private DiagnosticJournal.Enricher diagnosticEnricher = FailureReport::enrich;
         private List<String> kafkaTopics = List.of();
         private boolean redis;
         public Builder kafkaTopics(String... topics) {
@@ -376,6 +412,8 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
         public Builder maximumPoolSize(int value) { positive(value); maximumPoolSize = value; return this; }
         public Builder requestThreads(int value) { positive(value); requestThreads = value; return this; }
         public Builder requestQueueCapacity(int value) { positive(value); requestQueueCapacity = value; return this; }
+        Builder diagnosticSink(DiagnosticJournal.Sink value) { diagnosticSink = Objects.requireNonNull(value); return this; }
+        Builder diagnosticEnricher(DiagnosticJournal.Enricher value) { diagnosticEnricher = Objects.requireNonNull(value); return this; }
         Builder writer(ManifestWriter value) { writer = value; return this; }
         private static void positive(Duration value) { if (Objects.requireNonNull(value).toMillis() < 1) throw new IllegalArgumentException("Timeout must be positive."); }
         private static void positive(int value) { if (value < 1) throw new IllegalArgumentException("Value must be positive."); }

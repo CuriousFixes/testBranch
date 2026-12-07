@@ -39,6 +39,8 @@ public final class CoordinatorClient implements AutoCloseable {
         send("/release", Protocol.encode(new Protocol.Release(lease.requestId(), lease.leaseToken())));
     }
     public String inspect() throws Exception { return new String(send("/inspect", null), StandardCharsets.UTF_8); }
+    /** Explicitly opt into changing diagnostic counters; inspect() retains its ownership-only contract. */
+    public String diagnostics() throws Exception { return new String(send("/inspect?diagnostics", null), StandardCharsets.UTF_8); }
     private byte[] send(String path, String body) throws Exception {
         var request = HttpRequest.newBuilder(base.resolve(path)).header("Authorization", "Bearer " + token)
                 .header("Content-Type", "application/json").timeout(Duration.ofSeconds(30));

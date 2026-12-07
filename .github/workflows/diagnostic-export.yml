@@ -16,7 +16,7 @@ jobs:
           java-version: '21'
           cache: maven
       - name: Produce a bounded real Java Throwable fixture and execute direct regressions
-        run: mvn -B -ntp -pl testbranch-coordinator -am clean -Dtest=FailureDiagnosticsTest,DiagnosticEvidenceTest -Dsurefire.failIfNoSpecifiedTests=false test
+        run: mvn -B -ntp -pl testbranch-coordinator -am clean -Dtest=DiagnosticJournalTest,FailureDiagnosticsTest,DiagnosticEvidenceTest -Dsurefire.failIfNoSpecifiedTests=false test
       - name: Exercise typed export and independent negative controls
         run: python3 -I -W error::ResourceWarning scripts/tests/test_diagnostic_export.py
       - name: Require actual test execution and successful counts
@@ -25,7 +25,7 @@ jobs:
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
           from pathlib import Path
-          suites = [("testbranch-core", "DiagnosticEvidenceTest", 4), ("testbranch-coordinator", "FailureDiagnosticsTest", 18)]
+          suites = [("testbranch-core", "DiagnosticEvidenceTest", 4), ("testbranch-coordinator", "FailureDiagnosticsTest", 18), ("testbranch-coordinator", "DiagnosticJournalTest", 5)]
           for module, name, expected in suites:
               files = list(Path(module, "target/surefire-reports").glob("TEST-*" + name + ".xml"))
               assert len(files) == 1, "Missing or duplicate direct Java test report"

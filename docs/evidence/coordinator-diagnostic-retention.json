@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-07",
+  "parentCommit": "1683d8fce13902ef2aca56af0a65c5dc5e5a1261",
+  "classification": "BLOCKED; incomplete overall recovery",
+  "before": {
+    "sourceCommit": "1683d8fce13902ef2aca56af0a65c5dc5e5a1261",
+    "testOnlyAddition": "CoordinatorFailureRetentionIT.java",
+    "result": {
+      "suite": "io.curiousfixes.testbranch.coordinator.CoordinatorFailureRetentionIT",
+      "counts": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "xmlSha256": "520a3c061f767a350f354b342368deac28645e724b6123f3b9cb7e88a57439b4"
+    },
+    "expectedFiles": 2,
+    "observedFiles": 20
+  },
+  "after": [
+    {
+      "suite": "io.curiousfixes.testbranch.core.DiagnosticEvidenceTest",
+      "counts": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "xmlSha256": "b894bf076e981b757a8ad1c824ed318c482f413b56edcbaae1f4385895b76efb"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.coordinator.DiagnosticJournalTest",
+      "counts": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "xmlSha256": "38b6826683b42b138dc09288a67f1f3319b926b10dbcb8c6835ed228792b6818"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.coordinator.FailureDiagnosticsTest",
+      "counts": {
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "xmlSha256": "b5464d96a74570bdc192d6ac7e48cf2631b03448d1663f2383d22b840ccb7818"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.coordinator.CoordinatorFailureRetentionIT",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "xmlSha256": "75419a66f924715bb787f12748c66369f74f7725e9481f3112a67b10bc624efd"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.coordinator.CoordinatorDiagnosticProgressIT",
+      "counts": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "xmlSha256": "cf650d6dea0514c0eda750f5c15ef086e42a1faee9dee19de12c4fd1286218be"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.coordinator.CoordinatorOwnershipIT",
+      "counts": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "xmlSha256": "e2b679db884ad3b1575ff7f0ea4aa564be77d3df63038c94c44a354d76430d78"
+    }
+  ],
+  "limits": {
+    "retainedSnapshotSlotsPerRun": 128,
+    "perRequestSlots": 2,
+    "serializedReportBytes": 131072,
+    "reservedStorageBytes": 18874368,
+    "trackedDiagnosticFilePaths": 129,
+    "additionalAtomicTemporaryFiles": 1,
+    "snapshotCaptureConcurrency": 1,
+    "writerAndEnrichmentConcurrency": 1,
+    "diagnosticCompletionWaitSeconds": 2,
+    "redactionContextSecrets": 8193
+  },
+  "stress": {
+    "syntheticFailures": 10000,
+    "retainedRecords": 2,
+    "omittedFailureHistories": 9998,
+    "maximumWrites": 3
+  },
+  "realProgressCleanup": [
+    {
+      "ownedVolumes": [
+        "bcb6197748919f1e271d9bf2222278f5270215781792031631d0dffb74dd2033"
+      ],
+      "volumesAbsent": true,
+      "containerAbsent": true,
+      "created": "2026-12-07T15:14:27.189944183Z",
+      "imageId": "sha256:31414dfaa03179478ae0469421574e8698289b8c525bf89727bc0bd968329819",
+      "containerId": "4e1644c913b795b5a292f9e291b1e2d76b894ab69ac13cf89934482a98540e3b"
+    },
+    {
+      "ownedVolumes": [
+        "41e4c036fa548aa8d5b7c16fa3985cca0f2ebac9b2a1592f1fee56b1f76cc8f8"
+      ],
+      "volumesAbsent": true,
+      "containerAbsent": true,
+      "created": "2026-12-07T15:14:20.717636969Z",
+      "imageId": "sha256:31414dfaa03179478ae0469421574e8698289b8c525bf89727bc0bd968329819",
+      "containerId": "ce02dfbe6d166f6035c8954c8ad7379263954b3cc5b45caac9da752afcec0bc6"
+    }
+  ],
+  "failureModesExercised": [
+    "blocked sink",
+    "unavailable/blocked enrichment",
+    "partial write then exception",
+    "run record quota",
+    "report size limit",
+    "late superseded snapshot",
+    "concurrent owner shutdown",
+    "idempotent release",
+    "lost release response",
+    "exact container and anonymous-volume absence"
+  ],
+  "remainingAudit": [
+    "Provider-level DiagnosticEvidence file retention",
+    "WorkerEnvironment.ResourceSnapshot.lastFailure original-exception contract",
+    "Correctness-critical manifest/provider I/O under lifecycle lock",
+    "Actual versioned four-fork acquisition and client deadline"
+  ],
+  "preservedFailedAttempts": [
+    "journal-owned-first.log",
+    "journal-owned-first-reports",
+    "retention-before-real.log",
+    "retention-before-1683/testbranch-coordinator/target/failsafe-reports"
+  ],
+  "sourceFiles": {
+    "testbranch-coordinator/src/main/java/io/curiousfixes/testbranch/coordinator/DiagnosticJournal.java": "e6e49094cf1792c11c1703891d75c74d83331896cf6372e04f24c64f17181515",
+    "testbranch-coordinator/src/main/java/io/curiousfixes/testbranch/coordinator/PostgreSqlCoordinator.java": "a6cf80d93bf05b05901c4bd8b87433c4b5f204aaaa578ab75e621ba2ca230538",
+    "testbranch-core/src/main/java/io/curiousfixes/testbranch/core/internal/ThrowableSnapshot.java": "d409c6f8bd969feb11384ca289a48c4bab2b17c33fda5cb6760653457d1028f4"
+  }
+}

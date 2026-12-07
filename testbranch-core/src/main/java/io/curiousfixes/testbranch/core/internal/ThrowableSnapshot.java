@@ -10,6 +10,7 @@ import java.util.*;
 public final class ThrowableSnapshot {
     public static final int MAX_DEPTH = 8, MAX_NODES = 32, MAX_FRAMES = 128;
     public static final int MAX_MESSAGE = 1024, MAX_FIELD = 256, MAX_TEXT = 16384, MAX_SUPPRESSED = 8;
+    public static final int MAX_SECRETS = 8193; // Coordinator: one token plus two credentials for each of 4096 requests.
     private final IdentityHashMap<Throwable, Integer> seen = new IdentityHashMap<>();
     private final Set<Throwable> active = Collections.newSetFromMap(new IdentityHashMap<>());
     private final List<String> secrets = new ArrayList<>();
@@ -20,7 +21,7 @@ public final class ThrowableSnapshot {
         if (supplied == null) { redactionUnavailable = true; return; }
         int count = 0;
         for (String secret : supplied) {
-            if (++count > 128 || (secret != null && secret.length() > 4096)) {
+            if (++count > MAX_SECRETS || (secret != null && secret.length() > 4096)) {
                 redactionUnavailable = true; secrets.clear(); return;
             }
             if (secret != null && !secret.isEmpty()) secrets.add(secret);
@@ -39,6 +40,8 @@ public final class ThrowableSnapshot {
 
     private Map<String, Object> node(Throwable failure, int depth) {
         if (failure == null) return Map.of();
+        if (redactionUnavailable) return Map.of("unavailableRedaction", true,
+                "unavailable", List.of("redactionContext"));
         Integer previous = seen.get(failure);
         if (previous != null) return Map.of("reference", previous, "cycle", active.contains(failure));
         if (depth >= MAX_DEPTH || seen.size() >= MAX_NODES) return Map.of("truncated", "traversal");
@@ -105,7 +108,14 @@ public final class ThrowableSnapshot {
     }
 
     private static boolean standard(Throwable value, String method, Class<?> owner) {
-        try { return value.getClass().getMethod(method).getDeclaringClass() == owner; }
+        try {
+            Class<?> declaring = value.getClass().getMethod(method).getDeclaringClass();
+            // Exact JDK-owned filesystem exceptions have a standard composed message. User subclasses
+            // remain excluded because their overridden callbacks need not be safe.
+            return declaring == owner || (method.equals("getMessage")
+                    && value.getClass().getModule() == Object.class.getModule()
+                    && declaring.getModule() == Object.class.getModule());
+        }
         catch (ReflectiveOperationException | SecurityException denied) { return false; }
     }
 

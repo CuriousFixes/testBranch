@@ -7,6 +7,11 @@ import java.util.*;
 final class FailureReport {
     static Map<String, Object> capture(String correlation, String operation, Map<String, Object> ownership,
                                        Throwable failure, Collection<String> secrets) {
+        return inspect(base(correlation, operation, ownership, failure, secrets), secrets);
+    }
+
+    static Map<String, Object> base(String correlation, String operation, Map<String, Object> ownership,
+                                    Throwable failure, Collection<String> secrets) {
         var report = new LinkedHashMap<String, Object>();
         report.put("correlationId", correlation);
         report.put("timestamp", Instant.now().toString());
@@ -14,6 +19,22 @@ final class FailureReport {
         report.put("ownership", ownership);
         report.put("causeTypesAndSqlStates", PostgreSqlCoordinator.failureSummary(failure));
         report.put("exception", serializeThrowable(failure, secrets));
+        report.put("containers", List.of());
+        return report;
+    }
+
+    static String enrich(String body) throws java.io.IOException {
+        // Private bounded evidence has a different depth budget from untrusted HTTP input.
+        var factory = com.fasterxml.jackson.core.JsonFactory.builder().streamReadConstraints(
+                com.fasterxml.jackson.core.StreamReadConstraints.builder().maxNestingDepth(48).maxStringLength(8192).build()).build();
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper(factory);
+        @SuppressWarnings("unchecked") var report = (Map<String, Object>) mapper.readValue(body, Map.class);
+        // Unexpected Docker errors cannot introduce arbitrary message strings without the original redaction context.
+        return Protocol.encode(inspect(report, null));
+    }
+
+    private static Map<String, Object> inspect(Map<String, Object> report, Collection<String> secrets) {
+        @SuppressWarnings("unchecked") var ownership = (Map<String, Object>) report.get("ownership");
         var containers = new ArrayList<Map<String, Object>>();
         for (var entry : ownership.entrySet()) {
             if (!entry.getKey().endsWith("ContainerId") || !(entry.getValue() instanceof String id)) continue;

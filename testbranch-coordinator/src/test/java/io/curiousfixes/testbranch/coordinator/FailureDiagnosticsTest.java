@@ -22,6 +22,10 @@ class FailureDiagnosticsTest {
         failure.addSuppressed(cause);
         var report = FailureReport.capture("17465389-6dab-47b5-9f6e-ad37ce3ec711", "release",
                 Map.of("state", "CLEANUP_PENDING"), failure, List.of("PRIVATE-FIXTURE-SENTINEL"));
+        String fixtureId = "a".repeat(64);
+        report.put("ownership", Map.of("state", "CLEANUP_PENDING", "postgresContainerId", fixtureId));
+        report.put("containers", List.of(Map.of("ownedId", fixtureId,
+                "inspectionFailure", serializeThrowable(new java.io.IOException("PRIVATE-FIXTURE-SENTINEL"), null))));
         String encoded = Protocol.encode(report);
         assertTrue(encoded.length() < 100000);
         assertFalse(encoded.contains("PRIVATE-FIXTURE-SENTINEL"));
@@ -61,7 +65,18 @@ class FailureDiagnosticsTest {
         assertFalse(report.toString().contains("CAPABILITY"));
         assertTrue(report.toString().contains("[REDACTED]"));
         assertTrue(((String) report.get("message")).length() <= 1024);
-        assertEquals("[OMITTED]", serializeThrowable(failure, List.of("s".repeat(4097))).get("message"));
+        var omitted = serializeThrowable(failure, List.of("s".repeat(4097)));
+        assertEquals(true, omitted.get("unavailableRedaction"));
+        assertFalse(omitted.containsKey("message"));
+        assertFalse(omitted.containsKey("type"));
+        assertEquals(omitted, serializeThrowable(failure, null));
+        var manySecrets = new java.util.ArrayList<String>();
+        for (int i = 0; i < 256; i++) manySecrets.add("unused-capability-" + i);
+        manySecrets.add(secret);
+        var many = serializeThrowable(failure, manySecrets);
+        assertFalse(many.toString().contains("CAPABILITY"));
+        assertFalse(many.containsKey("unavailableRedaction"));
+        assertTrue(((String) many.get("message")).contains("[REDACTED]"));
     }
 
     @Test void serializerBoundsCyclesAndRepeatedSharedNodes() {
