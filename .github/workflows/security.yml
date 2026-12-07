@@ -12,7 +12,23 @@ permissions:
   contents: read
 
 jobs:
+  report-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Reject absent work, wrong package identities and malformed scanner reports
+        run: |
+          python3 -I -O scripts/tests/test_security_report_contract.py
+          python3 -I scripts/verify-test-counts.py target/security-report-contract-tests.json --expected-tests 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-report-contract
+          path: target/security-report-contract-tests.json
+          if-no-files-found: error
   sbom:
+    needs: report-contract
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -49,6 +65,12 @@ jobs:
           done
           mkdir -p target/qualification/plotting
           cp qualification/scale/plotting/requirements.txt target/qualification/plotting/requirements.txt
+      - name: Require six nonempty resolved Maven inventories
+        run: >-
+          python3 -I scripts/verify-security-report.py bom
+          target/bom.json target/reference/bom.json
+          target/qualification/concurrency/bom.json target/qualification/redis/bom.json
+          target/qualification/reliability/bom.json target/qualification/scale/bom.json
       - uses: actions/upload-artifact@v4
         with:
           name: resolved-sbom
@@ -71,6 +93,7 @@ jobs:
       fail-on-vuln: true
 
   images:
+    needs: report-contract
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -112,6 +135,10 @@ jobs:
           output: trivy.json
           exit-code: '1'
           ignore-unfixed: 'false'
+      - name: Verify actual scan targets, exact image ID and source fingerprint
+        env:
+          CONTEXT: ${{ matrix.context }}
+        run: python3 -I scripts/verify-security-report.py trivy trivy.json --image-reference image-reference.txt --dockerfile "$CONTEXT/Dockerfile"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -122,6 +149,7 @@ jobs:
           if-no-files-found: error
 
   codeql:
+    needs: report-contract
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -153,7 +181,7 @@ jobs:
           output: codeql-results
           category: java-security
       - name: Require review of every reported static-analysis finding
-        run: jq --slurp --exit-status '[.[].runs[].results[]] | length == 0' codeql-results/*.sarif
+        run: python3 -I scripts/verify-security-report.py sarif codeql-results/*.sarif --tool CodeQL
       - uses: actions/upload-artifact@v4
         if: always()
         with:
