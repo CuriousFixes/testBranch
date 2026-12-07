@@ -205,3 +205,13 @@ Current source `fb6f11e390bd793185709947111fc1bbbca29141` has no new CI qualific
 in `startup_failure` before any jobs ran. Their run-page annotations report an internal GitHub error,
 request `E413:8DC3F:7D36:C8E3:6B1706AE`. These are preserved infrastructure failures, not passing checks
 or demonstrated Java/workflow defects. Release acceptance remains **BLOCKED**.
+
+
+A real preview.3 preparation attempt at `dd550a557b87474fbcaba9a131929a34f52c8afd` stopped
+before Maven because two working Python tools used CRLF while their immutable Git/archive blobs
+used LF. The content matched after line-ending normalization; meaningful tool differences were not
+ignored. Git attributes now require LF for root Python scripts, and the executed five tool files match
+their source blobs byte for byte. The failed attempt remains incomplete, with no artifact or consumer
+pass. [Byte-identity evidence](evidence/preview-tool-line-endings.json) records each before/after hash.
+The [preview guide](DEVELOPER_PREVIEW.md) now documents preview.3, atomic completion, exact-source
+assembly, admission guards and independent bundle verification; it no longer invokes rejected preview.2.

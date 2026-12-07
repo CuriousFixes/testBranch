@@ -1,0 +1,57 @@
+{
+  "beforeSourceCommit": "dd550a557b87474fbcaba9a131929a34f52c8afd",
+  "beforeAttempt": "preview-3-dd550a5-attempt1",
+  "beforeExitCode": 1,
+  "beforePhase": "Immutable build-tool equality, before Maven launch",
+  "beforeCompleted": false,
+  "rootCause": "core.autocrlf produced CRLF working bytes for two Python tools whose Git/archive blobs use LF",
+  "correction": "Git attributes require LF for scripts/*.py; normalize only byte-equivalent tool files",
+  "tools": [
+    {
+      "path": "scripts/prepare-developer-preview.py",
+      "workingSha256": "31b0a2da373f785b6c0bf54cda969923ed70677f0149fc97209b95430946086f",
+      "sourceSha256": "31b0a2da373f785b6c0bf54cda969923ed70677f0149fc97209b95430946086f",
+      "workingCRLF": 0,
+      "sourceCRLF": 0,
+      "equalAfterCRLFNormalization": true,
+      "afterWorkingSha256": "31b0a2da373f785b6c0bf54cda969923ed70677f0149fc97209b95430946086f"
+    },
+    {
+      "path": "scripts/verify-preview-artifacts.py",
+      "workingSha256": "dd0e6fde6e724fe3ce57d67a15a94802a9277d4960e23005440194b4c6841bee",
+      "sourceSha256": "dd0e6fde6e724fe3ce57d67a15a94802a9277d4960e23005440194b4c6841bee",
+      "workingCRLF": 0,
+      "sourceCRLF": 0,
+      "equalAfterCRLFNormalization": true,
+      "afterWorkingSha256": "dd0e6fde6e724fe3ce57d67a15a94802a9277d4960e23005440194b4c6841bee"
+    },
+    {
+      "path": "scripts/verify-reference-application.py",
+      "workingSha256": "f9ba20b9c3a65eec16fbe13b921b47b3273d4cf8083f07083b68bf6aed72a02c",
+      "sourceSha256": "f9ba20b9c3a65eec16fbe13b921b47b3273d4cf8083f07083b68bf6aed72a02c",
+      "workingCRLF": 0,
+      "sourceCRLF": 0,
+      "equalAfterCRLFNormalization": true,
+      "afterWorkingSha256": "f9ba20b9c3a65eec16fbe13b921b47b3273d4cf8083f07083b68bf6aed72a02c"
+    },
+    {
+      "path": "scripts/summarize-test-reports.py",
+      "workingSha256": "48c61d9064f786557f433bb1f86d886eeeeed80cc7a5a829b420111d77382f1d",
+      "sourceSha256": "df2675b4abcc2f8a6a84f822b84383eda33642861fa88f426b439b38541a6b8f",
+      "workingCRLF": 128,
+      "sourceCRLF": 0,
+      "equalAfterCRLFNormalization": true,
+      "afterWorkingSha256": "df2675b4abcc2f8a6a84f822b84383eda33642861fa88f426b439b38541a6b8f"
+    },
+    {
+      "path": "scripts/qualify-versioned-forks.py",
+      "workingSha256": "00e9c845804b9652597f52bd59714c97176efb42f4e320270b4fc3b36661d1ff",
+      "sourceSha256": "de90af80ac17230ae92536298e1f2e15edabbc601fbcbe4d41ddbf1d056cbec9",
+      "workingCRLF": 506,
+      "sourceCRLF": 0,
+      "equalAfterCRLFNormalization": true,
+      "afterWorkingSha256": "de90af80ac17230ae92536298e1f2e15edabbc601fbcbe4d41ddbf1d056cbec9"
+    }
+  ],
+  "afterMavenStatus": "Not yet executed"
+}

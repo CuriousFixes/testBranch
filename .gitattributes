@@ -5,8 +5,6 @@ docs/evidence/advanced/**/*.properties text eol=lf
 docs/evidence/advanced/**/*.txt text eol=lf
 docs/evidence/advanced/**/*.svg text eol=lf
 docs/evidence/advanced/**/*.png -text
-scripts/verify-scale-results.py text eol=lf
-scripts/summarize-scale-matrix.py text eol=lf
-scripts/plot-scale-results.py text eol=lf
+scripts/*.py text eol=lf
 scripts/observe-adoption-windows.py text eol=lf
 qualification/scale/plotting/requirements.txt text eol=lf

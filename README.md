@@ -2,11 +2,17 @@
 
 **EXPERIMENTAL. Release qualification is currently BLOCKED.** Recovery status,
 verified corrections and remaining gates are in [FINAL_VALIDATION](docs/FINAL_VALIDATION.md).
-No completed preview.2 bundle has been accepted. Artifacts remain unpublished.
+No preview bundle has passed all mandatory release gates. Artifacts remain unpublished.
 
 TestBranch gives cooperating integration-test workers owned PostgreSQL, Kafka and
 standalone Redis resources, with explicit lifecycle tracking and retryable cleanup.
 Java 21, Maven 3.9.16 and a Linux Docker engine are the qualified toolchain.
+
+Workers can share a physical service while keeping separate mutable state. PostgreSQL workers
+receive cloned databases and restricted roles on one owned server. Kafka workers receive distinct
+topics, consumer groups and transactional identities on one owned broker; cooperating clients must
+use the supplied mappings because Kafka ACL enforcement is unsupported. Redis workers receive
+separate standalone containers, so key cleanup cannot erase another worker's state.
 
 ## Build and run the independent example
 
@@ -86,7 +92,9 @@ optional container inspection can remain pending or fail. A release waits at mos
 two seconds for diagnostic completion, then leaves the server task tracked.
 `CoordinatorClient.diagnostics()` reports capture/storage counters. Diagnostic
 limits preserve first/latest information and omitted counts independently of
-resource ownership. Provider-level diagnostic storage remains under audit.
+resource ownership. Provider evidence has separate bounded first/latest storage and optional Docker
+collection. A Windows atomic index-replacement failure remains unresolved; preserve its pending
+files and private failure details rather than deleting them to restart a test.
 
 Private evidence may contain application data. Use the typed, allowlisted export
 for sharing, and retain originals for investigation:
