@@ -63,9 +63,9 @@ class WorkerEnvironmentTest {
                 () -> () -> { if (failing.get()) throw first; }, () -> () -> { if (failing.get()) throw second; }));
         var failure = assertThrows(WorkerEnvironment.WorkerEnvironmentException.class, environment::close);
         assertSame(second, failure.getCause());
-        assertEquals(1, second.getSuppressed().length);
-        assertSame(first, second.getSuppressed()[0]);
-        assertEquals(1, failure.getSuppressed().length);
+        assertEquals(0, second.getSuppressed().length, "Provider-owned exceptions must not be mutated on every retry");
+        assertEquals(2, failure.getSuppressed().length);
+        assertSame(first, failure.getSuppressed()[1], "Every original secondary cause is exposed on the fresh aggregate");
         String unresolved = failure.getSuppressed()[0].getMessage();
         assertTrue(unresolved.contains("provider-0") && unresolved.contains("provider-1"));
         assertFalse(environment.isClosed());

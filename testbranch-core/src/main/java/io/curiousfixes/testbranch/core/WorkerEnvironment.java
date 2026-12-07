@@ -3,6 +3,7 @@ package io.curiousfixes.testbranch.core;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.lang.ref.WeakReference;
 
 /** Resource ledger with serialized reverse-order cleanup and retryable compensation. */
 public final class WorkerEnvironment implements AutoCloseable {
@@ -45,7 +46,7 @@ public final class WorkerEnvironment implements AutoCloseable {
         for (int i = 0; i < ledger.size(); i++) {
             Entry entry = ledger.get(i);
             snapshots.add(new ResourceSnapshot(i, entry.resource.getClass().getName(), entry.state,
-                    entry.attempts, entry.failure));
+                    entry.attempts, entry.lastFailure()));
         }
         return List.copyOf(snapshots);
     }
@@ -57,6 +58,8 @@ public final class WorkerEnvironment implements AutoCloseable {
         closing = true;
         List<String> unresolved = new ArrayList<>();
         Exception first = null;
+        List<Exception> secondary = new ArrayList<>();
+        var observed = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<Exception, Boolean>());
         try {
             for (int i = ledger.size() - 1; i >= 0; i--) {
                 Entry entry = ledger.get(i);
@@ -66,13 +69,15 @@ public final class WorkerEnvironment implements AutoCloseable {
                 try {
                     entry.resource.close();
                     entry.state = ResourceState.RELEASED;
-                    entry.failure = null;
+                    entry.clearFailure();
                 } catch (Exception failure) {
                     // AutoCloseable cannot prove whether a failing close partially succeeded.
                     entry.state = ResourceState.AMBIGUOUS;
-                    entry.failure = failure;
+                    entry.recordFailure(failure);
                     unresolved.add("provider-" + i);
-                    if (first == null) first = failure; else if (first != failure) first.addSuppressed(failure);
+                    if (observed.add(failure)) {
+                        if (first == null) first = failure; else secondary.add(failure);
+                    }
                 }
             }
             closed = unresolved.isEmpty();
@@ -80,20 +85,52 @@ public final class WorkerEnvironment implements AutoCloseable {
                 WorkerEnvironmentException failure = new WorkerEnvironmentException(
                         "Environment cleanup remains pending; retry environment.close().", first, this);
                 failure.addSuppressed(new UnresolvedResourcesException(unresolved));
+                // Aggregate on our fresh wrapper. Never append each retry's exceptions to an object owned by a provider.
+                for (Exception cause : secondary) failure.addSuppressed(cause);
                 throw failure;
             }
         } finally { closing = false; }
     }
 
     public enum ResourceState { ACTIVE, RELEASED, CLEANUP_PENDING, AMBIGUOUS }
+    /** The caller may retain this returned snapshot. The ledger itself only weakly references original failures.
+     * If the caller/provider no longer holds the original, lastFailure is a detached bounded type summary.
+     */
     public record ResourceSnapshot(int index, String resourceType, ResourceState state,
                                    int cleanupAttempts, Throwable lastFailure) { }
     private static final class Entry {
         final AutoCloseable resource;
         ResourceState state = ResourceState.ACTIVE;
         int attempts;
-        Throwable failure;
+        WeakReference<Throwable> failure;
+        String firstFailureType, latestFailureType;
+        long failureCount;
         Entry(AutoCloseable resource) { this.resource = resource; }
+        void recordFailure(Throwable original) {
+            String type = original.getClass().getName();
+            latestFailureType = type.substring(0, Math.min(256, type.length()));
+            if (firstFailureType == null) firstFailureType = latestFailureType;
+            if (failureCount != Long.MAX_VALUE) failureCount++;
+            failure = new WeakReference<>(original);
+        }
+        Throwable lastFailure() {
+            if (failure == null) return null;
+            Throwable original = failure.get();
+            return original != null ? original : new DetachedCleanupFailure(firstFailureType, latestFailureType, failureCount);
+        }
+        void clearFailure() { failure = null; firstFailureType = null; latestFailureType = null; failureCount = 0; }
+    }
+    /** Bounded diagnostic fallback, with no original Throwable, message, stack or suppressed graph. */
+    public static final class DetachedCleanupFailure extends Exception {
+        private final String firstFailureType, latestFailureType;
+        private final long failureCount;
+        private DetachedCleanupFailure(String first, String latest, long count) {
+            super("Cleanup failure type: " + latest + "; first type: " + first + "; attempts with failure: " + count, null, false, false);
+            firstFailureType = first; latestFailureType = latest; failureCount = count;
+        }
+        public String firstFailureType() { return firstFailureType; }
+        public String latestFailureType() { return latestFailureType; }
+        public long failureCount() { return failureCount; }
     }
     public static final class WorkerEnvironmentException extends Exception {
         private final WorkerEnvironment environment;
