@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "scope": "Versioned functional-fork qualification tooling; Linux matrix not yet executed",
+  "unitControls": {
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": true
+  },
+  "optimizedPython": true,
+  "actualArtifactInspection": {
+    "sourceCommit": "ae817484c1031df77b105de0b8e910def3291d4d",
+    "version": "0.1.0-audit.ae817484c103",
+    "files": 33,
+    "checks": [
+      "size and SHA-256",
+      "fixed coordinate/path inventory",
+      "no candidate SNAPSHOT dependencies",
+      "expected API bytecode with class header",
+      "expected API source",
+      "expected API Javadoc"
+    ]
+  },
+  "sourceSemantics": [
+    "Both plugin fork count and system-property witness are parameterized and independently parsed.",
+    "All inherited business assertions remain unchanged. Eight-fork variant adds explicitly recorded inherited classes, making 17 tests instead of9.",
+    "Host and engine guards cannot be bypassed by Python optimization.",
+    "Consumer dependency cache excludes all io/curiousfixes paths.",
+    "Observer never deletes infrastructure; only recorded owned resources are checked for absence.",
+    "Launcher timeout remains incomplete with retained launch/witness information; no pretend child cancellation."
+  ],
+  "matrixStatus": "PENDING CI; no 2/4/8-fork pass claimed",
+  "checksumProvenance": {
+    "url": "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.tar.gz.sha512",
+    "sha512": "831a8591fe20c8243b1dbe7d71e3244f31d1665b0804b2e825e38cbbe5ce0cafb8338851f90780735568773e0a6cd07bbec107cda0b896b008b861075358b6f6"
+  },
+  "localContractLogSha256": "34dd21a703a2995e2f1e332c5ee40d18067962b962d91f72a167c6c26db6c67b"
+}

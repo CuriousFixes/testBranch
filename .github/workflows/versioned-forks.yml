@@ -1,0 +1,117 @@
+name: Versioned Spring fork qualification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/versioned-forks.yml'
+      - 'scripts/qualify-versioned-forks.py'
+      - 'scripts/tests/test_versioned_probe_contract.py'
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verify manifest and guard negative controls, including optimized Python
+        run: |
+          python3 -I -W error::ResourceWarning scripts/tests/test_versioned_probe_contract.py
+          python3 -I scripts/verify-test-counts.py target/versioned-probe-contract-tests.json --expected-tests 10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: versioned-probe-contract
+          path: target/versioned-probe-contract-tests.json
+          if-no-files-found: error
+  forks:
+    needs: contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        forks: [1, 2, 4, 8]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Install checksum-pinned Maven 3.9.16
+        run: |
+          mkdir -p .audit/tools
+          curl --fail --location --retry 0 https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.tar.gz -o .audit/tools/maven.tar.gz
+          printf '%s  %s\n' '831a8591fe20c8243b1dbe7d71e3244f31d1665b0804b2e825e38cbbe5ce0cafb8338851f90780735568773e0a6cd07bbec107cda0b896b008b861075358b6f6' '.audit/tools/maven.tar.gz' | sha512sum --check -
+          tar -xzf .audit/tools/maven.tar.gz -C .audit/tools
+          echo "$GITHUB_WORKSPACE/.audit/tools/apache-maven-3.9.16/bin" >> "$GITHUB_PATH"
+      - name: Record actual tools
+        run: |
+          java -version
+          mvn -version
+          docker version
+      - name: Prepare 33 exact unpublished audit artifacts in isolated repositories
+        run: python3 -I scripts/qualify-versioned-forks.py prepare --source "$GITHUB_SHA" --destination .audit/versioned-forks
+      - name: First bounded actual-fork experiment
+        env:
+          FORKS: ${{ matrix.forks }}
+        run: python3 -I scripts/qualify-versioned-forks.py run --experiment .audit/versioned-forks --forks "$FORKS" --attempt 1
+      - name: Second bounded actual-fork experiment
+        env:
+          FORKS: ${{ matrix.forks }}
+        run: python3 -I scripts/qualify-versioned-forks.py run --experiment .audit/versioned-forks --forks "$FORKS" --attempt 2
+      - name: Require complete actual executions, unchanged artifacts and exact cleanup
+        env:
+          FORKS: ${{ matrix.forks }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          forks = int(os.environ['FORKS'])
+          for attempt in (1, 2):
+              path = Path(f'.audit/versioned-forks/probe-forks{forks}-attempt{attempt}/result.json')
+              value = json.loads(path.read_text())
+              if value.get('status') != 'PASSED' or value.get('completed') is not True:
+                  raise SystemExit('Incomplete fork experiment')
+              expected = 17 if forks == 8 else 9
+              if value.get('junit') != dict(tests=expected, failures=0, errors=0, skipped=0):
+                  raise SystemExit('Missing/incorrect executed test counts')
+              if value.get('actualForksPerPhase') != forks:
+                  raise SystemExit('Fork count was not demonstrated')
+              for key in ('exactContainersAbsent', 'exactVolumesAbsent', 'artifactsUnchanged', 'observerStopped'):
+                  if value.get(key) is not True:
+                      raise SystemExit('Ownership, artifact or observer verification failed')
+              if value.get('observerErrors') != []:
+                  raise SystemExit('Observer error cannot be ignored')
+          PY
+      - name: Stage only selected evidence, never generated repositories or private discovery files
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          base = Path('.audit/versioned-forks')
+          destination = Path('target/versioned-fork-evidence')
+          destination.mkdir(parents=True, exist_ok=True)
+          for name in ('experiment.json', 'artifact-build.log', 'validated-setup.json'):
+              source = base / name
+              if source.is_file(): shutil.copyfile(source, destination / name)
+          for attempt in base.glob('probe-forks*-attempt*'):
+              if not attempt.is_dir(): continue
+              out = destination / attempt.name
+              out.mkdir()
+              for name in ('result.json', 'maven.log', 'container-observation.json', 'pre-teardown-snapshots.json', 'events-stderr.log'):
+                  source = attempt / name
+                  if source.is_file(): shutil.copyfile(source, out / name)
+              for relative in ('target/surefire-reports', 'target/failsafe-reports', 'target/evidence', 'target/testbranch-results'):
+                  source = attempt / 'project' / relative
+                  if source.is_dir(): shutil.copytree(source, out / relative)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: versioned-spring-forks-${{ matrix.forks }}
+          path: target/versioned-fork-evidence/
+          if-no-files-found: error
