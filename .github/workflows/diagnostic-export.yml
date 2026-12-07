@@ -21,10 +21,13 @@ jobs:
         run: python3 -I -W error::ResourceWarning scripts/tests/test_diagnostic_export.py
       - name: Reject corrupted, missing and nonexecuted root JUnit reports
         run: python3 -I -W error::ResourceWarning scripts/tests/test_report_contract.py
+      - name: Reject false consumer success under optimized Python
+        run: python3 -I -O -W error::ResourceWarning scripts/tests/test_reference_verifier_contract.py
       - name: Require actual test execution and successful counts
         run: |
           python3 -I scripts/verify-test-counts.py target/diagnostic-export-tests.json --expected-tests 21
           python3 -I scripts/verify-test-counts.py target/report-contract-tests.json --expected-tests 12
+          python3 -I scripts/verify-test-counts.py target/reference-verifier-contract-tests.json --expected-tests 11
           python3 -I -O - <<'PY'
           import importlib.util
           from pathlib import Path
@@ -49,6 +52,7 @@ jobs:
           path: |
             target/diagnostic-export-tests.json
             target/report-contract-tests.json
+            target/reference-verifier-contract-tests.json
             target/empty-release-diagnostics.json
             testbranch-core/target/surefire-reports/
             testbranch-coordinator/target/surefire-reports/
