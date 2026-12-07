@@ -25,12 +25,15 @@ jobs:
         run: python3 -I -O -W error::ResourceWarning scripts/tests/test_reference_verifier_contract.py
       - name: Reject corrupt or mismatched preview artifacts without inferring consumer success
         run: python3 -I -O -W error::ResourceWarning scripts/tests/test_preview_artifact_contract.py
+      - name: Reject premature completion and preserve failed bundle attempts
+        run: python3 -I -O -W error::ResourceWarning scripts/tests/test_preview_finalization.py
       - name: Require actual test execution and successful counts
         run: |
           python3 -I scripts/verify-test-counts.py target/diagnostic-export-tests.json --expected-tests 21
           python3 -I scripts/verify-test-counts.py target/report-contract-tests.json --expected-tests 12
           python3 -I scripts/verify-test-counts.py target/reference-verifier-contract-tests.json --expected-tests 11
           python3 -I scripts/verify-test-counts.py target/preview-artifact-contract-tests.json --expected-tests 10
+          python3 -I scripts/verify-test-counts.py target/preview-finalization-tests.json --expected-tests 8
           python3 -I -O - <<'PY'
           import importlib.util
           from pathlib import Path
@@ -57,6 +60,7 @@ jobs:
             target/report-contract-tests.json
             target/reference-verifier-contract-tests.json
             target/preview-artifact-contract-tests.json
+            target/preview-finalization-tests.json
             target/empty-release-diagnostics.json
             testbranch-core/target/surefire-reports/
             testbranch-coordinator/target/surefire-reports/

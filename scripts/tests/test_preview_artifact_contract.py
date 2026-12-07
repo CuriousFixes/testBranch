@@ -52,6 +52,9 @@ class PreviewArtifactTests(unittest.TestCase):
         for key,value in [('sha256','b'*64),('bytes',True),('bytes',0),('bytes',99)]:
             changed=copy.deepcopy(self.manifest);changed['artifacts'][0][key]=value
             with self.assertRaises(ValueError):contract.validate_repository(self.repo,changed)
+        changed=copy.deepcopy(self.manifest)
+        next(row for row in changed['artifacts'] if row['coordinates']['classifier']=='sources')['archive']['entryCount']=True
+        with self.assertRaises(ValueError):contract.validate_repository(self.repo,changed)
 
     def test_coordinate_and_source_mismatch_fail(self):
         for key,value in [('sourceCommit','b'*40),('coordinates',dict(groupId='wrong'))]:
