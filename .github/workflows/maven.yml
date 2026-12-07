@@ -21,6 +21,11 @@ jobs:
         run: mvn --batch-mode --no-transfer-progress clean verify
       - name: Require complete reactor reports without skipped tests
         run: python3 scripts/summarize-test-reports.py
+      - name: Verify exited-owner and live-worker identity decisions
+        if: always()
+        run: |
+          python3 -I -O scripts/tests/test_guardian_process_contract.py --groovy-jar "$HOME/.m2/repository/org/apache/groovy/groovy/4.0.27/groovy-4.0.27.jar"
+          python3 -I scripts/verify-test-counts.py target/guardian-process-contract-tests.json --expected-tests 7
       - name: Retain allowlisted release failure evidence
         if: always()
         run: python3 -I scripts/verify-release-diagnostics.py --output target/release-diagnostics.json
@@ -30,6 +35,8 @@ jobs:
           name: qualification-reports
           path: |
             target/release-diagnostics.json
+            target/guardian-process-contract-tests.json
+            target/guardian-process-controls/
             */target/surefire-reports/
             */target/failsafe-reports/
             testbranch-maven-extension/target/invoker-reports/
@@ -37,6 +44,9 @@ jobs:
             testbranch-maven-extension/target/it/*/target/evidence/
             testbranch-maven-extension/target/it/*/target/testbranch-results/
             testbranch-maven-extension/target/it/*/target/guardian-cleanup.txt
+            testbranch-maven-extension/target/it/*/target/guardian-ownership.json
+            testbranch-maven-extension/target/it/*/target/killed-owner.properties
+            testbranch-maven-extension/target/it/*/target/guardian-process-observation.json
             testbranch-coordinator/target/fault-evidence/**/result.properties
             testbranch-coordinator/target/fault-evidence/**/*.log
           if-no-files-found: error

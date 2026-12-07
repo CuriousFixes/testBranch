@@ -7,10 +7,32 @@ def expectedParent=new File(System.getProperty("user.home"),".testbranch/coordin
 assert run.parentFile==expectedParent && run.name.startsWith("run-")
 assert new File(run,"owner.json").isFile(): "Missing owned infrastructure ledger"
 def ownerProcess=ProcessHandle.of(owner.ownerPid.toLong())
+def observation=[javaVersion:System.getProperty("java.version"),os:System.getProperty("os.name"),workers:[]]
+def observeProcess={pid,handle->
+ def row=[pid:pid,present:handle.isPresent()]
+ if(handle.isPresent()) {
+  row.alive=handle.get().isAlive()
+  row.startMillis=handle.get().info().startInstant().map{it.toEpochMilli()}.orElse(null)
+ }
+ def stat=new File("/proc/${pid}/stat")
+ if(stat.isFile()) {
+  try {
+   if(stat.length()>4096) throw new IOException("Oversized process observation")
+   def text=stat.text
+   if(text.length()>4096) throw new IOException("Oversized process observation")
+   def fields=text.substring(text.lastIndexOf(')')+2).split(' ')
+   row.linuxState=fields[0];row.parentPid=fields[1];row.startTicks=fields[19]
+  } catch(Exception unavailable) {row.observationFailureType=unavailable.class.name}
+ }
+ row
+}
+def saveObservation={new File(basedir,"target/guardian-process-observation.json").text=groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(observation))}
+observation.owner=observeProcess(owner.ownerPid.toLong(),ownerProcess);saveObservation()
 if(ownerProcess.isPresent()) {
- assert ownerProcess.get().info().startInstant().isPresent(): "Cannot verify recorded owner process identity"
- assert ownerProcess.get().info().startInstant().get().toEpochMilli()==owner.ownerStartMillis.toLong(): "Owner PID was reused"
  assert !ownerProcess.get().isAlive(): "Coordinator owner survived forced termination"
+ // Exited handles may lose metadata. No process action is taken against an exited handle.
+ def started=ownerProcess.get().info().startInstant()
+ if(started.isPresent()) assert started.get().toEpochMilli()==owner.ownerStartMillis.toLong(): "Owner PID was reused"
 }
 assert !(new File(basedir,"target/testbranch-results").listFiles()?:[]): "Forced owner reported successful automatic cleanup"
 def snapshot=new groovy.json.JsonSlurper().parse(new File(basedir,"target/guardian-ownership.json"))
@@ -26,10 +48,14 @@ def evidence=new File(basedir,"target/evidence/surefire")
  long pid=worker.pid.toLong()
  assert pid!=ProcessHandle.current().pid() && pid!=owner.ownerPid.toLong()
  ProcessHandle.of(pid).ifPresent{handle->
-  assert handle.info().startInstant().isPresent()
-  assert handle.info().startInstant().get().toEpochMilli()==worker.processStartMillis.toLong(): "Recorded worker PID was reused"
-  handle.destroyForcibly()
-  assert !handle.onExit().get(10,java.util.concurrent.TimeUnit.SECONDS).isAlive(): "Recorded worker survived termination"
+  observation.workers.add(observeProcess(pid,Optional.of(handle)));saveObservation()
+  if(handle.isAlive()) {
+   def started=handle.info().startInstant()
+   assert started.isPresent(): "Cannot verify a live worker identity; termination refused"
+   assert started.get().toEpochMilli()==worker.processStartMillis.toLong(): "Recorded worker PID was reused"
+   handle.destroyForcibly()
+   assert !handle.onExit().get(10,java.util.concurrent.TimeUnit.SECONDS).isAlive(): "Recorded worker survived termination"
+  }
  }
 }
 // API NotFound is verified absence. Transport/authorization failures are errors and retain the ledger.

@@ -132,3 +132,14 @@ Both new-source failures and the baseline failure are retained without retries o
 Maven CI [47893905987](https://github.com/CuriousFixes/testBranch/actions/runs/47893905987)
 also failed the forced-owner Invoker check on unavailable process-start metadata; it is not a full-reactor
 pass. Final release acceptance remains **BLOCKED**.
+
+
+The forced-owner harness now checks that the owner is no longer alive before examining optional
+post-exit start metadata. A live owner still fails qualification. Worker termination still requires an
+available, matching start identity; exited workers need no termination. Seven executed Groovy controls
+cover missing and mismatched identities and verify that only a matching live worker receives a stop.
+The original guard rejects the controlled exited/missing-metadata case. This establishes the harness
+mechanism, while the historical handle's live/zombie state remains unknown. Future failures retain
+selected process state, the exact ownership snapshot and the killed-owner marker before assertions.
+[Process-guard evidence](evidence/guardian-process-guard.json) keeps actual Invoker execution separate
+from these controlled decisions. A full corrected scenario remains pending CI.

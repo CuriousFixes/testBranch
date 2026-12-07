@@ -1,0 +1,20 @@
+{
+  "classification": "Invoker process-guard correction; actual forced-owner scenario pending",
+  "failedRun": "https://github.com/CuriousFixes/testBranch/actions/runs/47893905987",
+  "failedSource": "515cccfa20e0de9ce59004775ca1bc51f300bc40",
+  "beforeControl": {
+    "kind": "Actual original Groovy guard with a controlled exited handle and unavailable start metadata; not an OS-level historical cause attribution",
+    "exitCode": 1,
+    "logSha256": "6d72bc9324f33b905c57fcb28efbdce1e68ab31796e2ca5b628b975566027c0a"
+  },
+  "afterControls": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": true
+  },
+  "afterLogSha256": "2e82b0431088f8e3ee1da606aba78ff68f268c7370bd8008acccf7b23d7b5822",
+  "safety": "No live process is terminated unless its recorded start identity matches. Docker cleanup still verifies immutable ID/image/creation/session/daemon binding.",
+  "remainingUncertainty": "Historical failed handle live/zombie state was not uploaded; new observations retain it before assertions."
+}
