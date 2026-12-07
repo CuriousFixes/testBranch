@@ -43,7 +43,7 @@ def private_directory(path):
 
 
 def artifact_paths(version):
-    require(re.fullmatch(r"0\.1\.0-audit\.[a-f0-9]{12}", version) is not None)
+    require(re.fullmatch(r"0\.1\.0-(?:audit\.[a-f0-9]{12}|preview\.[1-9][0-9]{0,5})", version) is not None)
     result = []
     for name in ("testbranch-parent",) + tuple("testbranch-" + value for value in LIBRARIES):
         suffixes = (".pom",) if name == "testbranch-parent" else (".pom", ".jar", "-sources.jar", "-javadoc.jar")
@@ -54,7 +54,10 @@ def artifact_paths(version):
 def verify_inventory(repository, manifest):
     require(type(manifest) is dict and type(manifest.get("sourceCommit")) is str)
     require(re.fullmatch(r"[a-f0-9]{40}", manifest["sourceCommit"]) is not None)
-    require(manifest["version"] == "0.1.0-audit." + manifest["sourceCommit"][:12])
+    if manifest["version"].startswith("0.1.0-audit."):
+        require(manifest["version"] == "0.1.0-audit." + manifest["sourceCommit"][:12])
+    else:
+        require(re.fullmatch(r"0\.1\.0-preview\.[1-9][0-9]{0,5}",manifest["version"]) is not None)
     rows = manifest["artifacts"]
     require(type(rows) is list and len(rows) == 33)
     require({row["path"] for row in rows} == set(artifact_paths(manifest["version"])))

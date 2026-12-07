@@ -52,6 +52,14 @@ class ProbeContractTests(unittest.TestCase):
     def test_valid_structural_inventory(self):
         self.assertEqual(33, len(self.manifest["artifacts"]))
         probe.verify_inventory(self.repo, self.manifest)
+        preview = copy.deepcopy(self.manifest); preview['version'] = '0.1.0-preview.3'
+        for row in preview['artifacts']:
+            original = self.repo / row['path']; row['path'] = row['path'].replace(self.manifest['version'], preview['version'])
+            target = self.repo / row['path']; target.parent.mkdir(parents=True, exist_ok=True)
+            data = original.read_bytes()
+            if original.suffix == '.pom': data = data.replace(self.manifest['version'].encode(), preview['version'].encode())
+            target.write_bytes(data); row.update(bytes=target.stat().st_size, sha256=probe.digest(target))
+        probe.verify_inventory(self.repo, preview)
 
     def test_corrupted_hash_and_size_are_rejected(self):
         for key, value in (("bytes", True), ("bytes", 0), ("bytes", 99), ("sha256", "b" * 64), ("sha256", "malformed")):
