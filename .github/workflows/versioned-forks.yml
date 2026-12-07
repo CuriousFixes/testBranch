@@ -1,6 +1,11 @@
 name: Versioned Spring fork qualification
 on:
   workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Optional full immutable source commit to qualify
+        required: false
+        default: ''
   push:
     branches: [main]
     paths:
@@ -22,6 +27,19 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha || github.sha }}
+      - name: Require the requested immutable checkout
+        env:
+          REQUESTED_SOURCE: ${{ inputs.source_sha }}
+        run: |
+          python3 -I - <<'PY'
+          import os,re,subprocess
+          requested=os.environ.get('REQUESTED_SOURCE','')
+          actual=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          if requested and (re.fullmatch('[a-f0-9]{40}',requested) is None or requested!=actual):raise SystemExit('Requested immutable source was not checked out')
+          print('Qualified source:',actual)
+          PY
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -50,6 +68,8 @@ jobs:
         forks: [1, 2, 4, 8]
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source_sha || github.sha }}
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -68,7 +88,7 @@ jobs:
           mvn -version
           docker version
       - name: Prepare 33 exact unpublished audit artifacts in isolated repositories
-        run: python3 -I scripts/qualify-versioned-forks.py prepare --source "$GITHUB_SHA" --destination .audit/versioned-forks
+        run: python3 -I scripts/qualify-versioned-forks.py prepare --source HEAD --destination .audit/versioned-forks
       - name: First bounded actual-fork experiment
         env:
           FORKS: ${{ matrix.forks }}
