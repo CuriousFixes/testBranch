@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "auditedHandoffCommit": "de47012e21ab9095482a56d70ec9623607b4933b",
+  "previousCheckpoint": "f1453770e0f8e129e699eea93e437676293c6f63",
+  "directDiagnosticMethodCounts": {
+    "f1453770e0f8e129e699eea93e437676293c6f63": {
+      "directTestMethods": 3,
+      "sourceSha256": "a46a9b97d9c7b6f625fc6b5b9c608640cb7c62ad62c62c829265dd853b96db95"
+    },
+    "de47012e21ab9095482a56d70ec9623607b4933b": {
+      "directTestMethods": 10,
+      "sourceSha256": "a75bf8824cbab7313578a728fb41483715e0156957c855f1b0f327912d170c18"
+    }
+  },
+  "ledger": [
+    {
+      "claim": "Completed preview.2 bundle with qualified artifact byte table",
+      "actual": "Two preserved candidate manifests explicitly incomplete, empty artifacts and transforms",
+      "status": "WITHDRAWN; final source-exact bundle remains required"
+    },
+    {
+      "claim": "69 Windows reactor tests qualified final source",
+      "actual": "No accepted root XML derivation for that table; direct diagnostic test population changed between f145377 and de47012",
+      "status": "WITHDRAWN; fresh exact-source XML required"
+    },
+    {
+      "claim": "SSL response decimal 78 equals 0x78",
+      "actual": "Decimal 78 is 0x4e (ASCII N)",
+      "status": "CORRECTED notation; original historical byte-5 event remains unresolved"
+    },
+    {
+      "claim": "0.85 seconds overhead per physical PostgreSQL connection",
+      "actual": "No retained phase measurements support per-connection attribution",
+      "status": "WITHDRAWN; focused measurements pending"
+    },
+    {
+      "claim": "examples/full-stack-spring is upstream Petclinic",
+      "actual": "Repository has an internal combined-provider fixture; genuine pinned upstream adapters are separate",
+      "status": "CORRECTED; final-artifact upstream reproductions pending"
+    },
+    {
+      "claim": "Client timeout proves synchronous Docker/filesystem work cannot stall lifecycle",
+      "actual": "Client cancellation does not establish server progress; optional diagnostics moved off lifecycle monitor with observable pending work",
+      "status": "CORRECTED for optional coordinator diagnostics; provider/manifest I/O remains under audit"
+    },
+    {
+      "claim": "Eight-provider/library artifacts include empty integration module and example as release deliverables",
+      "actual": "Preparation source selects eight library binary/source/Javadoc sets plus nine POMs (33 files), not empty qualification modules",
+      "status": "Old byte table WITHDRAWN; exact final inventory still required"
+    }
+  ],
+  "priorClaimsRetained": "Original de47012 documentation remains in normal Git history; generated source/evidence also preserved locally.",
+  "scope": "Documentation reconciliation; no new runtime, benchmark or security results asserted"
+}

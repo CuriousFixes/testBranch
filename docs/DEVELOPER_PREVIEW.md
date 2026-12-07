@@ -1,5 +1,7 @@
 # Unpublished developer preview
 
+> Recovery notice: release qualification is BLOCKED. Historical results and preview commands below are not acceptance evidence for the current source. See [FINAL_VALIDATION](FINAL_VALIDATION.md) and [RELIABILITY_CLOSURE](RELIABILITY_CLOSURE.md).
+
 Classification: **EXPERIMENTAL**. Intended for manual maintainer testing.
 The earlier unpublished preview.1 is superseded by the anonymous-volume cleanup
 correction. Historical control/release incidents and an acquisition timeout remain

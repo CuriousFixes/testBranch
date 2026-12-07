@@ -1,5 +1,7 @@
 # Known limitations
 
+> Recovery notice: release qualification is BLOCKED. Historical results and preview commands below are not acceptance evidence for the current source. See [FINAL_VALIDATION](FINAL_VALIDATION.md) and [RELIABILITY_CLOSURE](RELIABILITY_CLOSURE.md).
+
 Classification: **EXPERIMENTAL**, not a production release candidate.
 
 ## Ownership and trust

@@ -1,5 +1,7 @@
 # Advanced adversarial qualification
 
+> Recovery notice: release qualification is BLOCKED. Historical results and preview commands below are not acceptance evidence for the current source. See [FINAL_VALIDATION](FINAL_VALIDATION.md) and [RELIABILITY_CLOSURE](RELIABILITY_CLOSURE.md).
+
 Classification: **EXPERIMENTAL**. Bounded qualification completed December 5, 2026; failed and incomplete attempts remain part of this report.
 
 This is the historical qualification record for the sources pinned below.
