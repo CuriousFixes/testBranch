@@ -11,6 +11,9 @@ import java.util.*;
  * Callers must supply only selected infrastructure metadata and still preserve their original resource exception.
  */
 public final class DiagnosticEvidence {
+    /** Optional collector must retain only a client and immutable configuration, never a manager, resource or Throwable. */
+    @FunctionalInterface public interface Enricher { Map<String, String> collect(String containerId) throws Exception; }
+    record Enrichment(Properties index, String logs) { }
     private static final java.util.concurrent.Semaphore CAPTURE = new java.util.concurrent.Semaphore(1);
     private static final java.util.concurrent.atomic.AtomicLong BUSY = new java.util.concurrent.atomic.AtomicLong();
     private static final ProviderDiagnosticStore STORE = new ProviderDiagnosticStore(
@@ -19,7 +22,7 @@ public final class DiagnosticEvidence {
             "publishedPorts", "issuedHost", "issuedPort", "expectedStartedAt", "localSocket", "remoteSocket", "channelId",
             "firstInboundByte", "observedAt", "SSLRequest.responseByte", "SSLRequest.observedAt", "GSSENCRequest.responseByte",
             "GSSENCRequest.observedAt", "fixtureServerPort", "fixtureClientSocket", "controlPort", "expectedRedisRunId",
-            "actualRedisRunId", "expectedPostgresSystemId", "actualPostgresSystemId");
+            "actualRedisRunId", "expectedPostgresSystemId", "actualPostgresSystemId", "metadataSource");
     private static final Set<String> PAYLOAD_FIELDS = Set.of("serverLogs", "firstInboundHex");
     public static <K, B> String formatBindings(Map<K, B[]> bindings, java.util.function.Function<B, String> format) {
         var selected = new TreeMap<String, List<String>>();
@@ -29,11 +32,15 @@ public final class DiagnosticEvidence {
     }
     public static Path write(String provider, Throwable cause, Map<String, String> metadata,
                              Collection<String> secrets) throws IOException {
+        return write(provider, cause, metadata, secrets, null);
+    }
+    public static Path write(String provider, Throwable cause, Map<String, String> metadata,
+                             Collection<String> secrets, Enricher enricher) throws IOException {
         if (!CAPTURE.tryAcquire()) {
             BUSY.updateAndGet(n -> n == Long.MAX_VALUE ? n : n + 1);
             throw new IOException("Provider diagnostic capture busy; original resource failure remains authoritative");
         }
-        try { return captured(provider, cause, metadata, secrets); }
+        try { return captured(provider, cause, metadata, secrets, enricher); }
         catch (Error unavailable) {
             String type = unavailable.getClass().getName();
             throw new IOException("Provider diagnostic unavailable; causeType=" + type.substring(0, Math.min(256, type.length())));
@@ -46,7 +53,7 @@ public final class DiagnosticEvidence {
         result.put("busyCaptures", BUSY.get()); result.put("activeCaptures", 1 - CAPTURE.availablePermits()); return Map.copyOf(result);
     }
     private static Path captured(String provider, Throwable cause, Map<String, String> metadata,
-                             Collection<String> secrets) throws IOException {
+                             Collection<String> secrets, Enricher enricher) throws IOException {
         if (!provider.matches("[a-z-]{1,32}")) throw new IllegalArgumentException("Invalid diagnostic category.");
         List<String> context = boundedSecrets(secrets);
         var values = new Properties();
@@ -94,12 +101,35 @@ public final class DiagnosticEvidence {
         // Keep arbitrary provider/application text out of the shareable infrastructure index.
         // Both files remain owner-private; the exception payload still requires review before sharing.
         values.setProperty("exceptionFile", "exception.log");
-        try {
-            values.setProperty("exceptionSha256", java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
-                    .digest(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8))));
-        } catch (java.security.NoSuchAlgorithmException impossible) { throw new AssertionError(impossible); }
-        return STORE.write(provider, new ProviderDiagnosticStore.Data(payload, values));
+        values.setProperty("exceptionSha256", sha256(payload));
+        return STORE.write(provider, new ProviderDiagnosticStore.Data(payload, values, enricher));
     }
+
+    static String sha256(String value) {
+        try { return HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
+                .digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8))); }
+        catch (java.security.NoSuchAlgorithmException impossible) { throw new AssertionError(impossible); }
+    }
+    static Enrichment enrichment(Map<String, String> metadata) throws IOException {
+        var values = new Properties(); String logs = null; int fields = 0, remaining = 4096;
+        for (var entry : metadata.entrySet()) {
+            if (++fields > 32) throw new IOException("Optional provider metadata field limit exceeded");
+            String key = entry.getKey(), value = entry.getValue();
+            if (value == null) value = "[UNAVAILABLE]";
+            if (key.equals("serverLogs")) {
+                String selected = redact(value.substring(0, Math.min(value.length(), 16384)), List.of());
+                byte[] bytes = selected.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                logs = bytes.length <= MAX_OPTIONAL_LOG_BYTES ? selected : new String(bytes, 0, MAX_OPTIONAL_LOG_BYTES - 128, java.nio.charset.StandardCharsets.UTF_8) + "\n[TRUNCATED]\n";
+            } else {
+                if (!METADATA_FIELDS.contains(key)) throw new IOException("Unapproved optional provider metadata field");
+                String selected = redact(value.substring(0, Math.min(value.length(), 1024)), List.of());
+                int retained = Math.min(remaining, selected.length()); remaining -= retained;
+                values.setProperty("enriched." + key, selected.substring(0, retained));
+            }
+        }
+        return new Enrichment(values, logs);
+    }
+    private static final int MAX_OPTIONAL_LOG_BYTES = ProviderDiagnosticStore.MAX_LOG_BYTES - 256;
 
     private static List<String> boundedSecrets(Collection<String> secrets) {
         if (secrets == null) return null;

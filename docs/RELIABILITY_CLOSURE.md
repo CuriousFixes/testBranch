@@ -103,3 +103,32 @@ remain open. Redis Cluster, Kafka ACL enforcement, Maven 4, cross-host coordinat
 and automatic orphan deletion remain outside scope. Manual recovery requires
 immutable identities and verified ownership. Maven Central and GitHub release
 publication remain unauthorized.
+
+## Optional provider diagnostics correction checkpoint
+
+The [controlled Linux before experiment](https://github.com/CuriousFixes/testBranch/actions/runs/47898368650)
+injected the unchanged owned-Redis regression into source `515cccfa20e0de9ce59004775ca1bc51f300bc40`.
+Blocking optional Docker log collection caused the expected five-second acquisition-progress
+`TimeoutException`. The runner independently verified absence of the exact container and anonymous
+volume after the fixture released its gate. This expected-negative execution is not a passing library test
+and does not establish the cause of historical protocol or acquisition incidents.
+
+The current correction publishes protected exception/protocol evidence before optional Docker I/O.
+A separate single collector has a coalescing queue capped at 32; original writes use their own writer.
+Startup Docker snapshots are explicitly labeled. Optional results have timestamps, bounded failure types
+and observable pending/omitted/failed states. Slot handles prevent a stale result from replacing newer
+reports. Optional log tails are separate, private, bounded and hashed. Up to 66 retained tasks and a
+13.5 MiB per-JVM disk reservation include the collector, alternating slots and fixed pending files.
+There is no claim of a hard deadline for arbitrary Docker calls or filesystem operations.
+
+Thirteen selected core tests pass, including blocked collection, failed enrichment publication and stale
+results. PostgreSQL/Redis sources and the unchanged Redis regression compile. The after-correction
+container execution remains pending Linux CI; Windows was refused before launch by the resource guard.
+[Machine-readable checkpoint](evidence/provider-optional-diagnostics.json) records hashes and limits.
+
+A separate Windows 500-write test failed with `AccessDeniedException` during atomic index replacement.
+The same unchanged test also fails against frozen source `515cccfa`; its cause remains unresolved.
+Both new-source failures and the baseline failure are retained without retries or discarded pending files.
+Maven CI [47893905987](https://github.com/CuriousFixes/testBranch/actions/runs/47893905987)
+also failed the forced-owner Invoker check on unavailable process-start metadata; it is not a full-reactor
+pass. Final release acceptance remains **BLOCKED**.

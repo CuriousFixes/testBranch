@@ -1,0 +1,72 @@
+{
+  "classification": "Correction checkpoint; final release remains BLOCKED",
+  "before": {
+    "sourceCommit": "515cccfa20e0de9ce59004775ca1bc51f300bc40",
+    "classification": "EXPECTED_BEFORE_FAILURE experiment; not a library qualification pass",
+    "completed": true,
+    "hostFreeBytes": 15533813760,
+    "requiredHostBytes": 1476395008,
+    "daemonId": "5e6d5f43-d65b-4607-ab1a-5e3524e9d4fe",
+    "fixtureSha256": "3532331e3f9c8dce869ec37cb6038b6c3fe4e1d3be3cc4d8e2e3db5eba588bf7",
+    "launcherPid": 2253,
+    "status": "EXPECTED_BEFORE_FAILURE_REPRODUCED",
+    "mavenExitCode": 1,
+    "expectedJUnitErrors": 1,
+    "ordinaryQualifiedTests": 0,
+    "exactCleanupVerified": true,
+    "containerId": "679ba2c727d50c729d3f5f811250be5e15ea82bada4d4d741dd1eb826ba50448",
+    "imageId": "sha256:8313bf4c981b0c3ba1f158d0c6180247c88850ff2b7597a6008bb703fafb09ae",
+    "reportSha256": "8483e799a734c3435415d2e63568752aa1a757d07b3fde214456928e14c5d3f9"
+  },
+  "beforeWorkflow": "https://github.com/CuriousFixes/testBranch/actions/runs/47898368650",
+  "unitReports": [
+    {
+      "suite": "DiagnosticEvidenceTest",
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "reportSha256": "85ddf80729ba73d4517353ff3f3a935f75572a479d9403ee9948758ea91837bb"
+    },
+    {
+      "suite": "ProviderDiagnosticStoreTest",
+      "counts": {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "reportSha256": "3aec01b8287ec7bf12c7087a5b77478115169502cdb414bccf7d7fb56046bae5"
+    }
+  ],
+  "unitLogSha256": "8fbfbd938eba3be77c053f39eac163addebceb873dd1f7ba589057db7ab205d3",
+  "fixtureSha256": "3532331e3f9c8dce869ec37cb6038b6c3fe4e1d3be3cc4d8e2e3db5eba588bf7",
+  "windowsAfterAdmission": {
+    "hostFreeBytes": 1091911680,
+    "requiredHostBytes": 1476395008,
+    "status": "BLOCKED_HEADROOM"
+  },
+  "windowsRetention": {
+    "status": "UNRESOLVED",
+    "oldSource": "515cccfa20e0de9ce59004775ca1bc51f300bc40",
+    "baselineResult": {
+      "sourceCommit": "515cccfa20e0de9ce59004775ca1bc51f300bc40",
+      "compileExitCode": 0,
+      "runtimeExitCode": 1
+    },
+    "baselineLogSha256": "9deba35dcef49b97ecfc73bdc3f0db977d5da57105948c831875eb5aa37c0ee6",
+    "failedNewLogSha256": "5bd1b562899f6406c947bdf8a073bc5e053be069f1e71ed43f00db418bd2f7c5"
+  },
+  "limits": {
+    "categories": 16,
+    "retainedSnapshots": 66,
+    "queuedWrites": 32,
+    "queuedEnrichments": 32,
+    "collectors": 1,
+    "maxStorageBytes": 14155776,
+    "maxReportBytes": 147456
+  },
+  "afterContainerResult": "PENDING Linux CI; Windows blocked by preserved capacity guard"
+}

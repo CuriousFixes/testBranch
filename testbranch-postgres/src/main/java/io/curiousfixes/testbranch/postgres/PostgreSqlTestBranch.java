@@ -742,17 +742,36 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
         details.put("expectedPostgresSystemId", serverIdentity);
         details.put("issuedPort", Integer.toString(endpointPort));
         try {
-            var state = container.getDockerClient().inspectContainerCmd(containerId).exec();
+            var state = container.getContainerInfo();
+            details.put("metadataSource", "startup snapshot; not refreshed at failure");
+            if (state != null) {
             details.put("imageId", state.getImageId()); details.put("state", state.getState().getStatus());
             details.put("startedAt", state.getState().getStartedAt());
             details.put("publishedPorts", io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.formatBindings(
                     state.getNetworkSettings().getPorts().getBindings(), binding -> binding.getHostIp() + ":" + binding.getHostPortSpec()));
+            }
         } catch (RuntimeException inspection) { failure.addSuppressed(inspection); }
         var secrets = new ArrayList<>(additionalSecrets); secrets.add(container.getPassword());
         try {
-            var path = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("postgres", failure, details, secrets);
+            var path = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("postgres", failure, details, secrets,
+                    optionalEvidence(container.getDockerClient()));
             failure.addSuppressed(new PostgreSqlTestBranchException("Protected pre-teardown failure evidence: " + path));
         } catch (Exception diagnostic) { failure.addSuppressed(diagnostic); }
+    }
+
+    private static io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.Enricher optionalEvidence(
+            com.github.dockerjava.api.DockerClient client) {
+        return id -> {
+            var details = new LinkedHashMap<String, String>();
+            try {
+                var state = client.inspectContainerCmd(id).exec();
+                details.put("containerId", state.getId()); details.put("imageId", state.getImageId());
+                details.put("state", state.getState().getStatus()); details.put("startedAt", state.getState().getStartedAt());
+                details.put("publishedPorts", io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.formatBindings(
+                        state.getNetworkSettings().getPorts().getBindings(), binding -> binding.getHostIp() + ":" + binding.getHostPortSpec()));
+            } catch (com.github.dockerjava.api.exception.NotFoundException absent) { details.put("state", "absent-at-optional-inspection"); }
+            return details;
+        };
     }
 
     private String insideServerIdentity() {

@@ -39,7 +39,7 @@ jobs:
           from pathlib import Path
           spec = importlib.util.spec_from_file_location('report_contract', 'scripts/summarize-test-reports.py')
           checker = importlib.util.module_from_spec(spec); spec.loader.exec_module(checker)
-          suites = [("testbranch-core", "DiagnosticEvidenceTest", 6), ("testbranch-core", "ProviderDiagnosticStoreTest", 4), ("testbranch-core", "ProviderDiagnosticRetentionTest", 1), ("testbranch-coordinator", "FailureDiagnosticsTest", 18), ("testbranch-coordinator", "DiagnosticJournalTest", 5)]
+          suites = [("testbranch-core", "DiagnosticEvidenceTest", 6), ("testbranch-core", "ProviderDiagnosticStoreTest", 7), ("testbranch-core", "ProviderDiagnosticRetentionTest", 1), ("testbranch-coordinator", "FailureDiagnosticsTest", 18), ("testbranch-coordinator", "DiagnosticJournalTest", 5)]
           for module, name, expected in suites:
               files = list(Path(module, "target/surefire-reports").glob("TEST-*" + name + ".xml"))
               if len(files) != 1: raise SystemExit('Missing or duplicate direct Java test report')

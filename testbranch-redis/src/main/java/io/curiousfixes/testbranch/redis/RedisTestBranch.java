@@ -163,34 +163,50 @@ public final class RedisTestBranch implements AutoCloseable {
             if (id == null && resource.container != null) id = resource.container.getContainerId();
             if (id != null) {
                 details.put("containerId", id);
-                var state = resource.container.getDockerClient().inspectContainerCmd(id).exec();
+                // Testcontainers' completed-start snapshot is a local field read. Label its age explicitly.
+                var state = resource.container.getContainerInfo();
+                details.put("metadataSource", "startup snapshot; not refreshed at failure");
+                if (state != null) {
                 details.put("containerId", state.getId()); details.put("imageId", state.getImageId());
                 details.put("state", state.getState().getStatus()); details.put("startedAt", state.getState().getStartedAt());
                 details.put("publishedPorts", io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.formatBindings(
                         state.getNetworkSettings().getPorts().getBindings(), binding -> binding.getHostIp() + ":" + binding.getHostPortSpec()));
-                var tail = new StringBuffer();
-                try (var callback = new com.github.dockerjava.api.async.ResultCallback.Adapter<com.github.dockerjava.api.model.Frame>() {
-                    @Override public void onNext(com.github.dockerjava.api.model.Frame frame) {
-                        String text = new String(frame.getPayload(), java.nio.charset.StandardCharsets.UTF_8);
-                        if (tail.length() < 16384) tail.append(text, 0, Math.min(16384 - tail.length(), text.length()));
-                    }
-                }) {
-                    resource.container.getDockerClient().logContainerCmd(id).withStdOut(true).withStdErr(true).withTail(80)
-                            .withFollowStream(false).exec(callback);
-                    if (!callback.awaitCompletion(timeout.toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS))
-                        failure.addSuppressed(new RedisTestBranchException("Pre-teardown Docker log capture timed out; partial tail retained."));
-                } catch (Exception diagnostic) {
-                    if (diagnostic instanceof InterruptedException) Thread.currentThread().interrupt();
-                    failure.addSuppressed(diagnostic);
                 }
-                details.put("serverLogs", tail.toString());
             }
         } catch (NotFoundException verifiedAbsent) { details.put("state", "absent-after-startup-compensation"); }
         catch (RuntimeException inspection) { failure.addSuppressed(inspection); }
         try {
-            var path = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("redis", failure, details, List.of());
+            var collector = resource.container == null ? null : optionalEvidence(resource.container.getDockerClient(), timeout.toMillis());
+            var path = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("redis", failure, details, List.of(), collector);
             failure.addSuppressed(new RedisTestBranchException("Protected pre-teardown failure evidence: " + path));
         } catch (Exception diagnostic) { failure.addSuppressed(diagnostic); }
+    }
+
+    private static io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.Enricher optionalEvidence(
+            com.github.dockerjava.api.DockerClient client, long timeoutMillis) {
+        // Capture only the Docker client and a scalar, never the resource, manager or original failure.
+        return id -> {
+            var details = new LinkedHashMap<String, String>();
+            try {
+                var state = client.inspectContainerCmd(id).exec();
+                details.put("containerId", state.getId()); details.put("imageId", state.getImageId());
+                details.put("state", state.getState().getStatus()); details.put("startedAt", state.getState().getStartedAt());
+                details.put("publishedPorts", io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.formatBindings(
+                        state.getNetworkSettings().getPorts().getBindings(), binding -> binding.getHostIp() + ":" + binding.getHostPortSpec()));
+            } catch (NotFoundException absent) { details.put("state", "absent-at-optional-inspection"); }
+            var tail = new StringBuffer();
+            try (var callback = new com.github.dockerjava.api.async.ResultCallback.Adapter<com.github.dockerjava.api.model.Frame>() {
+                @Override public void onNext(com.github.dockerjava.api.model.Frame frame) {
+                    String text = new String(frame.getPayload(), java.nio.charset.StandardCharsets.UTF_8);
+                    synchronized (tail) { if (tail.length() < 16384) tail.append(text, 0, Math.min(16384 - tail.length(), text.length())); }
+                }
+            }) {
+                client.logContainerCmd(id).withStdOut(true).withStdErr(true).withTail(80).withFollowStream(false).exec(callback);
+                if (!callback.awaitCompletion(timeoutMillis, java.util.concurrent.TimeUnit.MILLISECONDS))
+                    throw new java.io.IOException("Optional Docker log capture remains incomplete");
+            }
+            details.put("serverLogs", tail.toString()); return details;
+        };
     }
 
     private String insideRunId(GenericContainer<?> owned) {
