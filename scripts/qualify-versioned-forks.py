@@ -105,16 +105,20 @@ def parameterize_consumer(source, destination):
     require(text.count("<forkCount>2</forkCount>") == 2 and text.count("<fixture.forks>2</fixture.forks>") == 2)
     text = text.replace("<forkCount>2</forkCount>", "<forkCount>${fixture.forks}</forkCount>")
     text = text.replace("<fixture.forks>2</fixture.forks>", "<fixture.forks>${fixture.forks}</fixture.forks>")
-    text = text.replace("<properties>", "<properties><fixture.forks>2</fixture.forks>", 1)
+    require(text.count("<argLine>-Xmx384m</argLine>") == 2)
+    text = text.replace("<argLine>-Xmx384m</argLine>", "<argLine>${fixture.jvmArgs}</argLine>")
+    text = text.replace("<properties>", "<properties><fixture.forks>2</fixture.forks><fixture.jvmArgs>-Xmx384m</fixture.jvmArgs>", 1)
     pom.write_text(text, encoding="utf-8")
     ns = {"m": "http://maven.apache.org/POM/4.0.0"}
     tree = ET.parse(pom).getroot()
     require(tree.findtext("m:properties/m:fixture.forks", namespaces=ns) == "2")
+    require(tree.findtext("m:properties/m:fixture.jvmArgs", namespaces=ns) == "-Xmx384m")
     selected = [node for node in tree.findall("m:build/m:plugins/m:plugin", ns)
                 if node.findtext("m:artifactId", namespaces=ns) in ("maven-surefire-plugin", "maven-failsafe-plugin")]
     require(len(selected) == 2)
     for node in selected:
         require(node.findtext("m:configuration/m:forkCount", namespaces=ns) == "${fixture.forks}")
+        require(node.findtext("m:configuration/m:argLine", namespaces=ns) == "${fixture.jvmArgs}")
         require(node.findtext("m:configuration/m:systemPropertyVariables/m:fixture.forks", namespaces=ns) == "${fixture.forks}")
     for path in (destination / "src").rglob("*"):
         if path.is_file():
@@ -217,7 +221,8 @@ def run(args):
     require(manifest.get('preparationToolSha256') == digest(Path(__file__)), 'Preparation tool changed')
     require((base / 'consumer-settings.xml').is_file(), 'Missing restricted consumer settings')
     free = host_free_bytes()
-    required = (1280 + 384 * args.forks) * 1024 * 1024
+    profiling_reserve = 64 * (1 + args.forks) if getattr(args, 'record_phases', False) else 0
+    required = (1280 + 384 * args.forks + profiling_reserve) * 1024 * 1024
     state = {'sourceCommit': manifest['sourceCommit'], 'version': manifest['version'], 'forks': args.forks, 'attempt': args.attempt, 'classification': 'EXPERIMENTAL functional probe; not performance evidence', 'hostFreeBytes': free, 'requiredHostBytes': required, 'status': 'PREPARING', 'completed': False, 'startedAt': dt.datetime.now(dt.timezone.utc).isoformat()}
 
     def save():
@@ -322,6 +327,14 @@ def run(args):
     thread = threading.Thread(target=observe, name='owned-container-events', daemon=True)
     thread.start()
     command = [shutil.which('mvn'), '-B', '-ntp', '--settings', str(base / 'consumer-settings.xml'), '-Dmaven.repo.local=' + str(repo), '-Dapi.version=1.44', '-Dfixture.forks=' + str(args.forks), 'clean', 'verify']
+    if getattr(args, 'record_phases', False):
+        # VM startup, before provider lifecycle locks: recording never initializes an output directory under a lifecycle lock.
+        import sys
+        subprocess.run([sys.executable, '-I', str(ROOT / 'scripts/create-safe-jfr.py'), str(output / 'phase-profile.jfc'), '--phases-only'], check=True)
+        (output / 'phase-recordings/forks').mkdir(parents=True)
+        env['MAVEN_OPTS'] += ' -XX:StartFlightRecording=settings=../phase-profile.jfc,filename=../phase-recordings/owner.jfr,dumponexit=true,maxsize=16m'
+        command.insert(-2, '-Dfixture.jvmArgs=-Xmx384m -XX:StartFlightRecording=settings=../phase-profile.jfc,filename=../phase-recordings/forks/,dumponexit=true,maxsize=16m')
+        state.update(phaseProfiling=True, timingComparisonsAllowed=False)
     state.update(status='RUNNING', command=command)
     save()
     started = time.monotonic()
@@ -367,6 +380,23 @@ def run(args):
         return result
     try:
         require(state['mavenExitCode'] == 0 and (not errors) and state['observerStopped'])
+        if state.get('phaseProfiling'):
+            recordings = sorted((output / 'phase-recordings').rglob('*.jfr'))
+            require(len(recordings) == 1 + 2 * args.forks, 'Missing owner/fork phase recordings')
+            phase_rows = []
+            for recording in recordings:
+                exported = recording.with_suffix('.json')
+                subprocess.run(['java', str(ROOT / 'scripts/ExportPhaseRecording.java'), str(recording), str(exported)], check=True, timeout=45)
+                value = json.loads(exported.read_text())
+                require(value['eventCount'] == len(value['events']) and value['recordingSha256'] == digest(recording))
+                phase_rows += value['events']
+            phases = {row['phase'] for row in phase_rows}
+            require({'CLIENT_ACQUIRE', 'SERVER_QUEUE', 'SERVER_POSTGRES', 'SERVER_KAFKA', 'SERVER_REDIS', 'SERVER_MANIFEST', 'SERVER_RESPONSE', 'POSTGRES_SOCKET_CONNECT', 'POSTGRES_INCARNATION_INSPECT', 'POSTGRES_JDBC_CONNECT', 'POSTGRES_SERVER_IDENTITY', 'POSTGRES_DATABASE_CLONE', 'POSTGRES_HIKARI_INIT'} <= phases)
+            clients = {row['traceId'] for row in phase_rows if row['phase'] == 'CLIENT_ACQUIRE'}
+            servers = {row['traceId'] for row in phase_rows if row['phase'] == 'SERVER_ACQUIRE'}
+            require(clients == servers and len(clients) == 2 * len(worker_names), 'Acquisition phase correlations missing or duplicated')
+            require(all(row['outcome'] == 'completed' for row in phase_rows), 'Incomplete or failed phase retained; inspect the attempt')
+            state.update(typedPhaseEventCount=len(phase_rows), acquisitionTraceCount=len(clients), phaseRecordingSha256=[digest(path) for path in recordings])
         totals = dict(tests=0, failures=0, errors=0, skipped=0)
         workers = []
         for phase in ['surefire', 'failsafe']:
@@ -432,6 +462,7 @@ def main():
     execution.add_argument("--experiment", type=Path, required=True)
     execution.add_argument("--forks", type=int, choices=(1, 2, 4, 8), required=True)
     execution.add_argument("--attempt", type=int, required=True)
+    execution.add_argument("--record-phases", action="store_true", help="Separate intrusive JFR phase experiment, never a timing comparison")
     args = parser.parse_args()
     return prepare(args) if args.command == "prepare" else run(args)
 

@@ -544,9 +544,13 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                         + " LOGIN PASSWORD " + quoteLiteral(password));
                 roleCreated = true;
 
-                executeAdmin("CREATE DATABASE " + quoteIdentifier(databaseName)
-                        + " WITH TEMPLATE " + quoteIdentifier(baselineDatabaseName)
-                        + " OWNER " + quoteIdentifier(roleName));
+                io.curiousfixes.testbranch.core.internal.InfrastructurePhase.sql(
+                        io.curiousfixes.testbranch.core.internal.InfrastructurePhase.Phase.POSTGRES_DATABASE_CLONE, () -> {
+                            executeAdmin("CREATE DATABASE " + quoteIdentifier(databaseName)
+                                    + " WITH TEMPLATE " + quoteIdentifier(baselineDatabaseName)
+                                    + " OWNER " + quoteIdentifier(roleName));
+                            return null;
+                        });
                 databaseCreated = true;
 
                 executeAdmin("REVOKE ALL ON DATABASE " + quoteIdentifier(databaseName) + " FROM PUBLIC");
@@ -558,7 +562,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                 config.setPoolName("testbranch-" + suffix);
                 config.setJdbcUrl("jdbc:postgresql://" + endpointHost + ":"
                         + endpointPort
-                        + "/" + databaseName + "?" + endpointParameters);
+                        + "/" + databaseName + "?" + endpointParameters + phaseTraceParameter());
                 config.setUsername(roleName);
                 config.setPassword(password);
                 config.setMaximumPoolSize(maximumPoolSize);
@@ -568,7 +572,11 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                 config.addDataSourceProperty("loginTimeout", String.valueOf(Math.max(1, operationTimeout.toSeconds())));
                 config.addDataSourceProperty("connectTimeout", String.valueOf(Math.max(1, operationTimeout.toSeconds())));
                 config.addDataSourceProperty("socketTimeout", String.valueOf(Math.max(1, operationTimeout.toSeconds())));
-                pool = new HikariDataSource(config);
+                try (var phase = io.curiousfixes.testbranch.core.internal.InfrastructurePhase.start(null,
+                        io.curiousfixes.testbranch.core.internal.InfrastructurePhase.Phase.POSTGRES_HIKARI_INIT)) {
+                    try { pool = new HikariDataSource(config); phase.success(); }
+                    catch (RuntimeException | Error original) { phase.failure(original); throw original; }
+                }
 
                 try (Connection connection = pool.getConnection()) {
                     // Hikari's connectionTimeout and initializationFailTimeout bound pool setup.
@@ -695,13 +703,22 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
 
     private Connection connectOwned(String url, java.util.Properties properties) throws SQLException {
         try {
-            Connection connection = DriverManager.getConnection(url, properties);
-            try (Statement statement = connection.createStatement(); var result = statement.executeQuery("SELECT system_identifier FROM pg_control_system()")) {
-                String actual = result.next() ? result.getString(1) : "missing";
-                if (!serverIdentity.equals(actual))
-                    throw new SQLException("PostgreSQL server identity mismatch; administrative SQL refused. expected="
-                            + serverIdentity + ", actual=" + actual, "08006");
-                return connection;
+            String trace = io.curiousfixes.testbranch.core.internal.InfrastructurePhase.currentTraceId();
+            if (trace != null) properties.setProperty("testbranchPhaseTrace", trace);
+            Connection connection = io.curiousfixes.testbranch.core.internal.InfrastructurePhase.sql(
+                    io.curiousfixes.testbranch.core.internal.InfrastructurePhase.Phase.POSTGRES_JDBC_CONNECT,
+                    () -> DriverManager.getConnection(url, properties));
+            try {
+                return io.curiousfixes.testbranch.core.internal.InfrastructurePhase.sql(
+                        io.curiousfixes.testbranch.core.internal.InfrastructurePhase.Phase.POSTGRES_SERVER_IDENTITY, () -> {
+                            try (Statement statement = connection.createStatement(); var result = statement.executeQuery("SELECT system_identifier FROM pg_control_system()")) {
+                                String actual = result.next() ? result.getString(1) : "missing";
+                                if (!serverIdentity.equals(actual))
+                                    throw new SQLException("PostgreSQL server identity mismatch; administrative SQL refused. expected="
+                                            + serverIdentity + ", actual=" + actual, "08006");
+                                return connection;
+                            }
+                        });
             } catch (SQLException failure) {
                 try { connection.close(); } catch (SQLException cleanup) { failure.addSuppressed(cleanup); }
                 throw failure;
@@ -711,6 +728,11 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
             failureEvidence(failure, "connect", List.of(properties.getProperty("password", "")));
             throw failure;
         }
+    }
+
+    private static String phaseTraceParameter() {
+        String trace = io.curiousfixes.testbranch.core.internal.InfrastructurePhase.currentTraceId();
+        return trace == null ? "" : "&testbranchPhaseTrace=" + trace;
     }
 
     private void failureEvidence(Throwable failure, String operation, List<String> additionalSecrets) {

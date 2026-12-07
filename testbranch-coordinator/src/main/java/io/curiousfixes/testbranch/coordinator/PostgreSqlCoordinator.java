@@ -6,6 +6,8 @@ import io.curiousfixes.testbranch.kafka.*;
 import io.curiousfixes.testbranch.redis.*;
 import io.curiousfixes.testbranch.core.*;
 import java.io.IOException;
+import io.curiousfixes.testbranch.core.internal.InfrastructurePhase;
+import io.curiousfixes.testbranch.core.internal.InfrastructurePhase.Phase;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -116,56 +118,68 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
             respond(exchange, 409, Map.of("error", "baseline_mismatch")); return;
         }
 
-        synchronized (lifecycle) {
-            if (stopping) { respond(exchange, 409, Map.of("error", "coordinator_stopping")); return; }
-            Request previous = requests.get(input.requestId());
-            if (previous != null) {
-                if (!previous.input.equals(input)) { respond(exchange, 409, Map.of("error", "request_identity_conflict")); return; }
-                if (previous.state != State.ACTIVE) { respond(exchange, 409, Map.of("error", "stale_request")); return; }
-                respond(exchange, 200, previous.remote); return;
-            }
-            if (requests.size() >= 4096) { respond(exchange, 429, Map.of("error", "run_capacity_exhausted")); return; }
-            Request request = new Request(input);
-            requests.put(input.requestId(), request); // Reservation and registration use one lifecycle lock.
+        String traceId;
+        try { traceId = traceId(exchange); }
+        catch (IllegalArgumentException invalid) { respond(exchange, 400, Map.of("error", "invalid_trace_nonce")); return; }
+        InfrastructurePhase.moment(traceId, Phase.SERVER_QUEUE_ARRIVAL);
+        try (var overall = InfrastructurePhase.start(traceId, Phase.SERVER_ACQUIRE);
+             var queued = InfrastructurePhase.start(traceId, Phase.SERVER_QUEUE)) {
             try {
-                List<ResourceProvider> providers = new ArrayList<>();
-                providers.add(() -> manager.acquire(input.workerName()));
-                if (kafka != null) providers.add(() -> kafka.acquireByRequestId(input.requestId(), input.workerName(), kafkaTopics.toArray(String[]::new)));
-                if (redis != null) providers.add(() -> redis.acquireByRequestId(input.requestId(), input.workerName()));
-                try { request.environment = WorkerEnvironment.acquire(providers); }
-                catch (WorkerEnvironment.WorkerEnvironmentException e) { request.environment = e.environment(); throw e; }
-                request.local = request.environment.lease(0, PostgreSqlWorkerLease.class);
-                int index = 1;
-                KafkaWorkerLease kafkaLease = kafka == null ? null : request.environment.lease(index++, KafkaWorkerLease.class);
-                RedisWorkerLease redisLease = redis == null ? null : request.environment.lease(index, RedisWorkerLease.class);
-                var local = request.local;
-                request.remote = new RemoteWorkerLease(input.requestId(), input.workerName(), local.databaseName(),
-                        local.roleName(), local.jdbcUrl(), local.roleName(), local.dataSource().getPassword(),
-                        UUID.randomUUID().toString(), input.processId(), input.processStartMillis(), ++generation,
-                        new RemoteWorkerLease.Environment(kafkaLease == null ? null : kafkaLease.bootstrapServers(),
-                                kafkaLease == null ? Map.of() : kafkaLease.topicMappings(),
-                                kafkaLease == null ? null : kafkaLease.consumerGroup(),
-                                kafkaLease == null ? null : kafkaLease.transactionalIdPrefix(),
-                                redisLease == null ? null : redisLease.host(), redisLease == null ? 0 : redisLease.port()));
-                request.state = State.ACTIVE;
-                manifest(request);
-                if (stopping) throw new CoordinatorException("Shutdown during provisioning.");
-            } catch (Exception failure) {
-                request.state = State.CLEANUP_PENDING;
-                try {
-                    if (request.environment != null) request.environment.close();
-                    boolean pending = (kafka != null && kafka.unresolvedRequestIds().contains(input.requestId()))
-                            || (redis != null && redis.unresolvedRequestIds().contains(input.requestId()));
-                    request.state = pending ? State.CLEANUP_PENDING : State.FAILED;
+                synchronized (lifecycle) {
+                    queued.success(); queued.close();
+                    if (stopping) { respond(exchange, 409, Map.of("error", "coordinator_stopping")); return; }
+                    Request previous = requests.get(input.requestId());
+                    if (previous != null) {
+                        if (!previous.input.equals(input)) { respond(exchange, 409, Map.of("error", "request_identity_conflict")); return; }
+                        if (previous.state != State.ACTIVE) { respond(exchange, 409, Map.of("error", "stale_request")); return; }
+                        respondTraced(exchange, 200, previous.remote, traceId); overall.success(); return;
+                    }
+                    if (requests.size() >= 4096) { respond(exchange, 429, Map.of("error", "run_capacity_exhausted")); return; }
+                    Request request = new Request(input);
+                    requests.put(input.requestId(), request); // Reservation and registration use one lifecycle lock.
+                    try {
+                        List<ResourceProvider> providers = new ArrayList<>();
+                        providers.add(() -> InfrastructurePhase.measure(traceId, Phase.SERVER_POSTGRES, () -> manager.acquire(input.workerName())));
+                        if (kafka != null) providers.add(() -> InfrastructurePhase.measure(traceId, Phase.SERVER_KAFKA, () -> kafka.acquireByRequestId(input.requestId(), input.workerName(), kafkaTopics.toArray(String[]::new))));
+                        if (redis != null) providers.add(() -> InfrastructurePhase.measure(traceId, Phase.SERVER_REDIS, () -> redis.acquireByRequestId(input.requestId(), input.workerName())));
+                        try { request.environment = WorkerEnvironment.acquire(providers); }
+                        catch (WorkerEnvironment.WorkerEnvironmentException e) { request.environment = e.environment(); throw e; }
+                        request.local = request.environment.lease(0, PostgreSqlWorkerLease.class);
+                        int index = 1;
+                        KafkaWorkerLease kafkaLease = kafka == null ? null : request.environment.lease(index++, KafkaWorkerLease.class);
+                        RedisWorkerLease redisLease = redis == null ? null : request.environment.lease(index, RedisWorkerLease.class);
+                        var local = request.local;
+                        request.remote = new RemoteWorkerLease(input.requestId(), input.workerName(), local.databaseName(),
+                                local.roleName(), local.jdbcUrl(), local.roleName(), local.dataSource().getPassword(),
+                                UUID.randomUUID().toString(), input.processId(), input.processStartMillis(), ++generation,
+                                new RemoteWorkerLease.Environment(kafkaLease == null ? null : kafkaLease.bootstrapServers(),
+                                        kafkaLease == null ? Map.of() : kafkaLease.topicMappings(),
+                                        kafkaLease == null ? null : kafkaLease.consumerGroup(),
+                                        kafkaLease == null ? null : kafkaLease.transactionalIdPrefix(),
+                                        redisLease == null ? null : redisLease.host(), redisLease == null ? 0 : redisLease.port()));
+                        request.state = State.ACTIVE;
+                        InfrastructurePhase.measure(traceId, Phase.SERVER_MANIFEST, () -> { manifest(request); return null; });
+                        if (stopping) throw new CoordinatorException("Shutdown during provisioning.");
+                    } catch (Exception failure) {
+                        overall.failure(failure);
+                        request.state = State.CLEANUP_PENDING;
+                        try {
+                            if (request.environment != null) request.environment.close();
+                            boolean pending = (kafka != null && kafka.unresolvedRequestIds().contains(input.requestId()))
+                                    || (redis != null && redis.unresolvedRequestIds().contains(input.requestId()));
+                            request.state = pending ? State.CLEANUP_PENDING : State.FAILED;
+                        }
+                        catch (Exception cleanup) { failure.addSuppressed(cleanup); }
+                        try { manifest(request); } catch (IOException diagnostic) { if (diagnostic != failure) failure.addSuppressed(diagnostic); }
+                        LOG.log(System.Logger.Level.WARNING, "Acquisition failed; sanitized cause types: {0}", failureSummary(failure));
+                        respondTraced(exchange, 503, Map.of("error", "acquisition_failed", "requestId", input.requestId()), traceId);
+                        return;
+                    }
+                    // A lost response preserves ACTIVE state so the same authenticated request can retry.
+                    respondTraced(exchange, 200, request.remote, traceId);
+                    overall.success();
                 }
-                catch (Exception cleanup) { failure.addSuppressed(cleanup); }
-                try { manifest(request); } catch (IOException diagnostic) { if (diagnostic != failure) failure.addSuppressed(diagnostic); }
-                LOG.log(System.Logger.Level.WARNING, "Acquisition failed; sanitized cause types: {0}", failureSummary(failure));
-                respond(exchange, 503, Map.of("error", "acquisition_failed", "requestId", input.requestId()));
-                return;
-            }
-            // A lost response preserves ACTIVE state so the same authenticated request can retry.
-            respond(exchange, 200, request.remote);
+            } catch (IOException | RuntimeException | Error original) { overall.failure(original); throw original; }
         }
     }
 
@@ -249,6 +263,8 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
             var diagnosticStatus = diagnostics.status();
             if ("diagnostics".equals(exchange.getRequestURI().getRawQuery()))
                 result.put("diagnostics", diagnosticStatus);
+            if ("diagnostics".equals(exchange.getRequestURI().getRawQuery()))
+                result.put("phaseRecordingFailures", InfrastructurePhase.recordingFailures());
             respond(exchange, 200, result);
         }
     }
@@ -321,6 +337,19 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
         return info;
     }
     private void manifest(Request request) throws IOException { writer.write(path(request), Protocol.encode(diagnostic(request))); }
+    private static String traceId(HttpExchange exchange) {
+        var values = exchange.getRequestHeaders().get(InfrastructurePhase.NONCE_HEADER);
+        String nonce = values == null ? UUID.randomUUID().toString() : values.size() == 1 ? values.getFirst() : null;
+        if (!InfrastructurePhase.canonicalUuid(nonce)) throw new IllegalArgumentException("Invalid trace nonce");
+        return InfrastructurePhase.requestTraceId(nonce);
+    }
+    private static void respondTraced(HttpExchange exchange, int status, Object value, String traceId) throws IOException {
+        try (var scope = InfrastructurePhase.start(traceId, Phase.SERVER_RESPONSE)) {
+            scope.httpStatus(status);
+            try { respond(exchange, status, value); scope.success(); }
+            catch (IOException | RuntimeException | Error original) { scope.failure(original); throw original; }
+        }
+    }
     private static void respond(HttpExchange exchange, int status, Object value) throws IOException {
         byte[] bytes = Protocol.encode(value).getBytes(StandardCharsets.UTF_8);
         try (exchange) {

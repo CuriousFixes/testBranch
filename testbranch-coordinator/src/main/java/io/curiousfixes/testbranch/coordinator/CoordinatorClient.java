@@ -5,6 +5,7 @@ import java.net.http.*;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Objects;
+import io.curiousfixes.testbranch.core.internal.InfrastructurePhase;
 
 public final class CoordinatorClient implements AutoCloseable {
     private final URI base;
@@ -42,7 +43,27 @@ public final class CoordinatorClient implements AutoCloseable {
     /** Explicitly opt into changing diagnostic counters; inspect() retains its ownership-only contract. */
     public String diagnostics() throws Exception { return new String(send("/inspect?diagnostics", null), StandardCharsets.UTF_8); }
     private byte[] send(String path, String body) throws Exception {
+        String nonce = java.util.UUID.randomUUID().toString();
+        String traceId = InfrastructurePhase.requestTraceId(nonce);
+        var phase = path.equals("/acquire") ? InfrastructurePhase.Phase.CLIENT_ACQUIRE
+                : path.equals("/release") ? InfrastructurePhase.Phase.CLIENT_RELEASE : InfrastructurePhase.Phase.CLIENT_INSPECT;
+        try (var scope = InfrastructurePhase.start(traceId, phase)) {
+            try { byte[] result = sendTraced(path, body, nonce, scope); scope.success(); return result; }
+            catch (Exception | Error original) {
+                Throwable selected = original;
+                if (original.getClass() == java.util.concurrent.ExecutionException.class
+                        && original.getCause() instanceof java.net.http.HttpTimeoutException) selected = original.getCause();
+                scope.failure(selected);
+                if (original instanceof Exception && !traceId.isEmpty()) try {
+                    original.addSuppressed(new CoordinatorException("Request traceId=" + traceId));
+                } catch (Throwable unavailable) { InfrastructurePhase.noteRecordingFailure(); }
+                throw original;
+            }
+        }
+    }
+    private byte[] sendTraced(String path, String body, String nonce, InfrastructurePhase.Scope scope) throws Exception {
         var request = HttpRequest.newBuilder(base.resolve(path)).header("Authorization", "Bearer " + token)
+                .header(InfrastructurePhase.NONCE_HEADER, nonce)
                 .header("Content-Type", "application/json").timeout(Duration.ofSeconds(30));
         if (body == null) request.GET(); else request.POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8));
         var pending = http.sendAsync(request.build(), info -> new BoundedBodySubscriber());
@@ -53,6 +74,7 @@ public final class CoordinatorClient implements AutoCloseable {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
             throw e;
         }
+        scope.httpStatus(response.statusCode());
         byte[] bytes = response.body();
         if (response.statusCode() != 200) {
             String correlation = "";

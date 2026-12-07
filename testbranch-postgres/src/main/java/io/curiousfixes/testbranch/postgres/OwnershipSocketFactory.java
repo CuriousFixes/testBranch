@@ -6,14 +6,18 @@ import java.net.*;
 import java.util.Objects;
 import java.util.Properties;
 import com.github.dockerjava.api.model.ExposedPort;
+import io.curiousfixes.testbranch.core.internal.InfrastructurePhase;
 
 /** pgjdbc hook: validate an immutable Docker incarnation before sending any protocol or credentials. */
 public final class OwnershipSocketFactory extends SocketFactory {
     private final String id, image, startedAt, host;
+    private final String phaseTrace;
     private final int port;
 
     /** Invoked by pgjdbc; properties contain a nonsecret incarnation descriptor in socketFactoryArg. */
     public OwnershipSocketFactory(Properties properties) {
+        String trace = properties.getProperty("testbranchPhaseTrace");
+        phaseTrace = InfrastructurePhase.canonicalUuid(trace) ? trace : null;
         String[] fields = Objects.requireNonNull(properties.getProperty("socketFactoryArg"), "socketFactoryArg").split("\\|", -1);
         if (fields.length != 5 || !fields[0].matches("[a-f0-9]{64}") || !fields[1].matches("sha256:[a-f0-9]{64}")
                 || fields[2].isBlank() || fields[3].isBlank()) throw new IllegalArgumentException("Invalid owned endpoint descriptor.");
@@ -27,6 +31,7 @@ public final class OwnershipSocketFactory extends SocketFactory {
                 || Objects.equals(address.getAddress(), InetAddress.getByName(host))))
             throw invalid("requested socket differs from the issued endpoint", null);
         try {
+            InfrastructurePhase.io(phaseTrace, InfrastructurePhase.Phase.POSTGRES_INCARNATION_INSPECT, () -> {
             var current = org.testcontainers.DockerClientFactory.instance().client().inspectContainerCmd(id).exec();
             var bindings = current.getNetworkSettings().getPorts().getBindings().get(ExposedPort.tcp(5432));
             boolean matchingPort = bindings != null && java.util.Arrays.stream(bindings).anyMatch(binding ->
@@ -35,6 +40,8 @@ public final class OwnershipSocketFactory extends SocketFactory {
                     || !Boolean.TRUE.equals(current.getState().getRunning())
                     || !startedAt.equals(current.getState().getStartedAt()) || !matchingPort)
                 throw invalid("container stopped, restarted or changed its published endpoint; start a new TestBranch run", null);
+            return null;
+            });
         } catch (IOException mismatch) { throw mismatch; }
         catch (RuntimeException unavailable) { throw invalid("Docker ownership inspection failed; connection refused safely", unavailable); }
     }
@@ -69,9 +76,12 @@ public final class OwnershipSocketFactory extends SocketFactory {
             }
             @Override public void connect(SocketAddress endpoint, int timeout) throws IOException {
                 try {
-                    verify(endpoint);
-                    super.connect(endpoint, timeout);
-                    verify(endpoint); // Check again before pgjdbc can send its first byte.
+                    InfrastructurePhase.io(phaseTrace, InfrastructurePhase.Phase.POSTGRES_SOCKET_CONNECT, () -> {
+                        verify(endpoint);
+                        super.connect(endpoint, timeout);
+                        verify(endpoint); // Check again before pgjdbc can send its first byte.
+                        return null;
+                    });
                 } catch (IOException failure) {
                     try { close(); } catch (IOException cleanup) { failure.addSuppressed(cleanup); }
                     throw failure;
