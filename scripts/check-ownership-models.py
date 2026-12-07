@@ -6,6 +6,11 @@ import re
 import subprocess
 from pathlib import Path
 
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
 parser = argparse.ArgumentParser()
 parser.add_argument("--jar", type=Path, required=True)
 parser.add_argument("--output", type=Path, default=Path(".audit/tlc"))
@@ -16,7 +21,7 @@ output = args.output.resolve()
 output.mkdir(parents=True, exist_ok=True)
 jar = args.jar.resolve()
 expected_hash = "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
-assert hashlib.sha256(jar.read_bytes()).hexdigest() == expected_hash, "Unexpected TLC binary"
+require(hashlib.sha256(jar.read_bytes()).hexdigest() == expected_hash, 'Unexpected TLC binary')
 cases = [
     ("coordinator", "CoordinatorOwnership", None, None),
     ("ledger", "ResourceLedger", None, None),
@@ -31,7 +36,7 @@ results = []
 for label, module, toggle, violated in cases:
     config = (models / (module + ".cfg")).read_text()
     if toggle:
-        assert toggle + " = FALSE" in config
+        require(toggle + ' = FALSE' in config, 'Qualification contract failed at check-ownership-models.py:34')
         config = config.replace(toggle + " = FALSE", toggle + " = TRUE")
     directory = output / label
     directory.mkdir(exist_ok=True)

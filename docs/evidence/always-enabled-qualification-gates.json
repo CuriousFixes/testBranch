@@ -1,0 +1,37 @@
+{
+  "classification": "Validation-tool correction; no current product benchmark executed",
+  "before": {
+    "sourceCommit": "fb6f11e390bd793185709947111fc1bbbca29141",
+    "optimizedExitCode": 0,
+    "incorrectlyAcceptedFailedTrialWithOwnedLeak": true,
+    "controlledCsvSha256": "aaa870ad5bdb43d31ebc19937eb49b31fcf12f285200bad4990bf98025ef8ab7"
+  },
+  "after": {
+    "sameControlledCsvExitCode": 1,
+    "controls": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": true
+    },
+    "controlLogSha256": "1400a22c52c51ff50c299f73b9308211e27cae29c55b34e5c0c289b44009b88a"
+  },
+  "historicalRevalidation": {
+    "sourceCommit": "66a878d622b3401c4c93c18f0a3b335443ccc3a2",
+    "originalRun": 47413407900,
+    "rows": 576,
+    "groups": 192,
+    "rawHashesUnchanged": true,
+    "summarySha256": "cef4ee80b2fb8abeed6bf4fcc8e478e209daf347a29aa399793adb8552de8cbf",
+    "scope": "Existing CSV observations only; no trials rerun; no qualification of current source"
+  },
+  "ci": {
+    "sourceCommit": "fb6f11e390bd793185709947111fc1bbbca29141",
+    "mavenRun": 47900120997,
+    "securityRun": 47900121604,
+    "conclusion": "startup_failure",
+    "jobsExecuted": 0,
+    "annotation": "GitHub reported an unexpected internal error; request E413:8DC3F:7D36:C8E3:6B1706AE"
+  }
+}

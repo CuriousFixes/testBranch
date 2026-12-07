@@ -68,7 +68,12 @@ jobs:
         run: |
           jfr summary .audit/scale/smoke.jfr > .audit/scale/jfr-summary.txt
           jfr print --json --events jdk.InitialEnvironmentVariable,jdk.InitialSystemProperty,jdk.SystemProcess .audit/scale/smoke.jfr > .audit/scale/sensitive-events.json
-          python3 -c 'import json;d=json.load(open(".audit/scale/sensitive-events.json"));assert not d["recording"]["events"]'
+          python3 -I -O - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path('.audit/scale/sensitive-events.json').read_text())
+          if data.get('recording',{}).get('events')!=[]:raise SystemExit('Sensitive JFR snapshot events were not excluded')
+          PY
       - uses: actions/upload-artifact@v4
         if: success() && inputs.mode == 'smoke'
         with:

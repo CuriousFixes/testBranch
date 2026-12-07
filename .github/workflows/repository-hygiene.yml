@@ -19,8 +19,8 @@ jobs:
           import json,pathlib
           hygiene=json.loads(pathlib.Path('target/repository-hygiene.json').read_text())
           tests=json.loads(pathlib.Path('target/repository-hygiene-tests.json').read_text())
-          assert hygiene['passed'] is True and hygiene['violations']==[]
-          assert tests==dict(tests=4,failures=0,errors=0,skipped=0,passed=True)
+          if hygiene.get('passed') is not True or hygiene.get('violations')!=[]:raise SystemExit('Repository hygiene did not pass')
+          if tests!=dict(tests=4,failures=0,errors=0,skipped=0,passed=True):raise SystemExit('Missing or failed hygiene controls')
           PY
       - uses: actions/upload-artifact@v4
         if: always()

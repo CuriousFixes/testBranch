@@ -8,6 +8,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("artifacts", type=Path)
 parser.add_argument("output", type=Path)
@@ -16,7 +21,7 @@ parser.add_argument("--commit", required=True)
 parser.add_argument("--workers", default="1,2,4,8")
 parser.add_argument("--trials", type=int, default=3)
 args = parser.parse_args()
-assert args.trials >= 3
+require(args.trials >= 3, 'Qualification contract failed at summarize-scale-matrix.py:19')
 validator = Path(__file__).with_name("verify-scale-results.py")
 groups, reports = [], []
 
@@ -41,7 +46,7 @@ for workers in map(int, args.workers.split(",")):
             for mode in ("fresh-infrastructure", "warm-infrastructure"):
                 for strategy in ("SEQUENTIAL", "DUPLICATED", "MANUAL_SHARED", "TESTBRANCH"):
                     selected = [r for r in rows if r["mode"] == mode and r["strategy"] == strategy]
-                    assert len(selected) == args.trials
+                    require(len(selected) == args.trials, 'Qualification contract failed at summarize-scale-matrix.py:44')
                     metrics = ("total_ms", "provision_ms", "workload_ms", "cleanup_ms", "jvm_cpu_ms")
                     if measurement == "resources":
                         metrics += ("max_observed_container_memory_bytes", "max_observed_container_cpu_percent",

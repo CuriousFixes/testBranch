@@ -6,6 +6,11 @@ import platform
 from pathlib import Path
 
 import matplotlib
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -14,13 +19,13 @@ parser.add_argument("summary", type=Path)
 parser.add_argument("output", type=Path)
 args = parser.parse_args()
 data = json.loads(args.summary.read_text(encoding="utf-8"))
-assert data["complete"] and data["groups"]
+require(data.get('complete') is True and type(data.get('groups')) is list and data['groups'], 'Missing completed benchmark groups')
 args.output.mkdir(parents=True, exist_ok=True)
 workers = sorted({g["workers"] for g in data["groups"]})
 repetitions = {g["metrics"]["total_ms"]["n"] for g in data["groups"]}
-assert len(repetitions) == 1
+require(len(repetitions) == 1, 'Qualification contract failed at plot-scale-results.py:21')
 repetitions = repetitions.pop()
-assert repetitions >= 3
+require(repetitions >= 3, 'Qualification contract failed at plot-scale-results.py:23')
 strategies = ("SEQUENTIAL", "DUPLICATED", "MANUAL_SHARED", "TESTBRANCH")
 labels = ("Sequential", "Duplicated", "Manual sharing", "TestBranch")
 colors = ("#64748b", "#d55e00", "#0072b2", "#009e73")
@@ -30,7 +35,7 @@ modes = ("fresh-infrastructure", "warm-infrastructure")
 lookup = {}
 for group in data["groups"]:
     key = tuple(group[k] for k in ("workers", "size", "measurement", "mode", "strategy"))
-    assert key not in lookup
+    require(key not in lookup, 'Qualification contract failed at plot-scale-results.py:33')
     lookup[key] = group["metrics"]
 
 
@@ -63,7 +68,7 @@ for row, size in enumerate(sizes):
         axis = axes[row, column]
         for strategy, label, color, marker in zip(strategies, labels, colors, markers):
             values = [lookup[n, size, "timing", mode, strategy]["total_ms"] for n in workers]
-            assert all(v["n"] >= 3 for v in values)
+            require(all((v['n'] >= 3 for v in values)), 'Qualification contract failed at plot-scale-results.py:66')
             axis.errorbar(workers, [v["mean"] / 1000 for v in values],
                           yerr=[v["sampleSd"] / 1000 for v in values],
                           color=color, marker=marker, label=label, capsize=3, linewidth=1.5, markersize=5)

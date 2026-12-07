@@ -179,3 +179,29 @@ The failed run remains recorded as failed.
 records raw-report hashes, resource-guard refusals, limits and exact security
 identities. Final preview packaging, genuine upstream application reruns, current
 comparative benchmarks and remaining verification-script audit are still open.
+
+
+## Always-enabled qualification gates
+
+The old scale checker, run with `python -O`, accepted a retained CSV modified to contain a failed
+trial and one owned leak. The identical corrupt CSV is now rejected. Nine executed controls cover
+failed/leaking trials, missing/duplicate observations, nonfinite/negative/inconsistent phases, zero-trial
+inputs, absent/inconsistent resource files, legacy summaries and an incorrect model-checker binary.
+Benchmark summaries, plot prerequisites and model binary/config guards now use explicit exceptions.
+Workflow checks for profiler completion, sensitive JFR events and repository hygiene also remain active
+under optimized Python. The manual clean-consumer workflow now reuses exact-source versioned
+33-file assembly and the isolated actual-fork verifier, followed by independent consumer validation;
+its updated execution is still pending.
+
+The 576 retained observations from `66a878d622b3401c4c93c18f0a3b335443ccc3a2` were revalidated,
+without executing benchmark trials. All raw hashes remain identical and produce 192 descriptive
+groups. They remain historical direct-provider/thread evidence and do not qualify current Maven-fork
+performance. [Machine-readable gate evidence](evidence/always-enabled-qualification-gates.json)
+records the negative controls, hashes and scope.
+
+Current source `fb6f11e390bd793185709947111fc1bbbca29141` has no new CI qualification from
+[Maven 47900120997](https://github.com/CuriousFixes/testBranch/actions/runs/47900120997) or
+[security 47900121604](https://github.com/CuriousFixes/testBranch/actions/runs/47900121604): both ended
+in `startup_failure` before any jobs ran. Their run-page annotations report an internal GitHub error,
+request `E413:8DC3F:7D36:C8E3:6B1706AE`. These are preserved infrastructure failures, not passing checks
+or demonstrated Java/workflow defects. Release acceptance remains **BLOCKED**.

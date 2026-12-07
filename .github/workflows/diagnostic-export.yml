@@ -27,6 +27,8 @@ jobs:
         run: python3 -I -O -W error::ResourceWarning scripts/tests/test_preview_artifact_contract.py
       - name: Reject premature completion and preserve failed bundle attempts
         run: python3 -I -O -W error::ResourceWarning scripts/tests/test_preview_finalization.py
+      - name: Reject failed, leaking and malformed benchmark evidence under optimized Python
+        run: python3 -I -O -W error::ResourceWarning scripts/tests/test_benchmark_gate_contract.py
       - name: Require actual test execution and successful counts
         run: |
           python3 -I scripts/verify-test-counts.py target/diagnostic-export-tests.json --expected-tests 21
@@ -34,6 +36,7 @@ jobs:
           python3 -I scripts/verify-test-counts.py target/reference-verifier-contract-tests.json --expected-tests 11
           python3 -I scripts/verify-test-counts.py target/preview-artifact-contract-tests.json --expected-tests 10
           python3 -I scripts/verify-test-counts.py target/preview-finalization-tests.json --expected-tests 8
+          python3 -I scripts/verify-test-counts.py target/benchmark-gate-contract-tests.json --expected-tests 9
           python3 -I -O - <<'PY'
           import importlib.util
           from pathlib import Path
@@ -61,6 +64,7 @@ jobs:
             target/reference-verifier-contract-tests.json
             target/preview-artifact-contract-tests.json
             target/preview-finalization-tests.json
+            target/benchmark-gate-contract-tests.json
             target/empty-release-diagnostics.json
             testbranch-core/target/surefire-reports/
             testbranch-coordinator/target/surefire-reports/
