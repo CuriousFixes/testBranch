@@ -1,0 +1,242 @@
+{
+  "sourceCommit": "a471004418fbbde22b2398a153031953346173b3",
+  "workflowRun": "https://github.com/CuriousFixes/testBranch/actions/runs/47866914135",
+  "platform": "Linux GitHub-hosted Ubuntu",
+  "classification": "EXPERIMENTAL; functional evidence only",
+  "independentOfflineReportValidation": true,
+  "limitations": [
+    "Removed CI resources cannot be reinspected offline; cleanup and artifact stability were checked by the executing runner.",
+    "Not a historical Windows timeout root-cause resolution or performance comparison.",
+    "Eight-fork runs use seventeen tests; other runs use nine."
+  ],
+  "experiments": [
+    {
+      "forks": 1,
+      "attempt": 1,
+      "junit": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "actualForkPids": {
+        "surefire": [
+          4796
+        ],
+        "failsafe": [
+          6145
+        ]
+      },
+      "ownedContainers": 11,
+      "ownedAnonymousVolumes": 13,
+      "resultSha256": "31ae855fad86512e475469101cdebe37dfccdf10da57539d88584d095740c686",
+      "observationSha256": "c55a6e7320817de8dd0e56ef09ee24f2c82a82004461d3d9ada91b6204e7912a",
+      "exactCleanupAttestedByRunner": true
+    },
+    {
+      "forks": 1,
+      "attempt": 2,
+      "junit": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "actualForkPids": {
+        "surefire": [
+          9517
+        ],
+        "failsafe": [
+          10870
+        ]
+      },
+      "ownedContainers": 11,
+      "ownedAnonymousVolumes": 13,
+      "resultSha256": "bf718c3e7dccff509c6ce36bd1226ea3d49f558d1be0adf28eb00fea9c8b74aa",
+      "observationSha256": "61a754b59d5db5849c8bdaf1d00a5fab55f090f5884801cb4a76843554b99a08",
+      "exactCleanupAttestedByRunner": true
+    },
+    {
+      "forks": 2,
+      "attempt": 1,
+      "junit": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "actualForkPids": {
+        "surefire": [
+          4983,
+          4984
+        ],
+        "failsafe": [
+          6412,
+          6413
+        ]
+      },
+      "ownedContainers": 11,
+      "ownedAnonymousVolumes": 13,
+      "resultSha256": "a823ebba8f4567253e3531b0fd7a9d1ced6d133b53475468976ce551c067cb36",
+      "observationSha256": "4be7bfa9c18a20cba1913f83a73199b3bda02ab6590eb9c7d8c628e658131284",
+      "exactCleanupAttestedByRunner": true
+    },
+    {
+      "forks": 2,
+      "attempt": 2,
+      "junit": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "actualForkPids": {
+        "surefire": [
+          9869,
+          9870
+        ],
+        "failsafe": [
+          11305,
+          11306
+        ]
+      },
+      "ownedContainers": 11,
+      "ownedAnonymousVolumes": 13,
+      "resultSha256": "f594587c980399cef685d7fa4ad0302a9336894f11538ce013d7a3ac604dfdae",
+      "observationSha256": "2896a6e8d801b313ffafcabfbbe0f230e00e86aab4fcdab9161306f0406b97a1",
+      "exactCleanupAttestedByRunner": true
+    },
+    {
+      "forks": 4,
+      "attempt": 1,
+      "junit": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "actualForkPids": {
+        "surefire": [
+          4767,
+          4769,
+          4770,
+          4776
+        ],
+        "failsafe": [
+          6356,
+          6357,
+          6358,
+          6360
+        ]
+      },
+      "ownedContainers": 11,
+      "ownedAnonymousVolumes": 13,
+      "resultSha256": "f2507afe59a0f4353083ff768ac90ab3e44f853b6df39e9bae204c9f7790f9bc",
+      "observationSha256": "a3e4e529f4e28ad59f76d6877c5d1c900d1b3bd90a04fab662c6ba81d6ac8847",
+      "exactCleanupAttestedByRunner": true
+    },
+    {
+      "forks": 4,
+      "attempt": 2,
+      "junit": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "actualForkPids": {
+        "surefire": [
+          9941,
+          9943,
+          9948,
+          9950
+        ],
+        "failsafe": [
+          11525,
+          11526,
+          11527,
+          11528
+        ]
+      },
+      "ownedContainers": 11,
+      "ownedAnonymousVolumes": 13,
+      "resultSha256": "bc3bdbcc4d19b04a26cc9bc9fb2bf48456cc9ed5affe8f6198e1bd248e15f3d5",
+      "observationSha256": "5f858a6222b3c92ab7de13824f3c85a2cb4cf72513cf7fee8a8fe95ffcdb3966",
+      "exactCleanupAttestedByRunner": true
+    },
+    {
+      "forks": 8,
+      "attempt": 1,
+      "junit": {
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "actualForkPids": {
+        "surefire": [
+          5060,
+          5062,
+          5066,
+          5068,
+          5075,
+          5078,
+          5100,
+          5130
+        ],
+        "failsafe": [
+          8288,
+          8289,
+          8293,
+          8294,
+          8295,
+          8297,
+          8301,
+          8303
+        ]
+      },
+      "ownedContainers": 19,
+      "ownedAnonymousVolumes": 21,
+      "resultSha256": "31b46fee77000a93626842d4cc55aefcc610c769244a1e81207dd199deeb17a9",
+      "observationSha256": "17e17d21f79f1d67d3a78108b40b23909025ba9fc3b21c37829eb9cfdf37ec53",
+      "exactCleanupAttestedByRunner": true
+    },
+    {
+      "forks": 8,
+      "attempt": 2,
+      "junit": {
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "actualForkPids": {
+        "surefire": [
+          13673,
+          13676,
+          13680,
+          13682,
+          13686,
+          13688,
+          13689,
+          13698
+        ],
+        "failsafe": [
+          16884,
+          16887,
+          16893,
+          16897,
+          16898,
+          16901,
+          16902,
+          16910
+        ]
+      },
+      "ownedContainers": 19,
+      "ownedAnonymousVolumes": 21,
+      "resultSha256": "a8f22ede61f90c2de5844cce2df7d43d89dbf39972ac8df65fee2b15b17b2100",
+      "observationSha256": "8f72369d392481d28c8f2e895c1b93b2b9c6fa1afc6cbadcf376c2f20225fe4b",
+      "exactCleanupAttestedByRunner": true
+    }
+  ]
+}

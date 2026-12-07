@@ -29,6 +29,8 @@ Host admission requires 1280 MiB plus 384 MiB per requested fork. Docker engine
 capacity is checked separately. Refused attempts retain `BLOCKED_HEADROOM` or
 `BLOCKED_ENGINE_HEADROOM` and launch no Maven consumer. A guard refusal is not a
 library failure or pass. Existing attempts are never overwritten.
+Profiling admission adds a conservative 64 MiB reservation per owner/fork JVM;
+this admission margin is not a guarantee about JVM native-memory consumption.
 
 A read-only Docker event observer records selected lifecycle actions, exact
 container/image/session identities, published ports and created anonymous-volume
@@ -52,7 +54,28 @@ candidate dependencies, traversal and ineffective fork parameterization. They
 exercise admission before launch and remain effective under `python -O`. These
 fixtures are checker tests, not compiled-library execution evidence.
 
-Monotonic per-RPC/provisioning correlation instrumentation remains separate work.
-Docker snapshots and a successful rerun alone do not establish an acquisition
-bottleneck or resolve the historical Windows deadline. Source-exact full reactor,
-security, upstream adoption and final preview gates remain separate.
+An optional `run ... --record-phases` starts JFR at VM startup, before provider
+lifecycle operations. A separate four-fork CI experiment exercises this path.
+It records typed durations for client calls, server queue wait, provider acquisition,
+manifest writes, responses, PostgreSQL database cloning, Hikari construction,
+administrative JDBC connection/identity queries, socket connection and Docker
+incarnation inspection. Socket timing excludes PostgreSQL negotiation/authentication;
+administrative JDBC timing includes it. Client/server durations are monotonic;
+wall-clock timestamps across JVMs do not establish a shared monotonic clock.
+
+The client sends a fresh random nonce. Both ends derive an opaque trace UUID;
+business request IDs, credentials, endpoints, exception messages and payloads are
+excluded from typed events. PostgreSQL explicitly carries that optional opaque
+association across pgjdbc's connection thread and into worker pool configuration.
+Worker connection events remain associated with their acquisition, including later
+connections from that pool. The default client deadline and ownership checks are
+unchanged. Recordings have VM buffer limits, not a promised hard disk or I/O deadline.
+
+The strict Java 21 exporter rejects missing/oversized/empty recordings, unexpected
+payload-bearing event types, data-loss notifications and malformed typed fields.
+CI uploads validated JSON, excluding original JFR/private discovery files. Profiling
+runs are explicitly excluded from timing comparisons. Spring/Lettuce initialization
+and complete Kafka metadata subphases still need separate measurement. Docker
+snapshots and successful reruns alone do not establish a bottleneck or resolve the
+historical Windows deadline. Source-exact full reactor, security, upstream adoption
+and final preview gates remain separate.

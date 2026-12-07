@@ -86,6 +86,15 @@ original exceptions exposed by `ResourceSnapshot.lastFailure`, lifecycle-lock
 provider/manifest I/O and parallel acquisition remain under audit. These are
 material remaining gates, not declared resolved defects.
 
+Repeated versioned Linux acquisition now has [executed evidence at a471004](evidence/versioned-linux-a471004.json):
+two complete experiments each at 1/2/4/8 actual forks, 88 tests in total with no
+failure/error/skip. This does not qualify resource-refused Windows runs or identify
+the historical Windows timeout cause. [Opt-in phase instrumentation at fa28f98](evidence/acquisition-phase-fa28f98.json)
+adds queue/provider/JDBC/identity/response durations without changing deadlines.
+Its first owned-container test exposed and then verified correction of a JDBC
+thread correlation gap. Spring/Lettuce/Kafka metadata detail and final-source
+qualification remain outstanding; historical incidents retain their open status.
+
 **Recommendation: continue recovery; do not publish or treat this checkpoint as
 an accepted developer preview.** Historical Linux/Toxiproxy/acquisition incidents
 remain open. Redis Cluster, Kafka ACL enforcement, Maven 4, cross-host coordination

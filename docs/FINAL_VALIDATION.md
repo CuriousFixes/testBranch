@@ -101,3 +101,29 @@ The next Windows two-fork attempt was blocked before Maven launch (1,865,052,160
 ## Portable versioned fork qualification tooling
 
 A dedicated Linux matrix is prepared for two independent runs at each of 1/2/4/8 actual forks, using checksum-pinned Maven 3.9.16 and new repositories with 33 unpublished audit files. The eight-fork variant explicitly adds inherited worker classes and runs 17 assertions; the default workload retains nine. No matrix pass is claimed before execution. Ten synthetic contract tests pass with `python -O`, and the verifier independently accepted the existing 33 actual audit artifacts, their coordinates and expected API bytecode/source/Javadoc entries. [Tool contract evidence](evidence/versioned-probe-contract.json) and [procedure/scope](../qualification/reliability/VERSIONED_FORKS.md) distinguish checker evidence from actual Java execution, raw Docker observations from causal phase timing, and launcher deadlines from server/child cancellation.
+
+## Executed Linux versioned forks and acquisition tracing
+
+Run [47866914135](https://github.com/CuriousFixes/testBranch/actions/runs/47866914135)
+at `a471004418fbbde22b2398a153031953346173b3` completed two experiments at each
+of 1/2/4/8 actual forks. Downloaded XML and worker records were independently
+validated: **88 executed tests**, zero failures/errors/skips, and the expected
+distinct PID counts in each Surefire/Failsafe phase. Each 1/2/4-fork run used nine
+tests and recorded 11 owned containers/13 anonymous volumes; each eight-fork run
+used seventeen tests and recorded 19 containers/21 volumes. The executing runner
+verified exact absence and unchanged 33-file inventories. Removed CI infrastructure
+cannot be reinspected offline. [Per-attempt hashes and counts](evidence/versioned-linux-a471004.json)
+preserve this functional scope. These are repeated Linux passes, not current
+performance measurements or a resolution of the historical Windows deadline.
+
+Runtime checkpoint `fa28f98632a893a639eb2ef06bbcb34618be7253` adds opt-in typed
+JFR phase durations and opaque client/server trace correlation. A real owned
+PostgreSQL regression initially failed because socket events lacked the acquisition
+association. Explicit optional JDBC-property propagation corrected that gap; the
+same coverage assertion passed. The failed log/XML are preserved. Original client
+deadlines, scheduling and incarnation checks are unchanged. Fourteen selected
+Windows unit tests and the new real-container test passed; two existing server
+identity regressions also passed. Ten probe and five phase-export controls passed.
+[Selected XML hashes and remaining limits](evidence/acquisition-phase-fa28f98.json)
+do not constitute a final reactor or accepted preview. Exact-source CI and the
+separate profiled four-fork experiment were pending when this record was written.

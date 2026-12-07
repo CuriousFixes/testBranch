@@ -1,0 +1,79 @@
+{
+  "sourceCommit": "fa28f98632a893a639eb2ef06bbcb34618be7253",
+  "classification": "EXPERIMENTAL; selected Windows verification; CI pending",
+  "changes": [
+    "Opt-in monotonic JFR phases with opaque client/server correlation",
+    "Explicit JDBC property propagation across pgjdbc connection threads; optional acquisition association persists in worker pool URL",
+    "Fixed typed export excludes messages/payloads and rejects data loss, malformed/empty/sensitive recordings; no deadline or scheduler change"
+  ],
+  "selectedXml": [
+    {
+      "suite": "io.curiousfixes.testbranch.core.InfrastructurePhaseTest",
+      "counts": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sha256": "e4888ada47de26e0125639b93329a8489bc2a89aa69535b39a0f1ed91c50b69c"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.coordinator.ClientPhaseTraceTest",
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sha256": "ed4e5fe60f2dcc8c145d1800404337fc38346fd3df159fd7b9a753627da717b1"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.coordinator.CoordinatorPhaseIT",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sha256": "17ae1d7aba0bf0b7e03faabf4cfe94b960a2ede1d3c02960cb6910346cafa2f8"
+    },
+    {
+      "suite": "io.curiousfixes.testbranch.postgres.PostgreSqlServerIdentityIT",
+      "counts": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sha256": "e67b23588e6ff0c6bfd2f86b7741ce3305407cef49320e1e412dbf7e0081af63"
+    }
+  ],
+  "pythonControls": {
+    "phaseExporter": {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": true
+    },
+    "versionedProbeOptimized": {
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": true
+    }
+  },
+  "failedAttempt": {
+    "log": ".audit/recovery-2026-12-07/owned-phase-tests.log",
+    "xmlPreserved": ".audit/recovery-2026-12-07/phase-failed-attempt1/reports",
+    "failure": "Socket/inspection events were missing from acquisition trace; fixed explicit propagation; unchanged phase coverage assertion then passed"
+  },
+  "limitations": [
+    "Does not establish the historical Windows timeout cause.",
+    "Global lifecycle lock and client30-second deadline unchanged.",
+    "Socket timing is distinct from administrative JDBC timing.",
+    "Spring/Lettuce/Kafka metadata subphases not yet measured.",
+    "Final candidate and exact-source final qualification still required."
+  ]
+}
