@@ -115,10 +115,28 @@ class ProbeContractTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode); self.assertIn("verify_inventory", result.stderr)
         self.assertFalse((self.base / "probe-forks4-attempt1/project").exists())
 
+    def phase_rows(self):
+        rows = []
+        phases = ('CLIENT_ACQUIRE', 'SERVER_ACQUIRE', 'SERVER_QUEUE_ARRIVAL', 'SERVER_QUEUE', 'SERVER_POSTGRES', 'SERVER_KAFKA', 'SERVER_REDIS', 'SERVER_MANIFEST', 'SERVER_RESPONSE', 'POSTGRES_SOCKET_CONNECT', 'POSTGRES_INCARNATION_INSPECT', 'POSTGRES_JDBC_CONNECT', 'POSTGRES_SERVER_IDENTITY', 'POSTGRES_DATABASE_CLONE', 'POSTGRES_HIKARI_INIT')
+        for index in range(9):
+            rows += [dict(traceId=str(index), phase=phase, outcome='completed') for phase in phases]
+        return rows
+
+    def test_phase_contract_counts_executable_application_acquisition(self):
+        self.assertEqual(9, probe.verify_phase_rows(self.phase_rows(), 4))
+
+    def test_phase_contract_rejects_missing_duplicates_mismatch_and_failure(self):
+        valid = self.phase_rows()
+        for changed in (valid[1:], valid + [valid[0]], [row for row in valid if row['phase'] != 'SERVER_MANIFEST']):
+            with self.assertRaises(ValueError): probe.verify_phase_rows(changed, 4)
+        for key, value in (('traceId', 'unmatched-client'), ('outcome', 'failed')):
+            changed = copy.deepcopy(valid); changed[0][key] = value
+            with self.assertRaises(ValueError): probe.verify_phase_rows(changed, 4)
+
 
 if __name__ == "__main__":
     result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(ProbeContractTests))
-    summary = dict(tests=result.testsRun, failures=len(result.failures), errors=len(result.errors), skipped=len(result.skipped), passed=result.wasSuccessful() and result.testsRun == 10)
+    summary = dict(tests=result.testsRun, failures=len(result.failures), errors=len(result.errors), skipped=len(result.skipped), passed=result.wasSuccessful() and result.testsRun == 12)
     output = ROOT / "target/versioned-probe-contract-tests.json"; output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(summary, indent=2) + "\n")
     raise SystemExit(0 if summary["passed"] else 1)

@@ -209,6 +209,26 @@ def host_free_bytes():
     values = dict(line.split(":", 1) for line in Path("/proc/meminfo").read_text().splitlines())
     return int(values["MemAvailable"].split()[0]) * 1024
 
+
+def verify_phase_rows(rows, worker_classes):
+    # Each worker class acquires once in each phase. ExecutableJarIT acquires one additional lease.
+    expected = 2 * worker_classes + 1
+    clients = [row['traceId'] for row in rows if row['phase'] == 'CLIENT_ACQUIRE']
+    servers = [row['traceId'] for row in rows if row['phase'] == 'SERVER_ACQUIRE']
+    require(len(clients) == len(set(clients)) == len(servers) == len(set(servers)) == expected,
+            'Executed acquisition count does not match workers plus executable application')
+    require(set(clients) == set(servers), 'Client/server phase correlations differ')
+    per_acquisition = {'SERVER_QUEUE_ARRIVAL', 'SERVER_QUEUE', 'SERVER_POSTGRES', 'SERVER_KAFKA', 'SERVER_REDIS', 'SERVER_MANIFEST', 'SERVER_RESPONSE'}
+    for trace in clients:
+        selected = [row for row in rows if row['traceId'] == trace]
+        for phase in per_acquisition:
+            require(sum(row['phase'] == phase for row in selected) == 1, 'Missing or duplicated acquisition subphase')
+    phases = {row['phase'] for row in rows}
+    require({'POSTGRES_SOCKET_CONNECT', 'POSTGRES_INCARNATION_INSPECT', 'POSTGRES_JDBC_CONNECT', 'POSTGRES_SERVER_IDENTITY', 'POSTGRES_DATABASE_CLONE', 'POSTGRES_HIKARI_INIT'} <= phases,
+            'PostgreSQL phase coverage missing')
+    require(all(row['outcome'] == 'completed' for row in rows), 'Incomplete or failed phase retained; inspect the attempt')
+    return expected
+
 def run(args):
     base=args.experiment.resolve()
     require(base.is_relative_to((ROOT/'.audit').resolve()))
@@ -332,8 +352,9 @@ def run(args):
         import sys
         subprocess.run([sys.executable, '-I', str(ROOT / 'scripts/create-safe-jfr.py'), str(output / 'phase-profile.jfc'), '--phases-only'], check=True)
         (output / 'phase-recordings/forks').mkdir(parents=True)
-        env['MAVEN_OPTS'] += ' -XX:StartFlightRecording=settings=../phase-profile.jfc,filename=../phase-recordings/owner.jfr,dumponexit=true,maxsize=16m'
-        command.insert(-2, '-Dfixture.jvmArgs=-Xmx384m -XX:StartFlightRecording=settings=../phase-profile.jfc,filename=../phase-recordings/forks/,dumponexit=true,maxsize=16m')
+        jfr_log = ' -Xlog:jfr+startup=info:file=../phase-recordings/jfr-startup-%p.log'
+        env['MAVEN_OPTS'] += ' -XX:StartFlightRecording=settings=../phase-profile.jfc,filename=../phase-recordings/owner.jfr,dumponexit=true,maxsize=16m' + jfr_log
+        command.insert(-2, '-Dfixture.jvmArgs=-Xmx384m -XX:StartFlightRecording=settings=../phase-profile.jfc,filename=../phase-recordings/forks/,dumponexit=true,maxsize=16m' + jfr_log)
         state.update(phaseProfiling=True, timingComparisonsAllowed=False)
     state.update(status='RUNNING', command=command)
     save()
@@ -380,23 +401,6 @@ def run(args):
         return result
     try:
         require(state['mavenExitCode'] == 0 and (not errors) and state['observerStopped'])
-        if state.get('phaseProfiling'):
-            recordings = sorted((output / 'phase-recordings').rglob('*.jfr'))
-            require(len(recordings) == 1 + 2 * args.forks, 'Missing owner/fork phase recordings')
-            phase_rows = []
-            for recording in recordings:
-                exported = recording.with_suffix('.json')
-                subprocess.run(['java', str(ROOT / 'scripts/ExportPhaseRecording.java'), str(recording), str(exported)], check=True, timeout=45)
-                value = json.loads(exported.read_text())
-                require(value['eventCount'] == len(value['events']) and value['recordingSha256'] == digest(recording))
-                phase_rows += value['events']
-            phases = {row['phase'] for row in phase_rows}
-            require({'CLIENT_ACQUIRE', 'SERVER_QUEUE', 'SERVER_POSTGRES', 'SERVER_KAFKA', 'SERVER_REDIS', 'SERVER_MANIFEST', 'SERVER_RESPONSE', 'POSTGRES_SOCKET_CONNECT', 'POSTGRES_INCARNATION_INSPECT', 'POSTGRES_JDBC_CONNECT', 'POSTGRES_SERVER_IDENTITY', 'POSTGRES_DATABASE_CLONE', 'POSTGRES_HIKARI_INIT'} <= phases)
-            clients = {row['traceId'] for row in phase_rows if row['phase'] == 'CLIENT_ACQUIRE'}
-            servers = {row['traceId'] for row in phase_rows if row['phase'] == 'SERVER_ACQUIRE'}
-            require(clients == servers and len(clients) == 2 * len(worker_names), 'Acquisition phase correlations missing or duplicated')
-            require(all(row['outcome'] == 'completed' for row in phase_rows), 'Incomplete or failed phase retained; inspect the attempt')
-            state.update(typedPhaseEventCount=len(phase_rows), acquisitionTraceCount=len(clients), phaseRecordingSha256=[digest(path) for path in recordings])
         totals = dict(tests=0, failures=0, errors=0, skipped=0)
         workers = []
         for phase in ['surefire', 'failsafe']:
@@ -441,7 +445,22 @@ def run(args):
                 require(docker('volume', 'inspect', mount['Name'], missing=True) is None)
         require(docker('info', '--format', '{{.ID}}') == state['daemonId'])
         verify_inventory(repo, manifest)
-        state.update(status='PASSED', completed=True, junit=totals, actualForksPerPhase=args.forks, evidencedWorkers=len(workers), ownedContainerIds=list(owned), ownedAnonymousVolumes=[m for v in owned.values() for m in v['mounts']], exactContainersAbsent=True, exactVolumesAbsent=True, artifactsUnchanged=True)
+        state.update(junit=totals, actualForksPerPhase=args.forks, evidencedWorkers=len(workers), ownedContainerIds=list(owned), ownedAnonymousVolumes=[m for v in owned.values() for m in v['mounts']], exactContainersAbsent=True, exactVolumesAbsent=True, artifactsUnchanged=True)
+        save()
+        if state.get('phaseProfiling'):
+            state.update(validationStage='typed_phase_export'); save()
+            recordings = sorted((output / 'phase-recordings').rglob('*.jfr'))
+            require(len(recordings) == 1 + 2 * args.forks, 'Missing owner/fork phase recordings')
+            phase_rows = []
+            for recording in recordings:
+                exported = recording.with_suffix('.json')
+                subprocess.run(['java', str(ROOT / 'scripts/ExportPhaseRecording.java'), str(recording), str(exported)], check=True, timeout=45)
+                value = json.loads(exported.read_text())
+                require(value['eventCount'] == len(value['events']) and value['recordingSha256'] == digest(recording))
+                phase_rows += value['events']
+            acquisitions = verify_phase_rows(phase_rows, len(worker_names))
+            state.update(typedPhaseEventCount=len(phase_rows), acquisitionTraceCount=acquisitions, phaseRecordingSha256=[digest(path) for path in recordings])
+        state.update(status='PASSED', completed=True, validationStage='complete')
     except BaseException as failure:
         state.update(status='FAILED', validationFailureType=type(failure).__name__)
         save()
