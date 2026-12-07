@@ -16,7 +16,7 @@ jobs:
           java-version: '21'
           cache: maven
       - name: Produce a bounded real Java Throwable fixture and execute direct regressions
-        run: mvn -B -ntp -pl testbranch-coordinator -am clean -Dtest=DiagnosticJournalTest,FailureDiagnosticsTest,DiagnosticEvidenceTest -Dsurefire.failIfNoSpecifiedTests=false test
+        run: mvn -B -ntp -pl testbranch-coordinator -am clean -Dtest=DiagnosticJournalTest,FailureDiagnosticsTest,DiagnosticEvidenceTest,ProviderDiagnosticStoreTest,ProviderDiagnosticRetentionTest -Dsurefire.failIfNoSpecifiedTests=false test
       - name: Exercise typed export and independent negative controls
         run: python3 -I -W error::ResourceWarning scripts/tests/test_diagnostic_export.py
       - name: Reject corrupted, missing and nonexecuted root JUnit reports
@@ -25,19 +25,20 @@ jobs:
         run: |
           python3 -I scripts/verify-test-counts.py target/diagnostic-export-tests.json --expected-tests 21
           python3 -I scripts/verify-test-counts.py target/report-contract-tests.json --expected-tests 12
-          python3 - <<'PY'
-          import xml.etree.ElementTree as ET
+          python3 -I -O - <<'PY'
+          import importlib.util
           from pathlib import Path
-          suites = [("testbranch-core", "DiagnosticEvidenceTest", 4), ("testbranch-coordinator", "FailureDiagnosticsTest", 18), ("testbranch-coordinator", "DiagnosticJournalTest", 5)]
+          spec = importlib.util.spec_from_file_location('report_contract', 'scripts/summarize-test-reports.py')
+          checker = importlib.util.module_from_spec(spec); spec.loader.exec_module(checker)
+          suites = [("testbranch-core", "DiagnosticEvidenceTest", 6), ("testbranch-core", "ProviderDiagnosticStoreTest", 4), ("testbranch-core", "ProviderDiagnosticRetentionTest", 1), ("testbranch-coordinator", "FailureDiagnosticsTest", 18), ("testbranch-coordinator", "DiagnosticJournalTest", 5)]
           for module, name, expected in suites:
               files = list(Path(module, "target/surefire-reports").glob("TEST-*" + name + ".xml"))
-              assert len(files) == 1, "Missing or duplicate direct Java test report"
-              suite = ET.parse(files[0]).getroot()
-              assert int(suite.attrib["tests"]) == expected
-              assert all(int(suite.attrib[key]) == 0 for key in ("failures", "errors", "skipped"))
-              assert len(suite.findall("testcase")) == expected
+              if len(files) != 1: raise SystemExit('Missing or duplicate direct Java test report')
+              suite, counts = checker.validated_suite(files[0])
+              if counts != dict(tests=expected, failures=0, errors=0, skipped=0):
+                  raise SystemExit('Incorrect executed diagnostic test outcomes')
           fixture = Path("testbranch-coordinator/target/structured-diagnostic-fixture.json")
-          assert fixture.is_file() and fixture.stat().st_size > 0
+          if not fixture.is_file() or fixture.stat().st_size == 0: raise SystemExit('Missing Java Throwable fixture')
           PY
       - name: Verify an explicit empty-directory export too
         run: python3 -I scripts/verify-release-diagnostics.py --directory .audit/no-diagnostic-reports --output target/empty-release-diagnostics.json --expected-reports 0
