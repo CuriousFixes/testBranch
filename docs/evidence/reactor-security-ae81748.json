@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "ae817484c1031df77b105de0b8e910def3291d4d",
+  "classification": "EXPERIMENTAL checkpoint; final release remains BLOCKED",
+  "windows": {
+    "rootReactor": {
+      "surefire": {
+        "tests": 59,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 11
+      },
+      "failsafe": {
+        "tests": 96,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 28
+      }
+    },
+    "elapsed": "12:19 min",
+    "logSha256": "426774566dea04892a889633dc97d901ab22e0228f5a8bfc2e6588356546126c",
+    "strictCountsSha256": "2f668511cee81260898e46b16da5014f96005c7084587465e097469c7b95f527",
+    "invokerScenarios": [
+      {
+        "scenario": "failsafe-failure",
+        "result": "success",
+        "sha256": "2675db4ca3b490c74a03864e61d30ed662d742deebaa473f4faf072edf9674f2"
+      },
+      {
+        "scenario": "forced-owner",
+        "result": "success",
+        "sha256": "5c46317a234c9bca8b89b9f32ea6e98eee90f936bee79ed577c4a6f229ed556d"
+      },
+      {
+        "scenario": "forced-worker",
+        "result": "success",
+        "sha256": "1580525fd5584f2fe78bf422ce078ed6b2c041b23501268a754bf817270cf0eb"
+      },
+      {
+        "scenario": "forks-2",
+        "result": "success",
+        "sha256": "9ad755187eb1088ea88ee9de613b8f5694adb225957569b71e1bab3aac975615"
+      },
+      {
+        "scenario": "forks-4",
+        "result": "success",
+        "sha256": "a8208f792763b38cca49f47b7d353e1f1ebbce1823fce222aeb95491b791bc4d"
+      },
+      {
+        "scenario": "liquibase-forks-2",
+        "result": "success",
+        "sha256": "6f30a95b97e2de8145b5f60eaca3eedb59e2a1fdf2300b657bb63979e60880d1"
+      },
+      {
+        "scenario": "spring-forks-2",
+        "result": "success",
+        "sha256": "69cde9a5da3d1a0c7959b8498893ba4e11a43073d9801713648bbc657e66c7c3"
+      },
+      {
+        "scenario": "surefire-failure",
+        "result": "success",
+        "sha256": "90af90e0b854770fb23551faecb6e6249d78ec955b13fd76301f29b3ce7bae93"
+      },
+      {
+        "scenario": "unsupported-kafka-acl",
+        "result": "success",
+        "sha256": "2c60306cfff51e06346a124c6621ce2e37eac0d9529080d3ae32fadfef89f75d"
+      },
+      {
+        "scenario": "unsupported-redis-cluster",
+        "result": "success",
+        "sha256": "e5edb29b9a71c95da88871134139fd5b13288011293e7de2d1600633f30baa5e"
+      }
+    ]
+  },
+  "linux": {
+    "runId": 47851880956,
+    "rootReactor": {
+      "surefire": {
+        "tests": 59,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 11
+      },
+      "failsafe": {
+        "tests": 96,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 28
+      }
+    },
+    "countsSha256": "2f668511cee81260898e46b16da5014f96005c7084587465e097469c7b95f527",
+    "independentApplicationJob": "success; exact consumer reports still to inspect"
+  },
+  "security": {
+    "runId": 47851881685,
+    "images": [
+      {
+        "provider": "postgres",
+        "imageId": "sha256:c4e68bfaa4d3ec82903e5a627e6bca855696330108b6b9c18caf6c0f2856d9a5",
+        "findings": 0,
+        "createdAt": "2026-12-07T15:16:09.362423393Z",
+        "dockerfileSha256": "a45303d1e954f88587a2b3170613a02d0f31854343aa2d86057332563c1b61b5",
+        "reportSha256": "0619bca275f4fbb0ca06f53a2b6d8c3bc4d591ba46a1b36351e37645221435f9"
+      },
+      {
+        "provider": "redis",
+        "imageId": "sha256:598fa747b8f086d988a85dffc9984bfb30e0c31bcaab89790fe4a4a58e2d0739",
+        "findings": 0,
+        "createdAt": "2026-12-07T15:16:06.103526759Z",
+        "dockerfileSha256": "e299a68406cf7847cea6d12bce17108174ebb1ed082c44fb3bac4cd2aaced1c6",
+        "reportSha256": "2803d04f54d46c4e996cdf1fa754e8b7ee052883257fb9820110aa8216e53cac"
+      },
+      {
+        "provider": "kafka",
+        "imageId": "sha256:ab92397bc0d6fcbfff5c875ee64468dad5eb19d1bb4b0a449ddbd1d6513e627c",
+        "findings": 0,
+        "createdAt": "2026-12-07T15:16:38.999538452Z",
+        "dockerfileSha256": "d42f2b5d677d0700238e2000f4384280e58b70c8561dad218ead7292807b3148",
+        "reportSha256": "f080385f22c32dacee81c004aafa1bbdb81ebce65b903a412d4010cbf765dc46"
+      },
+      {
+        "provider": "toxiproxy",
+        "imageId": "sha256:04399f66fbfd1737fc5e4a9d564e5358759c3a0169edfd23e4c57b9de62b4a73",
+        "findings": 0,
+        "createdAt": "2026-12-07T15:17:00.132360868Z",
+        "dockerfileSha256": "43de5eea4c5a1c0ed845069286c188df46014fad3e906d7f95170d2c40d5240d",
+        "reportSha256": "de5af3f5042d0cc3542c6af732ffeb19e24fc0687155c5712ef2ece4cbc011e0"
+      }
+    ],
+    "sarif": [
+      {
+        "tool": "CodeQL",
+        "findings": 0,
+        "reportSha256": "a15f5267e91fd6e39ff83b9ceea97a02b5c18e3fc9f00757f7f49c7930a67637"
+      },
+      {
+        "tool": "osv-scanner",
+        "findings": 0,
+        "reportSha256": "324155acc400d19582284fdcbc2494c9071e21dc99d47056f6f8ed802c4ba8c0"
+      }
+    ],
+    "sbomInventories": [
+      {
+        "path": "resolved-sbom/bom.json",
+        "components": 194,
+        "mavenPurls": 194,
+        "sha256": "8815c0a25fe059c68748f42696e1d2ee48bcb245a98392305dc03d610a4b9827"
+      },
+      {
+        "path": "resolved-sbom/reference/bom.json",
+        "components": 130,
+        "mavenPurls": 130,
+        "sha256": "8e38a560455d58e87850355c7f28f18c96bbbbb4b371fa8c1bf00732486db16a"
+      },
+      {
+        "path": "resolved-sbom/qualification/concurrency/bom.json",
+        "components": 5,
+        "mavenPurls": 5,
+        "sha256": "7ac9a6d36ac6231cc6bf2685961b2f36d4c8b03c34389020e1a297e0bef50383"
+      },
+      {
+        "path": "resolved-sbom/qualification/redis/bom.json",
+        "components": 37,
+        "mavenPurls": 37,
+        "sha256": "6bf76e4c9c352f0aeba68863e2fbec51f9856f68bcc0fa3393691b17ba9dcb1d"
+      },
+      {
+        "path": "resolved-sbom/qualification/reliability/bom.json",
+        "components": 47,
+        "mavenPurls": 47,
+        "sha256": "dbd0222f357d99d6fd726dbd725897c2a1a466ccb0e74cf91ff5380b50d0946e"
+      },
+      {
+        "path": "resolved-sbom/qualification/scale/bom.json",
+        "components": 71,
+        "mavenPurls": 71,
+        "sha256": "a8f759c22b204cbd4ab9173378e9ff38e831878939c84d4c2eb2d6a583d00089"
+      }
+    ],
+    "limits": [
+      "Image identities are exact security-job builds; other runtime build instances require their own image identity/scan match.",
+      "BOM counts are inventories, not scanned-package coverage counts. OSV SARIF records findings; per-package equivalence is not established by these counts.",
+      "Point-in-time results do not qualify later source commits or arbitrary custom images."
+    ]
+  },
+  "rootCountPopulation": "59 Surefire plus 96 Failsafe tests; generated property trials, checker controls and expected-negative Invoker builds are separate."
+}

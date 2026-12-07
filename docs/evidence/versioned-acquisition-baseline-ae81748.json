@@ -1,0 +1,492 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "ae817484c1031df77b105de0b8e910def3291d4d",
+  "version": "0.1.0-audit.ae817484c103",
+  "purpose": "Versioned independent acquisition baseline; not final preview",
+  "artifactAssemblyVerified": true,
+  "artifacts": [
+    {
+      "path": "io/curiousfixes/testbranch-parent/0.1.0-audit.ae817484c103/testbranch-parent-0.1.0-audit.ae817484c103.pom",
+      "bytes": 5768,
+      "sha256": "cd394cdb1c337a582da10610821d27fd3d68a4dfe4b301440a161cc8f8bda3c0"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-core/0.1.0-audit.ae817484c103/testbranch-core-0.1.0-audit.ae817484c103.pom",
+      "bytes": 1871,
+      "sha256": "a951eca45215b7968d30eddcde989eda901c77ce793a3762c39b1027e761fabf"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-core/0.1.0-audit.ae817484c103/testbranch-core-0.1.0-audit.ae817484c103.jar",
+      "bytes": 29785,
+      "sha256": "1b9baf0d99d824902df5f9877fe43de8aa7d7049764a38b0dc39c974fb7e2ac7"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-core/0.1.0-audit.ae817484c103/testbranch-core-0.1.0-audit.ae817484c103-sources.jar",
+      "bytes": 13400,
+      "sha256": "33832421d15eb72986ce9127d99137209bf39b422b1171c34185495fb304d76d"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-core/0.1.0-audit.ae817484c103/testbranch-core-0.1.0-audit.ae817484c103-javadoc.jar",
+      "bytes": 150359,
+      "sha256": "ce8fb7ff21cf8dba73cec24c4327455216721a3e17b45948eb8b568b83eef053"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-postgres/0.1.0-audit.ae817484c103/testbranch-postgres-0.1.0-audit.ae817484c103.pom",
+      "bytes": 2526,
+      "sha256": "d719e4cafb0ec8110e4af2720f93f1f5c8e63f86d0bda4f332761020f42a0866"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-postgres/0.1.0-audit.ae817484c103/testbranch-postgres-0.1.0-audit.ae817484c103.jar",
+      "bytes": 43059,
+      "sha256": "07fea89f9f390c90000dd9d186aa925d0c4053e2874110d0c4ce3ea2f7b89f94"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-postgres/0.1.0-audit.ae817484c103/testbranch-postgres-0.1.0-audit.ae817484c103-sources.jar",
+      "bytes": 17600,
+      "sha256": "0fa55aac073a2f4c29181ed1cd8cbfcc6e82936db18d266265b4e4c4e38a456b"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-postgres/0.1.0-audit.ae817484c103/testbranch-postgres-0.1.0-audit.ae817484c103-javadoc.jar",
+      "bytes": 107371,
+      "sha256": "e6d60abae95199039c30e82f77562db261c813a8f829be2be552da1cc7bf3238"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-junit5/0.1.0-audit.ae817484c103/testbranch-junit5-0.1.0-audit.ae817484c103.pom",
+      "bytes": 2722,
+      "sha256": "e5e8bda6ac40a983b44f2832f79d2c906ecea921a02dec049909ec86720bd2df"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-junit5/0.1.0-audit.ae817484c103/testbranch-junit5-0.1.0-audit.ae817484c103.jar",
+      "bytes": 12042,
+      "sha256": "2c5832e8431fbe28ae6b4953bd8670bf551a1d8cc513a546ad28e0c972e6b16c"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-junit5/0.1.0-audit.ae817484c103/testbranch-junit5-0.1.0-audit.ae817484c103-sources.jar",
+      "bytes": 6034,
+      "sha256": "b59fd7057de0097e06530075a43c9e43928cf0770ab135126002d989b3f6a8c7"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-junit5/0.1.0-audit.ae817484c103/testbranch-junit5-0.1.0-audit.ae817484c103-javadoc.jar",
+      "bytes": 88136,
+      "sha256": "f496a5d3eeb08ef350be7142cff9ae4715cc23371f77d87a6a4c52a62720a116"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-spring-boot/0.1.0-audit.ae817484c103/testbranch-spring-boot-0.1.0-audit.ae817484c103.pom",
+      "bytes": 5330,
+      "sha256": "1d688b9cc13b978c40898eea98d5631cb774cd0fd97ed119d521c5c3353e1445"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-spring-boot/0.1.0-audit.ae817484c103/testbranch-spring-boot-0.1.0-audit.ae817484c103.jar",
+      "bytes": 18058,
+      "sha256": "88fdf765348916246cd6bfe8aadfe241340ec65cbba61b429afdf68fee913095"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-spring-boot/0.1.0-audit.ae817484c103/testbranch-spring-boot-0.1.0-audit.ae817484c103-sources.jar",
+      "bytes": 8975,
+      "sha256": "652cdd0a57836201d0b228650aee2f3cbfeb92d86f1e29db720163b92eba4f9c"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-spring-boot/0.1.0-audit.ae817484c103/testbranch-spring-boot-0.1.0-audit.ae817484c103-javadoc.jar",
+      "bytes": 98345,
+      "sha256": "eb9c98bbda743ab9358bbf16cbdd221eeddb29d6b47f784cd9ecc95544aa92db"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-redis/0.1.0-audit.ae817484c103/testbranch-redis-0.1.0-audit.ae817484c103.pom",
+      "bytes": 2103,
+      "sha256": "e3dad9183b8f3a8ea283e1c4a0c761958a6599c17fe6ae78923c0aaa5310e1bb"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-redis/0.1.0-audit.ae817484c103/testbranch-redis-0.1.0-audit.ae817484c103.jar",
+      "bytes": 28067,
+      "sha256": "4b9b552499f1969c02d32a2dca014d38be14de97a3bdd99e3daac9d462c1ccd2"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-redis/0.1.0-audit.ae817484c103/testbranch-redis-0.1.0-audit.ae817484c103-sources.jar",
+      "bytes": 11415,
+      "sha256": "3fee96aabfe61946c3e5640d42a903824e3c054ac452b4fd55e63db4284d4047"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-redis/0.1.0-audit.ae817484c103/testbranch-redis-0.1.0-audit.ae817484c103-javadoc.jar",
+      "bytes": 102034,
+      "sha256": "8ac9047b4a9378407057b1ecf85ca35f477cbdb8681d6579b2657cb54d5d5cec"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-kafka/0.1.0-audit.ae817484c103/testbranch-kafka-0.1.0-audit.ae817484c103.pom",
+      "bytes": 2138,
+      "sha256": "5eec48ce7492687a6a4bc19287ca592d3ba73ed4c2dbeb2440bf7f3923dbb295"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-kafka/0.1.0-audit.ae817484c103/testbranch-kafka-0.1.0-audit.ae817484c103.jar",
+      "bytes": 25054,
+      "sha256": "04b6d3165fc2eaf9fe60d5b9647d4631d71a5fa3a92226ecd45897a169953b6c"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-kafka/0.1.0-audit.ae817484c103/testbranch-kafka-0.1.0-audit.ae817484c103-sources.jar",
+      "bytes": 10683,
+      "sha256": "d7bad1f5cd1988b4885be4a2675da778d6328670f215cde9e578ecaf077814dc"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-kafka/0.1.0-audit.ae817484c103/testbranch-kafka-0.1.0-audit.ae817484c103-javadoc.jar",
+      "bytes": 102122,
+      "sha256": "6e2859b1e767e9fc34aeba5dc3057ca54b13422c7a5f249b068364607341f602"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-coordinator/0.1.0-audit.ae817484c103/testbranch-coordinator-0.1.0-audit.ae817484c103.pom",
+      "bytes": 2332,
+      "sha256": "a1dc70592bd565ccd174cac807465d6758d9d8e9ce2ae2fc1f56bbe529e3c6b4"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-coordinator/0.1.0-audit.ae817484c103/testbranch-coordinator-0.1.0-audit.ae817484c103.jar",
+      "bytes": 62888,
+      "sha256": "3de643520a719e689b71ce9757c99ed43764d996d94372f5cb5514410d710279"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-coordinator/0.1.0-audit.ae817484c103/testbranch-coordinator-0.1.0-audit.ae817484c103-sources.jar",
+      "bytes": 23228,
+      "sha256": "90832aabf571927467205f6400907a5758a955fc4321f916c489b3829e87c642"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-coordinator/0.1.0-audit.ae817484c103/testbranch-coordinator-0.1.0-audit.ae817484c103-javadoc.jar",
+      "bytes": 133096,
+      "sha256": "73d118f1a87cbde78193bb5a12d5e34e4848e8df4ab3465eb1659b0696264196"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-maven-extension/0.1.0-audit.ae817484c103/testbranch-maven-extension-0.1.0-audit.ae817484c103.pom",
+      "bytes": 1883,
+      "sha256": "a86e4064138efd65e99679e0f0f0c43ce7365d498931ea7d16e180768bb6f8e1"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-maven-extension/0.1.0-audit.ae817484c103/testbranch-maven-extension-0.1.0-audit.ae817484c103.jar",
+      "bytes": 6518,
+      "sha256": "d15582bf27a69f11200eb8b69d84e9d31e7836c8030ffcf4fd0d58ccaf5658d2"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-maven-extension/0.1.0-audit.ae817484c103/testbranch-maven-extension-0.1.0-audit.ae817484c103-sources.jar",
+      "bytes": 4483,
+      "sha256": "b9e2c2775bdc3a989a70337f3a5757cf87d0e6663fe3a94572fa3e4ff01471c9"
+    },
+    {
+      "path": "io/curiousfixes/testbranch-maven-extension/0.1.0-audit.ae817484c103/testbranch-maven-extension-0.1.0-audit.ae817484c103-javadoc.jar",
+      "bytes": 85047,
+      "sha256": "a5c52cf8df3cbeb97e0a39d6e977f10be505b8c83a2a9ee83957941dcd49112a"
+    }
+  ],
+  "transforms": [
+    {
+      "path": "pom.xml",
+      "beforeSha256": "1c2c7c42b33c6cfc784ef2fc3162ddfb390c566d70139fe5875a4d26a915e8a3",
+      "afterSha256": "cd394cdb1c337a582da10610821d27fd3d68a4dfe4b301440a161cc8f8bda3c0"
+    },
+    {
+      "path": "testbranch-coordinator/pom.xml",
+      "beforeSha256": "916afdc29c796e96b695fa65d5714592108e64d7f87048fd7ffbd51b9e11c4e5",
+      "afterSha256": "a1dc70592bd565ccd174cac807465d6758d9d8e9ce2ae2fc1f56bbe529e3c6b4"
+    },
+    {
+      "path": "testbranch-core/pom.xml",
+      "beforeSha256": "4b7434f561c7ca0b20b326a3f33104dffca556fa9d998bce5ed4d693035b2b83",
+      "afterSha256": "a951eca45215b7968d30eddcde989eda901c77ce793a3762c39b1027e761fabf"
+    },
+    {
+      "path": "testbranch-integration-tests/pom.xml",
+      "beforeSha256": "def8ea2f8383a013a6654e4c3c1ea54b4a5351b39f69e9672c940d05d650c180",
+      "afterSha256": "6def4d0967fd18701a255d1971b0dc9d2abe5832033aeb399ab3f043a338b629"
+    },
+    {
+      "path": "testbranch-junit5/pom.xml",
+      "beforeSha256": "4482c2b1a10fcb5beae529b5501f440cc8dc05b8ae4c770aa82c08f74c53aff9",
+      "afterSha256": "e5e8bda6ac40a983b44f2832f79d2c906ecea921a02dec049909ec86720bd2df"
+    },
+    {
+      "path": "testbranch-kafka/pom.xml",
+      "beforeSha256": "1829ad89565bce2bc9f37c4edab01a32ebae83539f1d6765fd1144ca88c07e83",
+      "afterSha256": "5eec48ce7492687a6a4bc19287ca592d3ba73ed4c2dbeb2440bf7f3923dbb295"
+    },
+    {
+      "path": "testbranch-maven-extension/pom.xml",
+      "beforeSha256": "09084896b6b8ac550885b19e41f806db9a7d5ea661c950fa96b548e171e58f1d",
+      "afterSha256": "a86e4064138efd65e99679e0f0f0c43ce7365d498931ea7d16e180768bb6f8e1"
+    },
+    {
+      "path": "testbranch-postgres/pom.xml",
+      "beforeSha256": "b68a8d393d852c8dfd51fa22f6f52c3a4ddceae4f43b72d6be0f4ac6cba30009",
+      "afterSha256": "d719e4cafb0ec8110e4af2720f93f1f5c8e63f86d0bda4f332761020f42a0866"
+    },
+    {
+      "path": "testbranch-redis/pom.xml",
+      "beforeSha256": "3f5af459aa9f8855e00d22ad40e6d6a2b717b77146b54a8050dce867f2768d74",
+      "afterSha256": "e3dad9183b8f3a8ea283e1c4a0c761958a6599c17fe6ae78923c0aaa5310e1bb"
+    },
+    {
+      "path": "testbranch-spring-boot/pom.xml",
+      "beforeSha256": "f4fb8f13f558a476e523839c1c955af76be2b8ac16e83c60c6e91342b0ca8692",
+      "afterSha256": "1d688b9cc13b978c40898eea98d5631cb774cd0fd97ed119d521c5c3353e1445"
+    },
+    {
+      "path": "examples/full-stack-spring/pom.xml",
+      "beforeSha256": "752ab79b5daa92fd21f80bfd1487f54caa6eac53aa53e1025aea4157abceda97",
+      "afterSha256": "7b5b578b8b30dd973e58a1a4b653f3d0e784a53d7ae1e446cbc86f13d326ea39"
+    },
+    {
+      "path": "examples/postgres-java/pom.xml",
+      "beforeSha256": "8364f9237ae499851ed82b064fac6883f568c1bacd3291c129abcbf58eeb8e36",
+      "afterSha256": "2db77fc1c554a3bc263ed849c9ec2c0eb8b51df489517906809aec8f047393df"
+    },
+    {
+      "path": "examples/full-stack-spring/.mvn/extensions.xml",
+      "beforeSha256": "dc41f469f79756963b8a31c42c3829bd59572a98cbfab679ccdcd8519a88d650",
+      "afterSha256": "8fa2e1ab056faf84ffc16c6be81ed1e77ef843f3ed8dd3fc2d9cd965a6d5de14"
+    },
+    {
+      "path": "qualification/concurrency/pom.xml",
+      "beforeSha256": "eac9cfd5ad2482b93e3d94d26b9583af9808d08dfb137a1c5de1e9c62e3dbb26",
+      "afterSha256": "6148b0adf16f6d378684e0c68033b5e8811031c556ec396686681127bc400a69"
+    },
+    {
+      "path": "qualification/redis/pom.xml",
+      "beforeSha256": "5298391f169491904f0d28b5a56e75d565d021222399658bdb6fe3de13dacf1f",
+      "afterSha256": "2f2c9a05dbf686880cb78a984dc03f6722b44fec051c271d93deecee9e38563f"
+    },
+    {
+      "path": "qualification/reliability/pom.xml",
+      "beforeSha256": "fcc58d82d3a4d09b7620730b74399db4d776cd1d6f0dff6d382e7af4edf3159b",
+      "afterSha256": "5f27b72e924c3b98462515fbaff29c9f591122954736e9f69c1bfa5b9c790103"
+    },
+    {
+      "path": "qualification/scale/pom.xml",
+      "beforeSha256": "fbee7411cd47bf3acb4d9e18fc6d2b1087c445b7f0cc50bb953ed2f9a07b7705",
+      "afterSha256": "a89c05b53f11b3ecbe0758d968e23c6b491d50cdb4b8cbe369caaa01a4176401"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/failsafe-failure/pom.xml",
+      "beforeSha256": "ac90c4e141c749f935853c3620ad9d0b433d5fc3c80b46122eed3df709c09baa",
+      "afterSha256": "69b797d9091c1f3aa96b00ca402f0f49f0e5b0399976415cdf7638ac3d40b349"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/forced-owner/pom.xml",
+      "beforeSha256": "d2b1960d841fba4710104e81dad355bfde15863b164cd5ad794632734ba3d0dd",
+      "afterSha256": "b774b94a4fbb4105eb2c7f38e489a25bf9daf855611a999354e6500ea04484e1"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/forced-worker/pom.xml",
+      "beforeSha256": "b7284dbc424eec1d5268f76ead9b1c08ba7c9178c092fe893b861d9778f706bf",
+      "afterSha256": "b951b5128d3f75d571064ba1918b9227ee90207aa736154d662e195a783be7e6"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/forks-2/pom.xml",
+      "beforeSha256": "31988c0aab8f86ced5e9215d5c01e618f6eb7efa8d1e23fc72645119b856920c",
+      "afterSha256": "2e62d1afe457a497f2eefa371f5b5bcfc32dec396f565132976301512ea6448d"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/forks-4/pom.xml",
+      "beforeSha256": "2aad064e6cf933b471ab70f7fcaa8f4b3afb92b7446456056591d8460460947d",
+      "afterSha256": "aa0b88f4584cbbc8549b1750b9306efc73f711ce815a2dcb42ad76c04197d128"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/liquibase-forks-2/pom.xml",
+      "beforeSha256": "b76dfd1438f686075c8848e2e055b05564a18ddb6e7dc7042cf8ceb507cbdcc4",
+      "afterSha256": "a4d22606bda760184a7d024f7dc9eacd3d05816e2d3d4be87a8f3468e76284ca"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/spring-forks-2/pom.xml",
+      "beforeSha256": "e727f7057e3939d33870ed0ebc47d65678728ad2bd958b38bcf54703954dccf7",
+      "afterSha256": "4b4a3ede4c81274d23e7a50a9fd37ab59adec4f724d46b04357c69e43b16f6ea"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/surefire-failure/pom.xml",
+      "beforeSha256": "11c80c78da56d95b878d671e83a7bdc1672d6eea503ccd4990389a2e7cf90f65",
+      "afterSha256": "704fb3a386cd4ac92a1de46d6c2bf7c1f5617930eea95d6b45154abdac63b1d8"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/unsupported-kafka-acl/pom.xml",
+      "beforeSha256": "404115f627edc9e83c56762d87fa3a8a9c2e5d52bca8f8cfdc2ed93cbbaee6b4",
+      "afterSha256": "81db715176953ab99ba408772332bfc4f20b216f2f56ff7fcd9b365424d55a65"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/unsupported-redis-cluster/pom.xml",
+      "beforeSha256": "3c4d410e4ccf54545ed8819079b5ab082c1d06eb5e7e58699f0c93d8d40a051a",
+      "afterSha256": "30e807a8acaba00cbe74128ab63d007d746672298c2646c476f1e1dd34fcbe13"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/failsafe-failure/.mvn/extensions.xml",
+      "beforeSha256": "dc41f469f79756963b8a31c42c3829bd59572a98cbfab679ccdcd8519a88d650",
+      "afterSha256": "8fa2e1ab056faf84ffc16c6be81ed1e77ef843f3ed8dd3fc2d9cd965a6d5de14"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/forced-owner/.mvn/extensions.xml",
+      "beforeSha256": "dc41f469f79756963b8a31c42c3829bd59572a98cbfab679ccdcd8519a88d650",
+      "afterSha256": "8fa2e1ab056faf84ffc16c6be81ed1e77ef843f3ed8dd3fc2d9cd965a6d5de14"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/forced-worker/.mvn/extensions.xml",
+      "beforeSha256": "dc41f469f79756963b8a31c42c3829bd59572a98cbfab679ccdcd8519a88d650",
+      "afterSha256": "8fa2e1ab056faf84ffc16c6be81ed1e77ef843f3ed8dd3fc2d9cd965a6d5de14"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/forks-2/.mvn/extensions.xml",
+      "beforeSha256": "dc41f469f79756963b8a31c42c3829bd59572a98cbfab679ccdcd8519a88d650",
+      "afterSha256": "8fa2e1ab056faf84ffc16c6be81ed1e77ef843f3ed8dd3fc2d9cd965a6d5de14"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/forks-4/.mvn/extensions.xml",
+      "beforeSha256": "dc41f469f79756963b8a31c42c3829bd59572a98cbfab679ccdcd8519a88d650",
+      "afterSha256": "8fa2e1ab056faf84ffc16c6be81ed1e77ef843f3ed8dd3fc2d9cd965a6d5de14"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/liquibase-forks-2/.mvn/extensions.xml",
+      "beforeSha256": "dc41f469f79756963b8a31c42c3829bd59572a98cbfab679ccdcd8519a88d650",
+      "afterSha256": "8fa2e1ab056faf84ffc16c6be81ed1e77ef843f3ed8dd3fc2d9cd965a6d5de14"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/spring-forks-2/.mvn/extensions.xml",
+      "beforeSha256": "dc41f469f79756963b8a31c42c3829bd59572a98cbfab679ccdcd8519a88d650",
+      "afterSha256": "8fa2e1ab056faf84ffc16c6be81ed1e77ef843f3ed8dd3fc2d9cd965a6d5de14"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/surefire-failure/.mvn/extensions.xml",
+      "beforeSha256": "dc41f469f79756963b8a31c42c3829bd59572a98cbfab679ccdcd8519a88d650",
+      "afterSha256": "8fa2e1ab056faf84ffc16c6be81ed1e77ef843f3ed8dd3fc2d9cd965a6d5de14"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/unsupported-kafka-acl/.mvn/extensions.xml",
+      "beforeSha256": "dc41f469f79756963b8a31c42c3829bd59572a98cbfab679ccdcd8519a88d650",
+      "afterSha256": "8fa2e1ab056faf84ffc16c6be81ed1e77ef843f3ed8dd3fc2d9cd965a6d5de14"
+    },
+    {
+      "path": "testbranch-maven-extension/src/it/unsupported-redis-cluster/.mvn/extensions.xml",
+      "beforeSha256": "dc41f469f79756963b8a31c42c3829bd59572a98cbfab679ccdcd8519a88d650",
+      "afterSha256": "8fa2e1ab056faf84ffc16c6be81ed1e77ef843f3ed8dd3fc2d9cd965a6d5de14"
+    }
+  ],
+  "consumerPomTransform": {
+    "beforeSha256": "7b5b578b8b30dd973e58a1a4b653f3d0e784a53d7ae1e446cbc86f13d326ea39",
+    "afterSha256": "430563f0002f4738fef0944176d795b247ff758125081582951a3b8768ecd6f6",
+    "semanticValidation": "Both forkCount and system-property variables bind fixture.forks, default 2; all src files byte-identical."
+  },
+  "acceptedFunctionalRun": {
+    "actualForksPerPhase": 1,
+    "junit": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "evidencedWorkers": 8,
+    "ownedContainerIds": [
+      "d005dfbe149494022ff867949a7fdb702ddf7aea1f33ca28a0619c5fed66a93b",
+      "8026155e6cd0bf20734b30d0f91ef0ec0b74636263e55557bcf3f46e4c6bb8a1",
+      "79c5c635515ce15aee4821ec652ac8b6029fe30a1b8164e82b82c657cc535bff",
+      "eac5fab7febd2e2871383fe002144db2524de2aba39b58b4a289eb1146d19736",
+      "90ef96392b2da0b0e2461bf5b1bc2cabbfcdb2ff90e49c7b461e4697bfaedb88",
+      "e633565485f5f0627f5137af50875aa2042423f8400fecc3fbe03e4d2a976866",
+      "c9d32f8083023057e97893181a10dfa065625d3f262997af655ba6cf8e85a109",
+      "74deffcbb369d5950304dcfcded71557b21d8da998cb7d62040add029c26cff9",
+      "918fca1559649f5545aae746d93d071a7669f660ad22b1ec880bce556dfb059b",
+      "b67ab3c847a7578982af5012833b87a300119d7123fcb860d240f30872c69c02",
+      "906c9f2b9b0b799621a5da03fe79a84fa2c44b48f61c6b0b9583047e82831f2b"
+    ],
+    "exactContainersAbsent": true,
+    "exactVolumesAbsent": true,
+    "artifactsUnchanged": true,
+    "observerStopped": true,
+    "observerErrors": []
+  },
+  "ownedAnonymousVolumes": [
+    {
+      "Name": "220226f2b44427aaa399a38a05b0679c6229f4b847ae2a074a4e55caf4ab0242",
+      "Driver": "local",
+      "CreatedAt": "2026-12-07T15:41:56Z"
+    },
+    {
+      "Name": "490b04dd3c640ff101f2c9da1de2d2ab415202c791658cdf493f527661074c51",
+      "Driver": "local",
+      "CreatedAt": "2026-12-07T15:41:59Z"
+    },
+    {
+      "Name": "e5deb4739fcce0ed70fcb1d46349636544f9054c749898889701d9355869b779",
+      "Driver": "local",
+      "CreatedAt": "2026-12-07T15:41:59Z"
+    },
+    {
+      "Name": "b1fb5e5641862f537e02d766cb97ee5428108f848ecd110dc1fce55579218854",
+      "Driver": "local",
+      "CreatedAt": "2026-12-07T15:41:59Z"
+    },
+    {
+      "Name": "2ffb319141cb5827b5722463812defabd52d8160503b73d398a7313cda135b54",
+      "Driver": "local",
+      "CreatedAt": "2026-12-07T15:42:21Z"
+    },
+    {
+      "Name": "af952fd00c4b374aeca8523d81324560a8c6440b1adfcd82b324979ff23660c1",
+      "Driver": "local",
+      "CreatedAt": "2026-12-07T15:42:37Z"
+    },
+    {
+      "Name": "919b4363ab67b178f7e247048cddc7573955d6141fed6524a12b87df59e49f80",
+      "Driver": "local",
+      "CreatedAt": "2026-12-07T15:42:42Z"
+    },
+    {
+      "Name": "898ceb7eb5871f15699e42462a225b0d3bce55820182e53bbd5d5a510b8c058b",
+      "Driver": "local",
+      "CreatedAt": "2026-12-07T15:42:47Z"
+    },
+    {
+      "Name": "5ea510ea189a49dbee2cc13c71aa8fbeb4e700432921bf99a01df730b970759e",
+      "Driver": "local",
+      "CreatedAt": "2026-12-07T15:42:57Z"
+    },
+    {
+      "Name": "abdc6616686daf5cd230910dc1124c1eeb3b16191bec64aa8c7b18948d8ad3e6",
+      "Driver": "local",
+      "CreatedAt": "2026-12-07T15:43:10Z"
+    },
+    {
+      "Name": "1fa556aea62cd362bce233bed82a78de38f03fac9a7a1bea7240bb60dfc3f255",
+      "Driver": "local",
+      "CreatedAt": "2026-12-07T15:43:24Z"
+    },
+    {
+      "Name": "aa010d53d8779c9b06c7a134628aeb51f9979aea6ceaad79c2e7a003cb666250",
+      "Driver": "local",
+      "CreatedAt": "2026-12-07T15:43:28Z"
+    },
+    {
+      "Name": "76672b3216163f9bd9fb14f9ea3948dae60279802a8e92bf0f9491d892997e4f",
+      "Driver": "local",
+      "CreatedAt": "2026-12-07T15:43:33Z"
+    }
+  ],
+  "observerScriptSha256": "d92da8e2f88ebde81b6b0baa50376a2b5676d1b9d825a00682bc1984290f74c6",
+  "inputResultSha256": "1502b41dc9f1a7420a0e0d13e5757b0386891e00871d8ea8c47050de20efc182",
+  "rawLogSha256": "3d940ca7128cfab714dd20182933794b7172cabd49945b276ff3197519e588f8",
+  "blockedAttempts": [
+    {
+      "forks": 2,
+      "hostFreeBytes": 1865052160,
+      "requiredHostBytes": 2147483648,
+      "status": "BLOCKED_HEADROOM",
+      "completed": false
+    },
+    {
+      "forks": 4,
+      "hostFreeBytes": 1086271488,
+      "requiredHostBytes": 2952790016,
+      "status": "BLOCKED_HEADROOM",
+      "completed": false
+    }
+  ],
+  "invalidSetupAttempt": {
+    "name": "fork1-attempt1",
+    "mavenResult": "9 tests passed, normal cleanup; not accepted as qualification because setup validation failed before launch",
+    "reason": "Sequencing error launched command after unsuccessful fork-property transformation check. Original tree/log retained."
+  },
+  "limits": [
+    "Prototype observer is retained locally by hash; it is not yet a hardened, versioned release-qualification tool.",
+    "No current performance claim or phase-bottleneck/root-cause conclusion.",
+    "Two/four-fork Windows runs were not executed because guards refused available headroom.",
+    "Historical acquisition deadline remains unresolved.",
+    "The experiment manifest remains incomplete; no final preview ZIP or completed candidate is accepted."
+  ]
+}
