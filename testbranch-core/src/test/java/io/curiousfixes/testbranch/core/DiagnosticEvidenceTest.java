@@ -9,6 +9,34 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DiagnosticEvidenceTest {
+    @Test void optionalDiagnosticErrorCannotReplaceTheOriginalResourceException() {
+        var original = new IllegalStateException("original provider failure");
+        Map<String, String> hostile = new AbstractMap<>() {
+            @Override public Set<Map.Entry<String, String>> entrySet() { throw new AssertionError("private diagnostic payload"); }
+        };
+        var thrown = assertThrows(IllegalStateException.class, () -> {
+            try { throw original; }
+            catch (IllegalStateException failure) {
+                try { DiagnosticEvidence.write("metadata-control", failure, hostile, List.of()); }
+                catch (Exception diagnostic) { failure.addSuppressed(diagnostic); }
+                throw failure;
+            }
+        });
+        assertSame(original, thrown); assertEquals(1, thrown.getSuppressed().length);
+        assertInstanceOf(java.io.IOException.class, thrown.getSuppressed()[0]);
+        assertFalse(thrown.getSuppressed()[0].getMessage().contains("private diagnostic payload"));
+    }
+    @Test void oversizedInfrastructureMetadataIsBoundedAndKnownSecretsAreRedacted() throws Exception {
+        String secret = "private-metadata-secret";
+        Path index = DiagnosticEvidence.write("metadata-control", new IllegalStateException("provider-original"),
+                Map.of("operation", secret + "x".repeat(1000000)), List.of(secret));
+        String text = Files.readString(index);
+        assertTrue(text.contains("metadataTruncated=true")); assertFalse(text.contains(secret));
+        assertTrue(Files.size(index) < 32768);
+        var properties = new Properties(); try (var reader = Files.newBufferedReader(index)) { properties.load(reader); }
+        assertTrue(properties.getProperty("operation").length() <= 1024);
+        assertTrue(Files.size(index.getParent().resolve(properties.getProperty("exceptionFile"))) <= 98304);
+    }
     @Test void providerPayloadUsesBoundedSnapshotAndNeverCallsPrintStackTrace() throws Exception {
         var failure = new IllegalStateException("provider-original") {
             @Override public void printStackTrace(java.io.PrintWriter writer) { throw new AssertionError("unsafe printer"); }

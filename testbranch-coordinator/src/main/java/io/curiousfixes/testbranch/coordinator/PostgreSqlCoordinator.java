@@ -265,6 +265,8 @@ public final class PostgreSqlCoordinator implements AutoCloseable {
                 result.put("diagnostics", diagnosticStatus);
             if ("diagnostics".equals(exchange.getRequestURI().getRawQuery()))
                 result.put("phaseRecordingFailures", InfrastructurePhase.recordingFailures());
+            if ("diagnostics".equals(exchange.getRequestURI().getRawQuery()))
+                result.put("providerDiagnostics", io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.status());
             respond(exchange, 200, result);
         }
     }
