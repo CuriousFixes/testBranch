@@ -21,34 +21,34 @@ The staged-object hygiene gate rejects generated dependency repositories, tracke
 | Previous claim | Actual implementation/evidence | Confirmed discrepancy | Correction / status |
 |---|---|---|---|
 | Completed preview.2 handoff | Two actual manifests are incomplete and empty | No accepted completed final artifact inventory | BLOCKED; rebuild and verify one immutable candidate |
-| Working diagnostic export | `scripts/export-release-diagnostics.py` is exactly zero bytes; invocation exits 0 with no output | False-positive CI execution | BLOCKED; restore structured exporter with independent controls |
-| Bounded structured exceptions | Serializer recursively traverses causes/suppressed nodes without identity/depth/frame bounds | Cycles and oversized graphs are not handled safely | BLOCKED; direct serializer regressions required |
-| Bounded failure retention | Coordinator appends each failed release to `ArrayList<Throwable>` | Request capacity does not bound histories | BLOCKED; separate memory/storage/capture limits required |
+| Working diagnostic export | Original exporter was zero bytes and exited 0 without output | False-positive CI execution reproduced | Corrected at 1683d8f; executable structured export and independent controls |
+| Bounded structured exceptions | Original serializer lacked identity/depth/frame bounds | Cycles and oversized graphs reproduced directly | Corrected bounded serializer; raw failures and direct regressions retained |
+| Bounded failure retention | Original coordinator retained Throwable histories; provider files and ledger references also grew | Request capacity did not bound retained diagnostics | Coordinator journal, weak ledger retention and bounded provider store implemented and tested through 15b5890 |
 | Final source equals f145377 | de47012 changes runtime serializer and its tests after that checkpoint | Older qualification cannot qualify changed implementation | Pin and requalify the corrected source |
 | Independent Petclinic demonstration | Not yet independently reconciled | Internal full-stack fixture must not be labeled upstream Petclinic | BLOCKED pending pinned upstream reproduction |
-| Reliable parallel acquisition | Prior failed executions retained; fresh current reproduction pending | Supported four-fork behavior remains unqualified | BLOCKED; measure queued/provisioning/response phases |
+| Reliable parallel acquisition | Repeated actual Linux forks and Windows two-fork runs now pass; one Windows four-fork run passes | Historical timeout cause remains unknown; Windows repetition still incomplete | Typed queue/provider/JDBC/response timings added; final preview qualification pending |
 
 ## Mandatory acceptance gates
 
 | Gate | Status | Evidence / outstanding work |
 |---|---|---|
 | Generated caches absent from tracked source | VERIFIED at 4488fbd | Inventory and hygiene negative controls |
-| Functional, independently tested exporter | BLOCKED | Empty-script false positive reproduced |
-| Cyclic/oversized structured serialization | BLOCKED | Recursive current source; direct regressions pending |
-| Bounded failure retention | BLOCKED | Unrestricted retained Throwable list |
+| Functional, independently tested exporter | VERIFIED checkpoint | Typed export and 21 adversarial controls; original zero-byte failure retained |
+| Cyclic/oversized structured serialization | VERIFIED checkpoint | Direct cyclic/oversized/accessor controls and bounded snapshot |
+| Bounded failure retention | VERIFIED checkpoint | Coordinator journal plus provider store and weak ledger references; per-run/per-JVM limits distinguished |
 | Ownership survives diagnostic failure | UNVERIFIED on corrected candidate | Preserve valid ownership fixes; execute blocked-sink tests |
 | False-positive CI gates corrected | BLOCKED | Export/no-output gate still unresolved |
-| Repeated supported four-fork execution | BLOCKED | Exact versioned consumer reproduction pending |
-| Final reactor and Invoker scenarios | UNVERIFIED | Fresh exact-source reports required |
-| Independent versioned consumer | BLOCKED | No completed accepted final manifest |
+| Repeated supported four-fork execution | PARTIAL | Linux repeated 1/2/4/8 forks pass; Windows final-version repetition remains required |
+| Final reactor and Invoker scenarios | CHECKPOINT VERIFIED | Source 9e7870f: 172 root tests and ten separate Invoker scenarios pass; final immutable preview source pending |
+| Independent versioned consumer | PARTIAL | Unique audit coordinates pass; final preview coordinates remain unqualified |
 | Genuine external application demonstration | UNVERIFIED | Fresh pinned Petclinic baseline/adaptation required |
 | Artifact inventory/file/hash agreement | BLOCKED | Empty manifest inventories |
 | Completed final preview manifest | BLOCKED | Actual manifests incomplete |
-| Exact-source security workflows | UNVERIFIED | Do not reuse f145377 security for changed runtime |
+| Exact-source security workflows | PARTIAL | Source 9e7870f scans verified; distinct runtime-image scans and final-source evidence remain required |
 | Accurate evidence-backed documentation | IN PROGRESS | This ledger supersedes completion claims |
 | Synchronized remote and clean working tree | IN PROGRESS | Verify after each corrective delivery |
 
-No final test counts, timings, performance comparisons or security conclusions are claimed here. These will be derived from fresh raw reports and machine-readable measurements. Historical Linux 646/960 release failure, Toxiproxy control refusal and Windows acquisition timeout remain open unless independently explained. Maven Central and GitHub release publication remain unauthorized.
+Checkpoint counts and security results below come from actual reports. No accepted final preview or current comparative performance result is claimed. Historical Linux 646/960 release failure, Toxiproxy control refusal and Windows acquisition timeout remain open unless independently explained. Maven Central and GitHub release publication remain unauthorized.
 
 ## Bounded diagnostic snapshot correction
 
@@ -127,3 +127,55 @@ identity regressions also passed. Ten probe and five phase-export controls passe
 [Selected XML hashes and remaining limits](evidence/acquisition-phase-fa28f98.json)
 do not constitute a final reactor or accepted preview. Exact-source CI and the
 separate profiled four-fork experiment were pending when this record was written.
+
+## Retention, scanner and consumer integrity checkpoint
+
+At `d55aeb8`, two regressions first demonstrated growth of provider-owned suppressed
+graphs across 2,000 cleanup attempts and a strong ledger reference to original
+Throwable graphs. The corrected ledger weakly references originals and retains
+bounded first/latest type metadata. Original primary/secondary causes remain on
+the fresh thrown aggregate. A caller holding the original still observes its
+identity; a reclaimed original yields a detached summary. Resource handles remain
+available for cleanup retry. Caller-owned snapshots and resource implementations
+can retain application state; no universal heap bound is claimed.
+
+At `15b5890`, a separate public-API child process reproduced 1,000 provider files
+after 500 writes. The corrected run retained six files, including first/latest
+evidence, matching payload hashes and omission counts. The provider journal has
+one capture and one tracked writer, 16 categories, at most 33 retained snapshots,
+32 queued writes and 128 KiB per report. Its 12 MiB per-JVM physical reservation
+includes fixed pending files and alternating backup slots. A blocked writer remains
+tracked after the two-second completion grace. Ten thousand queued captures
+coalesce; partial writes preserve the published pair. Existing pending files and
+ownership sentinels are preserved. Prior JVM histories remain separate and are
+not automatically deleted. Snapshot collection itself has no hard JVM-monitor
+deadline, and optional provider Docker inspection still needs lifecycle audit.
+
+Fresh Linux XML at `9e7870f` validates **75 Surefire and 97 Failsafe tests (172)**,
+zero failures/errors/skips, 45 suites, and no missing/stale/duplicate/unexpected
+reports. Maven's actual reactor log reports **09:42** and ten passed Invoker
+scenarios, with zero scenario failures/errors/skips. Expected negative consumer
+executions are separate from JUnit totals. The independent application job also
+passed its nine-test/two-fork workload; its Maven consumer log reports **01:36**.
+These remain checkpoint results, not final preview acceptance.
+
+The downloaded source-9e security reports pass strict validation of four exact
+image IDs/source fingerprints, six nonempty BOMs and successful CodeQL execution.
+Those images have zero reported vulnerabilities; CodeQL and OSV SARIF have zero
+results. OSV SARIF is not a package-identity coverage inventory, and distinct
+Windows/runtime image instances are not covered by these image IDs. The security
+collector's former empty-scan success was reproduced and corrected; fourteen
+checker controls pass under optimized Python.
+
+The consumer verifier's hidden-testcase-failure false positive was separately
+reproduced under optimized Python. Its replacement passes eleven controls and
+independently accepts the retained real Windows two- and four-fork consumer
+records/JARs. The first diagnostic CI run after expanding the Java tests failed
+its stale four-test expectation; the corrected gate requires six writer tests,
+four store tests, one storage regression and 23 coordinator diagnostics tests.
+The failed run remains recorded as failed.
+
+[Machine-readable checkpoint evidence](evidence/recovery-checkpoint-9e7870f.json)
+records raw-report hashes, resource-guard refusals, limits and exact security
+identities. Final preview packaging, genuine upstream application reruns, current
+comparative benchmarks and remaining verification-script audit are still open.

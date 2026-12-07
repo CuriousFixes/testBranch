@@ -1,0 +1,261 @@
+{
+  "classification": "BLOCKED; recovery checkpoint, not final preview",
+  "runtimeSource": "15b5890ca6aa1050373d75df51d381ba965d4622",
+  "qualifiedReactorSource": "9e7870fd02774313dd7cfffd7d9b560981c28226",
+  "rootXml": {
+    "root_reactor": {
+      "surefire": {
+        "tests": 75,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 16
+      },
+      "failsafe": {
+        "tests": 97,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 29
+      }
+    },
+    "invalid_reports": [],
+    "duplicate_suites": [],
+    "unexpected_suites": [],
+    "missing_modules": [],
+    "stale_reports": [],
+    "missing_report_kinds": [],
+    "missing_suites": [],
+    "note": "Invoker consumer failures/crashes are separate expected qualification scenarios.",
+    "sourceCommit": "9e7870fd02774313dd7cfffd7d9b560981c28226",
+    "sourceArchiveSha256": "c8e81cc905283a396bcef67fae9669d254ec1f7749422474f1b518c2408bf4b9",
+    "workflowRun": "https://github.com/CuriousFixes/testBranch/actions/runs/47880861113"
+  },
+  "beforeCorrection": [
+    {
+      "control": "strong-retention",
+      "counts": {
+        "tests": 2,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sha256": "9b46f511444eb39205156d0e2e5bb0d57eef8cb95d3cb5ff4cddb1deff3c2bbd"
+    },
+    {
+      "control": "unbounded-provider-files",
+      "counts": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sha256": "60c56dcdfd3f3192f39478577379156d55d3e1e25292bf464133a8e8a3d000d6"
+    }
+  ],
+  "providerDiagnosticLimits": {
+    "scope": "Per live JVM; previous JVM histories are retained independently",
+    "categories": 16,
+    "retainedSnapshots": 33,
+    "queuedWrites": 32,
+    "captureConcurrency": 1,
+    "writerConcurrency": 1,
+    "reportBytes": 131072,
+    "payloadBytes": 98304,
+    "indexBytes": 32768,
+    "physicalStorageReservationBytes": 12582912,
+    "completionGraceMillis": 2000,
+    "hardIoCancellation": false
+  },
+  "windowsVersionedExperiments": [
+    {
+      "sourceCommit": "6f30482a6c8fbec0b5ef76d40dd6a577873b446b",
+      "forks": 2,
+      "attempt": 1,
+      "status": "PASSED",
+      "completed": true,
+      "hostFreeBytes": 2745978880,
+      "requiredHostBytes": 2147483648,
+      "resultSha256": "b5f69cf30ef90084b92f4fa2637696f5b761ba55d6238cd4b41a26b9e22299ae",
+      "junit": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "exactContainersAbsent": true,
+      "exactVolumesAbsent": true,
+      "artifactsUnchanged": true
+    },
+    {
+      "sourceCommit": "6f30482a6c8fbec0b5ef76d40dd6a577873b446b",
+      "forks": 2,
+      "attempt": 2,
+      "status": "PASSED",
+      "completed": true,
+      "hostFreeBytes": 3201368064,
+      "requiredHostBytes": 2147483648,
+      "resultSha256": "8495be3e57d367328fc0d39e9ca5bfccf8b3ac4fa79a0fddf3e0248c6fc8d0e4",
+      "junit": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "exactContainersAbsent": true,
+      "exactVolumesAbsent": true,
+      "artifactsUnchanged": true
+    },
+    {
+      "sourceCommit": "6f30482a6c8fbec0b5ef76d40dd6a577873b446b",
+      "forks": 4,
+      "attempt": 1,
+      "status": "PASSED",
+      "completed": true,
+      "hostFreeBytes": 3164778496,
+      "requiredHostBytes": 2952790016,
+      "resultSha256": "5d4e8182dd4852fec42977ee36acae8fb182cbf351c10787fcb2cf4a11c0d607",
+      "junit": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "exactContainersAbsent": true,
+      "exactVolumesAbsent": true,
+      "artifactsUnchanged": true
+    },
+    {
+      "sourceCommit": "6f30482a6c8fbec0b5ef76d40dd6a577873b446b",
+      "forks": 4,
+      "attempt": 2,
+      "status": "BLOCKED_HEADROOM",
+      "completed": false,
+      "hostFreeBytes": 2810503168,
+      "requiredHostBytes": 3288334336,
+      "resultSha256": "089de556bd0f2d8bf154880bd58b1784882002afcf75ac9f57ee63c17d8b7c2f",
+      "junit": null,
+      "exactContainersAbsent": null,
+      "exactVolumesAbsent": null,
+      "artifactsUnchanged": null
+    }
+  ],
+  "security": {
+    "workflowRun": "https://github.com/CuriousFixes/testBranch/actions/runs/47880861714",
+    "images": [
+      {
+        "image_id": "sha256:b0175c9d054cef12952228a4d95118d1ea7cba788d4299bdf9fd8041727e272a",
+        "created_at": "2026-12-07T17:37:20.558816101Z",
+        "findings": 0,
+        "scannerVersion": "0.77.0",
+        "scanTargets": 1,
+        "provider": "postgres",
+        "reportSha256": "585da590e22a3262860668bcb31afd7153c34f9bf71d10c5f66cf218d69773c7"
+      },
+      {
+        "image_id": "sha256:a5a5be94cab99c9a741e5a568d362080961a9303a6a76574e21ad8bd1edad579",
+        "created_at": "2026-12-07T17:37:14.25570518Z",
+        "findings": 0,
+        "scannerVersion": "0.77.0",
+        "scanTargets": 1,
+        "provider": "redis",
+        "reportSha256": "549146460f6fff430530164f296e586af14b6218047de6e9821fc600ea08fb2c"
+      },
+      {
+        "image_id": "sha256:fd7f9df4db2031677a737090b01d7297ff186fbe32d9f5210ab019ff28e5ad2f",
+        "created_at": "2026-12-07T17:37:44.957502844Z",
+        "findings": 0,
+        "scannerVersion": "0.77.0",
+        "scanTargets": 2,
+        "provider": "kafka",
+        "reportSha256": "b4730d111c3315ab69d9272dcec90887c49bbfa2cd15f4c67533cc4f9c9af291"
+      },
+      {
+        "image_id": "sha256:94ed47b209287a371ad9893ed179154777d73a120c359292d90bfcd79dc7c3b8",
+        "created_at": "2026-12-07T17:38:09.514303717Z",
+        "findings": 0,
+        "scannerVersion": "0.77.0",
+        "scanTargets": 2,
+        "provider": "toxiproxy",
+        "reportSha256": "da5f84424194d5d1bc15d5fda5ed521cfab633e38dc771b6a5d2fcf77693f47c"
+      }
+    ],
+    "codeql": [
+      {
+        "tool": "CodeQL",
+        "runs": 1,
+        "findings": 0,
+        "executionSuccessful": true,
+        "reportSha256": "491e24c032e0ae9c01866db22560b911b7fd3653dd61b5ed6769c44d94b426ec"
+      }
+    ],
+    "boms": [
+      {
+        "path": "resolved-sbom/bom.json",
+        "mavenPackages": 194,
+        "sha256": "6d8e4c6ae47aac4dffef26eef4672801f8762dd2c0aedc8f3018affd50c05211"
+      },
+      {
+        "path": "resolved-sbom/reference/bom.json",
+        "mavenPackages": 130,
+        "sha256": "42dd243ba560b4b32aa47875f4799387b080bfb25effe2af193f834b6053928d"
+      },
+      {
+        "path": "resolved-sbom/qualification/concurrency/bom.json",
+        "mavenPackages": 5,
+        "sha256": "01b9d6ee3ad9dd396b977dad66be988393c63ea21ba5ced53ecbd95841a6aba5"
+      },
+      {
+        "path": "resolved-sbom/qualification/redis/bom.json",
+        "mavenPackages": 37,
+        "sha256": "7ed093d51e0565025e1e4442548ee9f7bca0ca2b8379460aa3b5bef69c4f6f2c"
+      },
+      {
+        "path": "resolved-sbom/qualification/reliability/bom.json",
+        "mavenPackages": 47,
+        "sha256": "20aa6ec13c30e489a50a9d16c0c44ec6ed457c819dafcd050a692ac419577a65"
+      },
+      {
+        "path": "resolved-sbom/qualification/scale/bom.json",
+        "mavenPackages": 71,
+        "sha256": "2ea50d8bca66eab118bfd4d81a2133bb4a92004ecef742e70eb0a71030aa5388"
+      }
+    ],
+    "osvSarif": [
+      {
+        "reportSha256": "324155acc400d19582284fdcbc2494c9071e21dc99d47056f6f8ed802c4ba8c0",
+        "tools": [
+          "osv-scanner"
+        ],
+        "findings": 0
+      }
+    ]
+  },
+  "limitations": [
+    "Image IDs qualify the security job builds; distinct Windows/runtime image IDs still need their own scans.",
+    "Current CI OSV SARIF is not a per-package identity coverage inventory.",
+    "No final preview bundle or current comparative benchmark is accepted.",
+    "Upstream application reruns remain required; internal example is not Petclinic.",
+    "Historical Linux release503/Toxiproxy refusal/Windows timeout remain unresolved.",
+    "Provider optional Docker failure inspection and snapshot capture under lifecycle locks still need explicit audit; async file writes alone are not a hard lifecycle deadline."
+  ],
+  "executedMavenLogs": {
+    "rootReactor": {
+      "reported": "09:42 min",
+      "seconds": 582,
+      "logSha256": "e7dab6a1792427b50c32988235fc2878d41aefdc18434820f8d1a72aff41a4f0"
+    },
+    "independentConsumer": {
+      "reported": "01:36 min",
+      "seconds": 96,
+      "logSha256": "d8e4d47c76ee45a4398cfba87a8839f331c274fda1cd030bf01ec340c17e6791"
+    },
+    "invokerScenarios": {
+      "passed": 10,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "conditionalDependencyReview": "Not executed on push; pull-request-only job, not a JUnit skip"
+  }
+}

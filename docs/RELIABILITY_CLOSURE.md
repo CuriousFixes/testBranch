@@ -6,8 +6,8 @@ contains mandatory gates and source-scoped evidence. The previous handoff at
 `de47012e21ab9095482a56d70ec9623607b4933b` contained unsupported completion claims;
 its original text remains in Git history as audit evidence.
 
-Latest runtime correction: `ae817484c1031df77b105de0b8e910def3291d4d`.
-Latest report-validator correction: `3d584eaf49dbae5feb3c63811387c8a8e44b9ff6`.
+Latest runtime correction: `15b5890ca6aa1050373d75df51d381ba965d4622`.
+Latest consumer-verifier correction: `8cacee0f962124579c07e36fe00734372a342b2b`.
 These are recovery checkpoints, not a final release qualification.
 
 ## Incident and correction ledger
@@ -81,10 +81,12 @@ Only registered diagnostic paths are eligible for diagnostic retention cleanup.
 Ownership manifests and provider handles are never evicted by that quota.
 
 JVM accessor traversal/output bounds do not imply hard deadlines for JVM monitor
-acquisition or temporary array allocation. Provider-level diagnostic retention,
-original exceptions exposed by `ResourceSnapshot.lastFailure`, lifecycle-lock
-provider/manifest I/O and parallel acquisition remain under audit. These are
-material remaining gates, not declared resolved defects.
+acquisition or temporary array allocation. Provider storage and strong ledger
+exception retention now have executed corrections at 15b5890/d55aeb8. Returned
+caller-owned snapshots can still hold original exceptions. Provider optional
+Docker inspection, correctness-critical provider/manifest I/O and final parallel
+qualification remain under audit; asynchronous file writes do not establish
+hard lifecycle deadlines.
 
 Repeated versioned Linux acquisition now has [executed evidence at a471004](evidence/versioned-linux-a471004.json):
 two complete experiments each at 1/2/4/8 actual forks, 88 tests in total with no

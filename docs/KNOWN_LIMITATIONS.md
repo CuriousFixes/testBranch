@@ -15,6 +15,8 @@ Classification: **EXPERIMENTAL**, not a production release candidate.
 - Live managers retain handles for cleanup retry. Process death loses those handles; persisted identifiers support explicit recovery, not distributed ownership authentication.
 - SIGKILL cleanup is not automatic. The forced-owner Maven fixture uses an external guardian with explicitly recorded owned IDs. No unattended stale-resource deletion service exists.
 - Run request tombstones have a 4096-entry capacity. Provisioning deliberately serializes lifecycle transitions; throughput is not optimized.
+- Coordinator release diagnostics have separate bounded first/latest history, report/storage and capture quotas. Provider diagnostics use a per-JVM first/latest journal with one alternating backup, 16 categories and a 12 MiB physical reservation including fixed pending files. This does not bound all historical diagnostic directories across past JVMs. Pending I/O remains tracked after the completion grace; client timeout is not cancellation. Stale pending files require explicit review and are never automatically deleted by name.
+- The ownership ledger weakly references original cleanup exceptions. A caller still holding an original can observe its identity through `lastFailure`; after reclamation, that accessor supplies a bounded detached type summary. Retained resource handles and caller-owned snapshots can themselves hold application state. No universal heap-size bound is claimed.
 
 ## Providers and frameworks
 
