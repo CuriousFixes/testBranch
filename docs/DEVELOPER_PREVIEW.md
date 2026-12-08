@@ -122,3 +122,17 @@ all 893 paths match source `13aec32`; 481 are byte-identical and 412 differ only
 No other differences were found. Dockerfile fingerprints must be checked against the actual packaged
 bytes on each platform. No cross-platform bitwise reproducibility is claimed. Preview.3 is superseded
 for release purposes by the newly discovered provider-cause defects.
+
+
+The additional manual [exact runtime-image workflow](../.github/workflows/preview-runtime-security.yml)
+reconsumes an existing completed bundle's unchanged 33 files, records a separate four-fork typed phase
+probe, and scans the precise PostgreSQL/Kafka/Redis image IDs observed before teardown. It also creates
+a fresh immutable-ID/nonce-owned Toxiproxy sidecar, verifies its healthy control response and stopped
+listener failure, then verifies exact removal and scans that precise image. Scan reports and image/source
+fingerprints must pass independent validation. A later build of the same Dockerfile is not substituted
+for a runtime image. This workflow remains pending execution.
+
+The sidecar-only mechanism and cleanup have already passed on Windows, and its exact used image has
+a verified zero-finding scan. [That evidence](evidence/preview-4-windows-sidecar.json) is separate from
+ordinary JUnit counts and does not resolve the historical control refusal. The preview bundle remains
+unchanged.

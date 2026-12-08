@@ -1,0 +1,128 @@
+name: Exact preview runtime image security
+on:
+  workflow_dispatch:
+    inputs:
+      preview_run_id:
+        description: Completed workflow containing the exact unpublished preview bundle
+        required: true
+        default: '48028135920'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  runtime-images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MAVEN_OPTS: -Xmx512m -XX:ActiveProcessorCount=2
+      TESTCONTAINERS_RYUK_DISABLED: 'true'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/download-artifact@v4
+        with:
+          name: unpublished-preview-candidate
+          path: .audit/preview-download
+          run-id: ${{ inputs.preview_run_id }}
+          github-token: ${{ github.token }}
+      - name: Install checksum-pinned Maven 3.9.16
+        run: |
+          mkdir -p .audit/tools
+          curl --fail --location --retry 0 https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.tar.gz -o .audit/tools/maven.tar.gz
+          printf '%s  %s\n' '831a8591fe20c8243b1dbe7d71e3244f31d1665b0804b2e825e38cbbe5ce0cafb8338851f90780735568773e0a6cd07bbec107cda0b896b008b861075358b6f6' '.audit/tools/maven.tar.gz' | sha512sum --check -
+          tar -xzf .audit/tools/maven.tar.gz -C .audit/tools
+          echo "$GITHUB_WORKSPACE/.audit/tools/apache-maven-3.9.16/bin" >> "$GITHUB_PATH"
+      - name: Reconsume the same 33 files and exercise an explicitly owned sidecar
+        run: python3 -I scripts/consume-preview-bundle.py --preview .audit/preview-download --destination .audit/runtime-security --forks 4 --record-phases
+      - name: Select only the exact observed image identities
+        id: images
+        run: |
+          python3 -I - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          base=Path('.audit/runtime-security');value=json.loads((base/'runtime-images.json').read_text())
+          names={'postgres','kafka','redis','toxiproxy'}
+          if len(value['images'])!=4 or {row['name'] for row in value['images']}!=names:raise SystemExit('Missing runtime image')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as output:
+              for row in value['images']:
+                  if re.fullmatch('sha256:[a-f0-9]{64}',row['imageId']) is None:raise SystemExit('Invalid image identity')
+                  output.write(row['name']+'='+row['imageId']+'\n')
+                  (base/(row['name']+'-reference.txt')).write_text(row['imageId']+'\n')
+          PY
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        if: ${{ !cancelled() && steps.images.outcome == 'success' }}
+        with:
+          version: v0.77.0
+          image-ref: ${{ steps.images.outputs.postgres }}
+          scanners: vuln
+          format: json
+          output: .audit/runtime-security/postgres-trivy.json
+          exit-code: '1'
+          ignore-unfixed: 'false'
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        if: ${{ !cancelled() && steps.images.outcome == 'success' }}
+        with:
+          version: v0.77.0
+          image-ref: ${{ steps.images.outputs.kafka }}
+          scanners: vuln
+          format: json
+          output: .audit/runtime-security/kafka-trivy.json
+          exit-code: '1'
+          ignore-unfixed: 'false'
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        if: ${{ !cancelled() && steps.images.outcome == 'success' }}
+        with:
+          version: v0.77.0
+          image-ref: ${{ steps.images.outputs.redis }}
+          scanners: vuln
+          format: json
+          output: .audit/runtime-security/redis-trivy.json
+          exit-code: '1'
+          ignore-unfixed: 'false'
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        if: ${{ !cancelled() && steps.images.outcome == 'success' }}
+        with:
+          version: v0.77.0
+          image-ref: ${{ steps.images.outputs.toxiproxy }}
+          scanners: vuln
+          format: json
+          output: .audit/runtime-security/toxiproxy-trivy.json
+          exit-code: '1'
+          ignore-unfixed: 'false'
+      - name: Independently validate scan coverage, actual image ID and Dockerfile fingerprint
+        if: ${{ !cancelled() && steps.images.outcome == 'success' }}
+        run: |
+          python3 -I - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          base=Path('.audit/runtime-security');value=json.loads((base/'runtime-images.json').read_text())
+          for row in value['images']:
+              subprocess.run(['python3','-I','scripts/verify-security-report.py','trivy',str(base/(row['name']+'-trivy.json')),'--image-reference',str(base/(row['name']+'-reference.txt')),'--dockerfile',row['dockerfile']],check=True)
+          PY
+      - name: Stage scan reports and selected functional evidence
+        if: always()
+        run: |
+          python3 -I - <<'PY'
+          import shutil
+          from pathlib import Path
+          base=Path('.audit/runtime-security');out=Path('target/preview-runtime-security');out.mkdir(parents=True,exist_ok=True)
+          for pattern in ('runtime-images.json','sidecar-ownership.json','*-reference.txt','*-trivy.json','sidecar-*.txt','sidecar-build.log'):
+              for path in base.glob(pattern):shutil.copyfile(path,out/path.name)
+          attempt=base/'probe-forks4-attempt1'
+          for name in ('result.json','maven.log','container-observation.json','pre-teardown-snapshots.json','events-stderr.log'):
+              if (attempt/name).is_file():shutil.copyfile(attempt/name,out/name)
+          for path in (attempt/'phase-recordings').rglob('*.json'):
+              target=out/'typed-phase-exports'/path.relative_to(attempt/'phase-recordings');target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,target)
+          for relative in ('target/surefire-reports','target/failsafe-reports','target/evidence','target/testbranch-results'):
+              if (attempt/'project'/relative).is_dir():shutil.copytree(attempt/'project'/relative,out/relative)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-preview-runtime-security
+          path: target/preview-runtime-security/
+          if-no-files-found: error

@@ -99,5 +99,141 @@
         "sha256": "a1500ecfa23c5980820730e3daba8820708ca517ee6f4a1b8624846b4ed8f8b3"
       }
     ]
+  },
+  "windowsAfter": {
+    "testedCheckout": "17b0a088e0f442a8dd5dc241d442b1694fb2e6c2",
+    "scope": "Snapshot reactor; provider implementation unchanged since081a81d, not a versioned preview.4 consumer",
+    "runs": [
+      {
+        "provider": "kafka",
+        "attempt": {
+          "hostFreeBytes": 2716020736,
+          "requiredHostBytes": 2147483648,
+          "status": "FINISHED",
+          "launcherPid": 3492,
+          "mavenExitCode": 0
+        },
+        "integrationCounts": {
+          "tests": 21,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "selectedDiagnosticUnitTests": 13,
+        "reports": [
+          {
+            "suite": "TEST-io.curiousfixes.testbranch.kafka.KafkaCleanupExceptionRetentionIT",
+            "counts": {
+              "tests": 1,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "sha256": "f7661d490caea8a923043daf12f726daaf05cfb5495138abf2b99633560bed47"
+          },
+          {
+            "suite": "TEST-io.curiousfixes.testbranch.kafka.KafkaFaultIT",
+            "counts": {
+              "tests": 2,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "sha256": "837834388da5a4e8b7f25fbb9fe4aa739bcf157981d4a169038208d25c43de5c"
+          },
+          {
+            "suite": "TEST-io.curiousfixes.testbranch.kafka.KafkaOwnershipIT",
+            "counts": {
+              "tests": 12,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "sha256": "126e30e878279dc2a3389c97712e31b37ab225ccaf1666d5f04a5fdacbccbc8c"
+          },
+          {
+            "suite": "TEST-io.curiousfixes.testbranch.kafka.KafkaTestBranchIT",
+            "counts": {
+              "tests": 6,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "sha256": "be098ed17a917d9193496205372d05877adf38aa2773bbbec9c14a280c5a8203"
+          }
+        ],
+        "mavenLogSha256": "6cb29c4822a9ce134a456d4ba4f9187aca8fe78fae8c8ccb39f53b0941ceb7e8"
+      },
+      {
+        "provider": "postgres",
+        "attempt": {
+          "hostFreeBytes": 1787412480,
+          "requiredHostBytes": 1476395008,
+          "status": "FINISHED",
+          "launcherPid": 21936,
+          "mavenExitCode": 0
+        },
+        "integrationCounts": {
+          "tests": 30,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "selectedDiagnosticUnitTests": 13,
+        "reports": [
+          {
+            "suite": "TEST-io.curiousfixes.testbranch.postgres.PostgreSqlCleanupExceptionRetentionIT",
+            "counts": {
+              "tests": 1,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "sha256": "a10564934b00b84d54cd16d6185f3d7f6155a458959a4c643fac7b2596e5aa99"
+          },
+          {
+            "suite": "TEST-io.curiousfixes.testbranch.postgres.PostgreSqlFaultIT",
+            "counts": {
+              "tests": 8,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "sha256": "395a34698c740734703d0d3bfe6e7dcaa64bd4d82d9e439131ad63043ea80db0"
+          },
+          {
+            "suite": "TEST-io.curiousfixes.testbranch.postgres.PostgreSqlServerIdentityIT",
+            "counts": {
+              "tests": 2,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "sha256": "4a82cae69f03b8ddfb07b301f173fe39d2739d9613184ddf92faa10b53811621"
+          },
+          {
+            "suite": "TEST-io.curiousfixes.testbranch.postgres.PostgreSqlStressIT",
+            "counts": {
+              "tests": 3,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "sha256": "c875d7fda9aada0388e7a5b9086c72c938f34b5c3bdce11608a0a0df9dcef9b5"
+          },
+          {
+            "suite": "TEST-io.curiousfixes.testbranch.postgres.PostgreSqlTestBranchIT",
+            "counts": {
+              "tests": 16,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "sha256": "898abc377bc45a2894f794c3e07f8af769c9300f6645f58e2d962d6931ee5a32"
+          }
+        ],
+        "mavenLogSha256": "39b3f7f24500bfd440da76412430d17f73eb4b96cbb7534e079ccb1866c30a35"
+      }
+    ]
   }
 }

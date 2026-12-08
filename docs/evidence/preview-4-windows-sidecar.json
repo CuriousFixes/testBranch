@@ -1,0 +1,98 @@
+{
+  "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+  "scope": "Native Windows owned HTTP sidecar control using the frozen preview source Dockerfile; not historical root-cause attribution",
+  "ordinaryJUnitTests": 0,
+  "controller": {
+    "sha256": "ade0c2e9095ffbe06d8be23e30e99c5e610362b848444cc01dde62a937e09b83",
+    "scope": "Source bytes unchanged since the completed sidecar-only execution"
+  },
+  "admission": {
+    "hostFreeBytes": 1562382336,
+    "requiredHostBytes": 1476395008,
+    "status": "PASSED"
+  },
+  "containerId": "7d1b7816a5abf1f6c7728342ebee3950b41bb4884c8ca4eee10f4298c6d9c51c",
+  "imageId": "sha256:956dc285a218572aefc1e60ad6675fa0785277dc5840af023d7cecfbcd8ee841",
+  "daemonId": "4e86b194-bce2-4201-835a-4dcd67efe9ab",
+  "started": {
+    "containerId": "7d1b7816a5abf1f6c7728342ebee3950b41bb4884c8ca4eee10f4298c6d9c51c",
+    "imageId": "sha256:956dc285a218572aefc1e60ad6675fa0785277dc5840af023d7cecfbcd8ee841",
+    "created": "2026-12-08T09:52:49.919619607Z",
+    "state": "running",
+    "startedAt": "2026-12-08T09:52:50.102996393Z",
+    "ports": {
+      "8474/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "32775"
+        }
+      ],
+      "8666/tcp": null,
+      "8667/tcp": null,
+      "8668/tcp": null,
+      "8669/tcp": null,
+      "8670/tcp": null,
+      "8671/tcp": null,
+      "8672/tcp": null,
+      "8673/tcp": null,
+      "8674/tcp": null,
+      "8675/tcp": null,
+      "8676/tcp": null,
+      "8677/tcp": null,
+      "8678/tcp": null,
+      "8679/tcp": null,
+      "8680/tcp": null,
+      "8681/tcp": null,
+      "8682/tcp": null,
+      "8683/tcp": null,
+      "8684/tcp": null,
+      "8685/tcp": null,
+      "8686/tcp": null,
+      "8687/tcp": null,
+      "8688/tcp": null,
+      "8689/tcp": null,
+      "8690/tcp": null,
+      "8691/tcp": null,
+      "8692/tcp": null,
+      "8693/tcp": null,
+      "8694/tcp": null,
+      "8695/tcp": null,
+      "8696/tcp": null,
+      "8697/tcp": null,
+      "8698/tcp": null,
+      "8699/tcp": null,
+      "8700/tcp": null
+    },
+    "mounts": []
+  },
+  "stopped": {
+    "containerId": "7d1b7816a5abf1f6c7728342ebee3950b41bb4884c8ca4eee10f4298c6d9c51c",
+    "imageId": "sha256:956dc285a218572aefc1e60ad6675fa0785277dc5840af023d7cecfbcd8ee841",
+    "created": "2026-12-08T09:52:49.919619607Z",
+    "state": "exited",
+    "startedAt": "2026-12-08T09:52:50.102996393Z",
+    "ports": {},
+    "mounts": []
+  },
+  "healthyVersion": "git",
+  "controlledFailureType": "URLError",
+  "exactContainerAbsent": true,
+  "completed": true,
+  "scan": {
+    "hostFreeBytes": 667201536,
+    "requiredHostBytes": 536870912,
+    "status": "FINISHED",
+    "imageId": "sha256:956dc285a218572aefc1e60ad6675fa0785277dc5840af023d7cecfbcd8ee841",
+    "scannerSha256": "74620b113b62939febd6c6665a211edec41ad9692d5685ec19c474eef3c161a6",
+    "pid": 30880,
+    "exitCode": 0
+  },
+  "scanValidation": {
+    "image_id": "sha256:956dc285a218572aefc1e60ad6675fa0785277dc5840af023d7cecfbcd8ee841",
+    "created_at": "2026-12-08T15:25:55.7995724+05:30",
+    "findings": 0,
+    "scannerVersion": "0.77.0",
+    "scanTargets": 2
+  },
+  "scanReportSha256": "e8151ac91086af452ff170cf836e4edef8120d50d799e88943e659e8fed2b8bf"
+}
