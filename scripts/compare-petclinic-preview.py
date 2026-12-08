@@ -62,7 +62,9 @@ def main():
             try:code=process.wait(timeout=timeout)
             except subprocess.TimeoutExpired:
                 state['status']='PENDING_PROCESS';save();raise RuntimeError('Owned process remains tracked; preserve its handle')
-        state['activeProcess']=None;state['lastExitCode']=code;save();require(code==0,'Experiment command failed; retain original evidence: '+name)
+        state['activeProcess']=None;state['lastExitCode']=code
+        if code!=0:state.update(status='FAILED',failedOperation=name)
+        save();require(code==0,'Experiment command failed; retain original evidence: '+name)
     # Build exactly the packaged default image through its frozen implementation, outside every timed run.
     # This preparation creates no PostgreSQL service container and does not change a library artifact.
     prep=base/'image-preparation';source=prep/'src/main/java/io/curiousfixes/testbranch/postgres/CandidateImageBuild.java';source.parent.mkdir(parents=True)
@@ -102,6 +104,7 @@ def main():
         if kind!='profile':command+=['--timing-only']
         if mode=='original':command+=['--original-postgres-image',image]
         else:command+=['--library-version',manifest['version'],'--library-artifact-evidence',str(preview/'candidate.json')]
+        state['currentAttempt']=dict(kind=kind,trial=trial,mode=mode,output=str(out));save()
         execute(out.name+'-observer',command,ROOT)
         value=json.loads((out/'summary.json').read_text());require(value['complete'] and value['tests']==dict(tests=2,failures=0,errors=0,skipped=0) and value['cleanupErrors']==[],'Incomplete application execution')
         require(value['dockerDaemonId']==state['dockerDaemonId'],'Docker daemon changed between comparison executions')

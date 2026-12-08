@@ -20,6 +20,14 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
+def select_business_arguments(arguments, methods):
+    selected=list(arguments)
+    positions=[index for index,value in enumerate(selected) if value.startswith("-Dtest=")]
+    require(len(positions)==1,"Require exactly one existing test selector")
+    selected[positions[0]]="-Dtest=PostgresIntegrationTests#"+"+".join(methods)
+    return selected
+
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("application", choices=("petclinic", "jhipster", "kafka-microservices"))
 parser.add_argument("mode", choices=("original", "adapted"))
@@ -165,7 +173,7 @@ else:
     expected_image = images["kafka"] if args.mode == "adapted" else None
 
 if args.business_methods:
-    arguments[0]="-Dtest=PostgresIntegrationTests#"+"+".join(methods)
+    arguments=select_business_arguments(arguments,methods)
     expected_tests=2
 if args.clean:arguments.insert(0,"clean")
 query = output / "processes.ps1"
@@ -297,7 +305,6 @@ try:
                 (output/'ownership-observation.json').write_text(json.dumps(dict(daemonId=daemon_id, candidates=observed_candidates), indent=2)+'\n')
                 if info is None:
                     raise RuntimeError("Owned container disappeared before provenance/sampling was captured")
-                require(info["image"] == expected_image, "Unexpected image identity; provide matching --image-evidence")
                 created = dt.datetime.fromisoformat(info["created"].replace("Z", "+00:00")).timestamp()
                 require(created >= started_wall-5, "Unexpected resource creation time")
                 if args.application == "petclinic" and args.mode == "original":
@@ -313,6 +320,9 @@ try:
                 owned[identity] = info
                 observed_candidates[identity]['ownershipState'] = 'OBSERVED; explicit Compose nonce or provider cleanup required'
                 (output/'ownership-observation.json').write_text(json.dumps(dict(daemonId=daemon_id, candidates=observed_candidates), indent=2)+'\n')
+                # Preserve independently verified Compose ownership before rejecting an unexpected image.
+                # A failed equivalence gate must still allow exact nonce/CID cleanup after the owned Maven process exits.
+                require(info["image"] == expected_image, "Unexpected image identity; provide matching --image-evidence")
             for identity, info in owned.items():
                 if args.timing_only:
                     if not info.get("observedRunning"):
@@ -348,6 +358,16 @@ finally:
     # Cleanup requires the exact new ID, original image and provenance; names alone never authorize it.
     cleanup = []
     cleanup_errors = []
+    if process is not None and process.poll() is None and failure is not None:
+        # Keep the original operation deadline; do not abandon a still-running owned Maven process
+        # merely because its observer rejected diagnostics. Never kill only its shell parent.
+        remaining=max(0,600-(time.monotonic()-started))
+        try:process.wait(timeout=remaining)
+        except subprocess.TimeoutExpired:cleanup_errors.append(dict(state='Owned Maven process PENDING; handle and ownership retained'))
+    try:
+        if report.is_file():shutil.copyfile(report,output/report.name)
+    except OSError as retention:
+        cleanup_errors.append(dict(state='Original XML remains at its source; retention copy failed',failureClass=type(retention).__name__))
     try: same_daemon = docker('info', '--format', '{{.ID}}') == daemon_id
     except Exception as unavailable:
         same_daemon = False; cleanup_errors.append(dict(failureClass=type(unavailable).__name__, state='Docker daemon identity unavailable; cleanup refused'))
@@ -361,6 +381,7 @@ finally:
                     require(info["image"] == original["image"] and info["created"] == original["created"], "Container identity changed")
                     require(info["labels"] == original["labels"], "Container provenance labels changed")
                     require(info['mounts'] == original['mounts'], 'Recorded volume bindings changed')
+                    original['networks']=info['networks']
                     # Compose's per-invocation nonce is verified ownership. Other applications must
                     # complete their own registered cleanup; a log line alone never authorizes deletion.
                     require(args.application == 'petclinic' and args.mode == 'original'

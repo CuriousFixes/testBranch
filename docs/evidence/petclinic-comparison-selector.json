@@ -1,0 +1,25 @@
+{
+  "beforeQualificationCommit": "2e95b97aeb4b5778fbb3682201bd02f561fcbb77",
+  "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48047734027",
+  "overallSuccess": false,
+  "cause": "Adding the business-method selector at argument index0 replaced the Compose-file override after it had been prepended; the unchanged image-equivalence guard rejected actual PostgreSQL17.5",
+  "expectedImageId": "sha256:5ca639133757dd928d27197b01f645adcc1b3dc414482aaaaf96f1fd4a07de15",
+  "observedContainerIds": [
+    "13e8736edc39f37cfe331997880da07fc0638021fa99bd4a334bed0550c85da1"
+  ],
+  "launcherPid": 2701,
+  "launcherStillAliveAtObserverExit": true,
+  "exactCleanupVerified": false,
+  "ordinaryQualifiedTests": 0,
+  "measuredRows": 0,
+  "ownershipObservationSha256": "55534d250d65a16d3235e8416a75a8970a34461d1ba56616b42ea9e42d5aaa4a",
+  "correction": "Replace exactly the -Dtest argument; retain independently verified Compose nonce/CID ownership before equivalence rejection; on observer failure wait for the owned Maven process within the original600s deadline before cleanup",
+  "selectorContract": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": true
+  },
+  "correctedLiveWorkflow": "PENDING"
+}

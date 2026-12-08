@@ -15,6 +15,10 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
+      - name: Verify exact method selection preserves the Compose override
+        run: |
+          python3 -I -O scripts/tests/test_adoption_selector_contract.py
+          python3 -I scripts/verify-test-counts.py target/adoption-selector-contract-tests.json --expected-tests 3
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -42,6 +46,8 @@ jobs:
           import shutil
           from pathlib import Path
           base=Path('.audit/petclinic-comparison');out=Path('target/petclinic-comparison');out.mkdir(parents=True,exist_ok=True)
+          contract=Path('target/adoption-selector-contract-tests.json')
+          if contract.is_file():shutil.copyfile(contract,out/contract.name)
           for pattern in ('*.json','*.csv','*.log','postgres-image.txt'):
               for path in base.glob(pattern):shutil.copyfile(path,out/path.name)
           for kind in ('warmup','timing','profile'):

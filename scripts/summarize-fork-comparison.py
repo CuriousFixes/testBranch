@@ -119,6 +119,7 @@ def main():
                          'Owner trial total includes provision, actual Maven workers and cleanup; Maven reported build time excludes launcher bootstrap',
                          'Owner/test-worker CPU excludes the controlling Maven JVM; it is not total Java CPU',
                          'Direct JDBC connection timing includes any socket incarnation checks; it is not an isolated network-only measurement',
+                         'Each worker runs a complete per-worker workload, so total work grows with worker count; this is not fixed-suite strong scaling',
                          'Independent configurations used different runner VMs; avoid causal scaling claims across configurations',
                          'Profile rows remain separate; Docker values are sampled provider maxima, not total CI memory',
                          'Original endpoint transport was owner-private plaintext; later encrypted-transport verification is a separate campaign'])
@@ -147,7 +148,7 @@ def main():
             ax.set_title(size.title());ax.set_xticks(range(3),['1','2','4']);ax.set_xlabel('Requested workers');ax.grid(axis='y',alpha=.2);ax.set_axisbelow(True)
         axes[0].set_ylabel('Owner trial seconds: provision through cleanup')
         figure.legend(*axes[0].get_legend_handles_labels(),loc='upper center',ncol=4,frameon=False)
-        figure.text(.5,.01,'Actual Maven JVMs; 3 randomized repetitions. Bars: medians; whiskers: observed range.\nEight-worker attempts produced no measured rows; profiling excluded. Preallocated direct-provider scope.',ha='center',fontsize=9)
+        figure.text(.5,.01,'Actual Maven JVMs; 3 randomized repetitions. Bars: medians; whiskers: observed range.\nEight-worker attempts produced no measured rows; profiling excluded. Preallocated direct-provider scope.\nEach worker runs one full workload; total work increases with worker count.',ha='center',fontsize=9)
         figure.tight_layout(rect=(0,.10,1,.9));figure.savefig(args.output/'comparison.svg');figure.savefig(args.output/'comparison.png',dpi=160);plt.close(figure)
     print(json.dumps({key:summary[key] for key in ('timingRows','profilingRows','actualMavenInvocationsIncludingWarmups','nestedJUnitCasesIncludingWarmupsAndProfiling')}))
 
