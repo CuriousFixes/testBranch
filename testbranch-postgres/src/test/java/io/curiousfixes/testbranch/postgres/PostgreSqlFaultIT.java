@@ -276,7 +276,9 @@ class PostgreSqlFaultIT {
             var failure=assertThrows(PostgreSqlTestBranchException.class,()->owner.acquire("lost-response"));
             var original=assertInstanceOf(SQLException.class,failure.getCause());
             assertEquals("08006",original.getSQLState());
-            assertTrue(original.getSuppressed().length>0,"Ambiguous cleanup must remain visible");
+            assertEquals(0, original.getCause().getSuppressed().length, "Do not mutate the backend-owned DDL failure");
+            assertTrue(java.util.Arrays.stream(failure.getSuppressed()).anyMatch(item -> item instanceof SQLException),
+                    "Ambiguous cleanup must remain visible on the fresh aggregate");
             assertTrue(owner.databaseExistsForTest(database.get()));
             assertTrue(owner.roleExistsForTest(role.get()));
             try(var peer=owner.acquire("unaffected")) { assertFalse(peer.isClosed()); }

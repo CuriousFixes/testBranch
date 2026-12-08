@@ -84,13 +84,14 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
         try { this.container.start(); }
         catch (RuntimeException failure) {
             String id = acknowledged.get();
+            var result = new PostgreSqlTestBranchException("PostgreSQL startup failed; acknowledgedContainerId=" + Objects.toString(id, "unacknowledged"), failure);
             var details = new LinkedHashMap<String, String>(); details.put("operation", "startup");
             if (id != null) details.put("containerId", id);
             try {
                 var path = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("postgres-startup", failure,
                         details, List.of(builder.adminPassword));
-                failure.addSuppressed(new PostgreSqlTestBranchException("Protected startup evidence: " + path));
-            } catch (Exception diagnostic) { failure.addSuppressed(diagnostic); }
+                result.addSuppressed(new PostgreSqlTestBranchException("Protected startup evidence: " + path));
+            } catch (Exception diagnostic) { result.addSuppressed(diagnostic); }
             try {
                 container.stop();
                 if (id != null) {
@@ -103,8 +104,8 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                         } catch (com.github.dockerjava.api.exception.NotFoundException verifiedAbsent) { }
                     } catch (com.github.dockerjava.api.exception.NotFoundException verifiedAbsent) { }
                 }
-            } catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
-            throw new PostgreSqlTestBranchException("PostgreSQL startup failed; acknowledgedContainerId=" + Objects.toString(id, "unacknowledged"), failure);
+            } catch (RuntimeException cleanup) { result.addSuppressed(cleanup); }
+            throw result;
         }
         this.containerId = container.getContainerId();
         try {
@@ -117,19 +118,20 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                     + java.net.URLEncoder.encode(descriptor, java.nio.charset.StandardCharsets.UTF_8);
             this.serverIdentity = builder.expectedIdentity.apply(insideServerIdentity());
         } catch (RuntimeException failure) {
+            var result = new PostgreSqlTestBranchException("PostgreSQL endpoint identity capture failed; ownedContainerId=" + containerId, failure);
             try {
                 var evidence = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("postgres", failure,
                         Map.of("operation", "capture-started-identity", "containerId", containerId), List.of(builder.adminPassword));
-                failure.addSuppressed(new PostgreSqlTestBranchException("Protected startup evidence: " + evidence));
-            } catch (Exception diagnostic) { failure.addSuppressed(diagnostic); }
+                result.addSuppressed(new PostgreSqlTestBranchException("Protected startup evidence: " + evidence));
+            } catch (Exception diagnostic) { result.addSuppressed(diagnostic); }
             try {
                 container.stop();
                 try {
                     container.getDockerClient().inspectContainerCmd(containerId).exec();
-                    failure.addSuppressed(new PostgreSqlTestBranchException("Owned container remains after startup compensation: " + containerId));
+                    result.addSuppressed(new PostgreSqlTestBranchException("Owned container remains after startup compensation: " + containerId));
                 } catch (com.github.dockerjava.api.exception.NotFoundException verifiedAbsent) { }
-            } catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
-            throw new PostgreSqlTestBranchException("PostgreSQL endpoint identity capture failed; ownedContainerId=" + containerId, failure);
+            } catch (RuntimeException cleanup) { result.addSuppressed(cleanup); }
+            throw result;
         }
     }
 
@@ -199,11 +201,14 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                 statement.execute(schemaAndSeedSql);
                 connection.commit();
             } catch (SQLException exception) {
-                failureEvidence(exception, "baseline-initialization", List.of());
+                var result = new PostgreSqlTestBranchException(
+                        "Failed to initialize baseline database '" + baselineDatabaseName
+                                + "'. Partial baseline resources were cleaned when possible; no worker can clone this baseline.", exception);
+                result.addSuppressed(failureEvidence(exception, "baseline-initialization", List.of()));
                 try {
                     dropDatabaseAndRole(baselineDatabaseName, null, false);
                 } catch (SQLException cleanupException) {
-                    exception.addSuppressed(cleanupException);
+                    result.addSuppressed(cleanupException);
                 }
                 lifecycleLock.lock();
                 try {
@@ -215,9 +220,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                 } finally {
                     lifecycleLock.unlock();
                 }
-                throw new PostgreSqlTestBranchException(
-                        "Failed to initialize baseline database '" + baselineDatabaseName
-                                + "'. Partial baseline resources were cleaned when possible; no worker can clone this baseline.", exception);
+                throw result;
             }
 
             lifecycleLock.lock();
@@ -230,11 +233,14 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                 lifecycleLock.unlock();
             }
         } catch (SQLException exception) {
+            var result = new PostgreSqlTestBranchException(
+                    "Failed to create or initialize baseline database '" + baselineDatabaseName
+                            + "'. No worker databases were created.", exception);
             if (databaseCreated) {
                 try {
                     dropDatabaseAndRole(baselineDatabaseName, null, false);
                 } catch (SQLException cleanupException) {
-                    exception.addSuppressed(cleanupException);
+                    result.addSuppressed(cleanupException);
                 }
             }
             lifecycleLock.lock();
@@ -247,9 +253,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
             } finally {
                 lifecycleLock.unlock();
             }
-            throw new PostgreSqlTestBranchException(
-                    "Failed to create or initialize baseline database '" + baselineDatabaseName
-                            + "'. No worker databases were created.", exception);
+            throw result;
         }
     }
 
@@ -591,7 +595,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                         this, workerName, databaseName, roleName, pool);
                 return new ProvisionResult(databaseName, roleName, lease);
             } catch (SQLException exception) {
-                failureEvidence(exception, "worker-provisioning", List.of(password));
+                var diagnostic = failureEvidence(exception, "worker-provisioning", List.of(password));
                 if (pool != null) {
                     pool.close();
                 }
@@ -603,27 +607,27 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                         continue;
                     }
                 }
-                if (cleanupFailure != null) {
-                    exception.addSuppressed(cleanupFailure);
-                }
-                throw new PostgreSqlTestBranchException(
+                var result = new PostgreSqlTestBranchException(
                         "Failed to provision worker '" + workerName
                                 + "' on attempt " + attempt + " of 3. SQL state="
                                 + sqlState + ". Resource database=" + databaseName
                                 + ", role=" + roleName + ".", exception);
+                result.addSuppressed(diagnostic);
+                if (cleanupFailure != null) result.addSuppressed(cleanupFailure);
+                throw result;
             } catch (RuntimeException exception) {
-                failureEvidence(exception, "worker-provisioning", List.of(password));
+                var diagnostic = failureEvidence(exception, "worker-provisioning", List.of(password));
                 if (pool != null) {
                     pool.close();
                 }
                 SQLException cleanupFailure = tryCleanupPartial(
                         databaseName, roleName, databaseCreated, roleCreated);
-                if (cleanupFailure != null) {
-                    exception.addSuppressed(cleanupFailure);
-                }
-                throw new PostgreSqlTestBranchException(
+                var result = new PostgreSqlTestBranchException(
                         "Failed to provision worker '" + workerName + "' at resource database='"
                                 + databaseName + "' and role='" + roleName + "'.", exception);
+                result.addSuppressed(diagnostic);
+                if (cleanupFailure != null) result.addSuppressed(cleanupFailure);
+                throw result;
             }
         }
         throw new PostgreSqlTestBranchException("Worker resource names collided three times for worker '" + workerName + "'.");
@@ -672,7 +676,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
             adminStatements.execute(statement, "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
                     + "WHERE datname = " + quoteLiteral(databaseName) + " AND pid <> pg_backend_pid()");
             adminStatements.execute(statement, "DROP DATABASE IF EXISTS " + quoteIdentifier(databaseName));
-        } catch (SQLException failure) { failureEvidence(failure, "drop-database", List.of()); throw failure; }
+        } catch (SQLException failure) { throw sqlFailure(failure, "drop-database", List.of()); }
         if (dropRole && roleName != null) {
             executeAdmin("DROP ROLE IF EXISTS " + quoteIdentifier(roleName));
         }
@@ -720,13 +724,13 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
                             }
                         });
             } catch (SQLException failure) {
-                try { connection.close(); } catch (SQLException cleanup) { failure.addSuppressed(cleanup); }
-                throw failure;
+                var result = sqlFailure(failure, "server-identity", List.of(properties.getProperty("password", "")));
+                try { connection.close(); } catch (SQLException cleanup) { result.addSuppressed(cleanup); }
+                throw result;
             }
         }
         catch (SQLException failure) {
-            failureEvidence(failure, "connect", List.of(properties.getProperty("password", "")));
-            throw failure;
+            throw sqlFailure(failure, "connect", List.of(properties.getProperty("password", "")));
         }
     }
 
@@ -735,7 +739,25 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
         return trace == null ? "" : "&testbranchPhaseTrace=" + trace;
     }
 
-    private void failureEvidence(Throwable failure, String operation, List<String> additionalSecrets) {
+    private SQLException sqlFailure(SQLException failure, String operation, List<String> secrets) {
+        // Copy only bounded, safe JDBC metadata. Keep the exact backend exception as cause;
+        // never attach our diagnostics or cleanup failures to an exception owned by a driver.
+        var snapshot = io.curiousfixes.testbranch.core.internal.ThrowableSnapshot.capture(failure, secrets);
+        var result = new SQLException("PostgreSQL " + operation + " failed: " + Objects.toString(snapshot.get("message"), "[unavailable]"),
+                (String) snapshot.get("sqlState"), ((Number) snapshot.getOrDefault("vendorCode", 0)).intValue(), failure);
+        result.addSuppressed(failureEvidence(failure, operation, secrets));
+        return result;
+    }
+
+    private RuntimeException failureEvidence(Throwable failure, String operation, List<String> additionalSecrets) {
+        try { return captureFailureEvidence(failure, operation, additionalSecrets); }
+        catch (Throwable diagnostic) {
+            String type = diagnostic.getClass().getName();
+            return new PostgreSqlTestBranchException("Diagnostic capture unavailable: " + type.substring(0, Math.min(256, type.length())));
+        }
+    }
+
+    private RuntimeException captureFailureEvidence(Throwable failure, String operation, List<String> additionalSecrets) {
         var details = new LinkedHashMap<String, String>();
         details.put("operation", operation); details.put("containerId", containerId);
         details.put("issuedHost", endpointHost);
@@ -750,13 +772,19 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
             details.put("publishedPorts", io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.formatBindings(
                     state.getNetworkSettings().getPorts().getBindings(), binding -> binding.getHostIp() + ":" + binding.getHostPortSpec()));
             }
-        } catch (RuntimeException inspection) { failure.addSuppressed(inspection); }
+        } catch (Throwable inspection) {
+            String type = inspection.getClass().getName();
+            details.put("metadataSource", "startup snapshot unavailable; causeType=" + type.substring(0, Math.min(256, type.length())));
+        }
         var secrets = new ArrayList<>(additionalSecrets); secrets.add(container.getPassword());
         try {
             var path = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("postgres", failure, details, secrets,
                     optionalEvidence(container.getDockerClient()));
-            failure.addSuppressed(new PostgreSqlTestBranchException("Protected pre-teardown failure evidence: " + path));
-        } catch (Exception diagnostic) { failure.addSuppressed(diagnostic); }
+            return new PostgreSqlTestBranchException("Protected pre-teardown failure evidence: " + path);
+        } catch (Exception diagnostic) {
+            String type = diagnostic.getClass().getName();
+            return new PostgreSqlTestBranchException("Diagnostic storage unavailable: " + type.substring(0, Math.min(256, type.length())));
+        }
     }
 
     private static io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.Enricher optionalEvidence(
@@ -822,7 +850,7 @@ public final class PostgreSqlTestBranch implements AutoCloseable {
     private void executeAdmin(String sql) throws SQLException {
         try (Connection connection = openAdminConnection(); Statement statement = connection.createStatement()) {
             adminStatements.execute(statement, sql);
-        } catch (SQLException failure) { failureEvidence(failure, "admin-statement", List.of()); throw failure; }
+        } catch (SQLException failure) { throw sqlFailure(failure, "admin-statement", List.of()); }
     }
 
     private String makeDatabaseName(String workerName, String suffix) {

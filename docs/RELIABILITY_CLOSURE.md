@@ -166,3 +166,25 @@ The completed local preview.3 bundle and source-13 reactor/fork/security passes 
 checkpoints. That bundle is not the final release candidate after these newly reproduced defects.
 The next runtime candidate needs a new preview version and complete qualification. Release acceptance
 remains **BLOCKED**.
+
+
+## PostgreSQL and Kafka backend exception retention
+
+The same byte-identical regressions against source `13aec32c485ebeadaa8f5d4d12a8a9120c99dc0c`
+independently reproduced growth to 100 suppressed exceptions after 100 failed cleanup attempts on real
+owned PostgreSQL and Kafka containers. PostgreSQL kept its pending database/role and closed its pool;
+Kafka retained its pending lease and immutable topic identities. Final disarmed cleanup verified the
+exact containers and anonymous volumes absent. The initial PostgreSQL fixture expectation error is
+retained separately and is not causal evidence.
+
+The correction attaches provider diagnostics and secondary compensation failures to fresh aggregates.
+PostgreSQL's private administrative JDBC wrappers retain the original backend exception as cause and
+copy bounded SQLSTATE/vendor metadata. Existing lost-DDL-response and secondary Kafka admin-close
+checks require both the original cause and secondary cleanup failure to remain visible. Retry policy,
+endpoint identity guards and ownership transitions are unchanged.
+
+[Machine-readable before evidence](evidence/provider-backend-cause-retention.json) separates these
+expected-negative executions from successful tests. Both modules compile, and 13 selected diagnostic
+unit tests pass. The current Windows Kafka attempt was blocked before launch by the existing 2 GiB
+host headroom guard (1,301,078,016 bytes available); real-container after verification remains pending.
+No release acceptance is inferred from compilation or a resource-blocked attempt.

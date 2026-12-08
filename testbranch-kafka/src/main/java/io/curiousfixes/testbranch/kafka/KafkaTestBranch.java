@@ -71,13 +71,15 @@ public final class KafkaTestBranch implements AutoCloseable {
         catch (Exception failure) {
             if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
             String id = acknowledged.get();
+            var result = new KafkaTestBranchException("Owned Kafka broker did not become ready; acknowledgedContainerId="
+                    + Objects.toString(id, "unacknowledged"), failure);
             var details = new LinkedHashMap<String, String>(); details.put("operation", "startup");
             if (id != null) details.put("containerId", id);
             try {
                 var path = io.curiousfixes.testbranch.core.internal.DiagnosticEvidence.write("kafka-startup", failure, details, List.of());
-                failure.addSuppressed(new KafkaTestBranchException("Protected startup evidence: " + path));
-            } catch (Exception diagnostic) { failure.addSuppressed(diagnostic); }
-            try { container.stop(); } catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
+                result.addSuppressed(new KafkaTestBranchException("Protected startup evidence: " + path));
+            } catch (Exception diagnostic) { result.addSuppressed(diagnostic); }
+            try { container.stop(); } catch (RuntimeException cleanup) { result.addSuppressed(cleanup); }
             if (id != null) try {
                 var state = container.getDockerClient().inspectContainerCmd(id).exec();
                 if (!id.equals(state.getId())) throw new KafkaTestBranchException("Acknowledged broker identity changed.");
@@ -86,9 +88,8 @@ public final class KafkaTestBranch implements AutoCloseable {
                     throw new KafkaTestBranchException("Acknowledged broker remains; explicit recovery required: " + id);
                 } catch (com.github.dockerjava.api.exception.NotFoundException verifiedAbsent) { }
             } catch (com.github.dockerjava.api.exception.NotFoundException verifiedAbsent) { }
-            catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
-            throw new KafkaTestBranchException("Owned Kafka broker did not become ready; acknowledgedContainerId="
-                    + Objects.toString(id, "unacknowledged"), failure);
+            catch (RuntimeException cleanup) { result.addSuppressed(cleanup); }
+            throw result;
         }
         containerId = container.getContainerId();
     }
@@ -171,8 +172,9 @@ public final class KafkaTestBranch implements AutoCloseable {
         } catch (Exception failure) {
             request.failed = true;
             if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
-            try { closeLease(lease); } catch (RuntimeException cleanup) { failure.addSuppressed(cleanup); }
-            throw new KafkaTestBranchException("Kafka acquisition failed; unresolved resources remain tracked. requestId=" + id, failure);
+            var result = new KafkaTestBranchException("Kafka acquisition failed; unresolved resources remain tracked. requestId=" + id, failure);
+            try { closeLease(lease); } catch (RuntimeException cleanup) { result.addSuppressed(cleanup); }
+            throw result;
         }
     }
 
@@ -180,7 +182,7 @@ public final class KafkaTestBranch implements AutoCloseable {
         if (lease.isClosed()) return;
         if (owned.get(lease.leaseName()) != lease) throw new KafkaTestBranchException("Lease is not owned by this manager.");
         lease.markCleanupStarted();
-        Exception first = null;
+        var failures = new ArrayList<Exception>();
         long deadline = System.nanoTime() + timeout.toNanos();
         try (AdminScope scope = admin()) {
             Admin admin = scope.client;
@@ -200,16 +202,18 @@ public final class KafkaTestBranch implements AutoCloseable {
                     lease.topicIds.remove(topic.getKey());
                 } catch (Exception failure) {
                     if (failure instanceof InterruptedException) Thread.currentThread().interrupt();
-                    if (first == null) first = failure; else first.addSuppressed(failure);
+                    failures.add(failure);
                 }
             }
         } catch (RuntimeException failure) {
-            if (first == null) first = failure; else first.addSuppressed(failure);
+            failures.add(failure);
         }
-        if (first != null || !lease.ambiguousTopics.isEmpty()) {
+        if (!failures.isEmpty() || !lease.ambiguousTopics.isEmpty()) {
             lease.markCleanupFailed();
-            throw new KafkaTestBranchException("Kafka cleanup pending; retry close() or destroy the owned broker. requestId="
-                    + lease.requestId() + ", ambiguous=" + lease.ambiguousTopics.size(), first);
+            var result = new KafkaTestBranchException("Kafka cleanup pending; retry close() or destroy the owned broker. requestId="
+                    + lease.requestId() + ", ambiguous=" + lease.ambiguousTopics.size(), failures.isEmpty() ? null : failures.get(0));
+            for (int index = 1; index < failures.size(); index++) result.addSuppressed(failures.get(index));
+            throw result;
         }
         owned.remove(lease.leaseName());
         lease.markCleaned();

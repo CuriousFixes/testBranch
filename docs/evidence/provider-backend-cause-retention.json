@@ -1,0 +1,49 @@
+{
+  "postgres": {
+    "sourceCommit": "13aec32c485ebeadaa8f5d4d12a8a9120c99dc0c",
+    "hostFreeBytes": 3202199552,
+    "requiredHostBytes": 1476395008,
+    "status": "FINISHED",
+    "fixtureSha256": "20d8d9e88ccf750759301a6e0ba626d1992e988963811575d8355d71b298a80b",
+    "launcherPid": 13176,
+    "mavenExitCode": 1,
+    "expectedNegative": true,
+    "ordinaryQualifiedTests": 0,
+    "expectedJUnitFailures": 1,
+    "reusedOriginalSuppressedCount": 100,
+    "reportSha256": "e0fdaf73342e00f3606bcaf463480ceaabd19a51f28b3e69dcc4549305eb4d1d",
+    "unchangedFixtureSha256": "20d8d9e88ccf750759301a6e0ba626d1992e988963811575d8355d71b298a80b"
+  },
+  "kafka": {
+    "sourceCommit": "13aec32c485ebeadaa8f5d4d12a8a9120c99dc0c",
+    "hostFreeBytes": 3140276224,
+    "requiredHostBytes": 2147483648,
+    "status": "FINISHED",
+    "fixtureSha256": "07265cc649c5979cf414f8b0437bcebd942718c61cc9b3f270a9ec00bbb339dd",
+    "launcherPid": 10536,
+    "mavenExitCode": 1,
+    "expectedNegative": true,
+    "ordinaryQualifiedTests": 0,
+    "expectedJUnitFailures": 1,
+    "reusedOriginalSuppressedCount": 100,
+    "reportSha256": "bfc081fd019bc04d97e3b9aa97c1fa406c7cb950eb6878d974ff8a3774f2e16c",
+    "unchangedFixtureSha256": "07265cc649c5979cf414f8b0437bcebd942718c61cc9b3f270a9ec00bbb339dd"
+  },
+  "scope": "Real owned containers; 100 repeated cached-backend failures. These are expected-negative executions against source 13aec32, not successful qualification.",
+  "postgresInitialAttempt": "The first attempt asserted that a pending database cleanup meant an open pool. That fixture error is retained separately; the corrected unchanged fixture is the reported causal regression.",
+  "after": {
+    "status": "PENDING_REAL_CONTAINER_VERIFICATION",
+    "compiledAndUnitTests": {
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "mavenDurationSeconds": 12.116,
+    "windowsKafkaAttempt": {
+      "hostFreeBytes": 1301078016,
+      "requiredHostBytes": 2147483648,
+      "status": "BLOCKED_HEADROOM"
+    }
+  }
+}

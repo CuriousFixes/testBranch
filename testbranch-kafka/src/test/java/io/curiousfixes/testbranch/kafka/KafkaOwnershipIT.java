@@ -26,7 +26,8 @@ class KafkaOwnershipIT {
             var lease = branch.acquire("original-cause", "a.b"); armed.set(true);
             var failure = assertThrows(KafkaTestBranchException.class, lease::close);
             assertSame(original, failure.getCause());
-            assertTrue(List.of(original.getSuppressed()).contains(shutdown));
+            assertEquals(0, original.getSuppressed().length, "Do not mutate a backend-owned primary failure");
+            assertTrue(List.of(failure.getSuppressed()).contains(shutdown), "Preserve secondary shutdown failure on the fresh aggregate");
             assertTrue(lease.isCleanupPending());
             assertTrue(branch.unresolvedRequestIds().contains(lease.requestId()));
             lease.close(); assertTrue(lease.isClosed());
