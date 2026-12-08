@@ -87,8 +87,19 @@ def main():
         except subprocess.TimeoutExpired:
             state['status']='PENDING_COMPILE';save();return 3
     save();require(state['compileExit']==0,'Benchmark compilation failed; preserve evidence')
+    contracts=destination/'envelope-contract'
+    with (destination/'envelope-contract.log').open('wb') as log:
+        checked=subprocess.Popen([maven,'-B','-ntp','--settings',str(settings),'-Dmaven.repo.local='+str(repository),'-Dtest=WorkerEnvelopeTest','-Dbenchmark.run='+str(contracts),'test'],cwd=stage,env=env,stdout=log,stderr=subprocess.STDOUT)
+        state.update(status='CONTRACT_RUNNING',envelopeContractPid=checked.pid);save()
+        try:state['envelopeContractExit']=checked.wait(timeout=300)
+        except subprocess.TimeoutExpired:
+            state['status']='PENDING_CONTRACT';save();return 3
+    save();require(state['envelopeContractExit']==0,'Worker envelope security contract failed')
+    reports=module('summarize-test-reports.py');_,counts=reports.validated_suite(contracts/'surefire-reports/TEST-qualification.WorkerEnvelopeTest.xml')
+    require(counts==dict(tests=3,failures=0,errors=0,skipped=0),'Incomplete envelope contract')
+    state['envelopeContractJUnit']=counts;save()
     if args.compile_only:
-        state.update(status='COMPILED',completed=False,measuredRows=0);save();return 0
+        state.update(status='COMPILED_AND_CONTRACT_TESTED',completed=False,measuredRows=0);save();return 0
     classpath=str(stage/'target/classes')+os.pathsep+(stage/'classpath.txt').read_text().strip()
     command=[java,'-Xmx512m','-XX:ActiveProcessorCount=2','-Dbenchmark.project='+str(stage),'-Dbenchmark.maven='+maven,
              '-Dbenchmark.repository='+str(repository),'-Dbenchmark.settings='+str(settings),'-cp',classpath,

@@ -28,6 +28,15 @@ def module(name):
     value=importlib.util.module_from_spec(spec);spec.loader.exec_module(value);return value
 
 
+def control_version(status,body):
+    require(status==200 and len(body)<=4096,'Unexpected bounded control response')
+    value=json.loads(body)
+    # The checksum-pinned source build uses no version ldflag and reports the literal "git".
+    # Require that exact observed build value, rather than assuming a release-version format.
+    require(isinstance(value,dict) and value.get('version')=='git','Unexpected pinned sidecar version')
+    return 'git'
+
+
 def sidecar(base,probe):
     """A new owned HTTP control exercise; it does not explain the historical refusal."""
     dockerfile=base/'source/testbranch-redis/src/test/resources/testbranch/images/toxiproxy/Dockerfile'
@@ -68,9 +77,10 @@ def sidecar(base,probe):
             try:
                 with urllib.request.urlopen(url,timeout=1) as response:
                     body=response.read(4097);require(response.status==200 and len(body)<=4096,'Unexpected bounded control response')
-                version=json.loads(body);require(isinstance(version.get('version'),str) and len(version['version'])<=64,'Missing control version')
-                require(re.fullmatch(r'[0-9]{1,3}(?:\.[0-9]{1,3}){1,3}(?:-[A-Za-z0-9.]{1,32})?',version['version']),'Invalid control version')
-                state['healthyVersion']=version['version'];state['healthyObservedAt']=dt.datetime.now(dt.timezone.utc).isoformat();save();break
+                    status=response.status
+                state['responseSha256']=hashlib.sha256(body).hexdigest();state['responseBytes']=len(body)
+                state['healthyObservedAt']=dt.datetime.now(dt.timezone.utc).isoformat();save()
+                state['healthyVersion']=control_version(status,body);save();break
             except (OSError,TimeoutError) as error:
                 (base/'sidecar-readiness-original.txt').write_text(traceback.format_exc(limit=16)[-16384:])
                 state['readinessFailureType']=type(error).__name__;state['readinessFailureCount']=state.get('readinessFailureCount',0)+1
@@ -104,7 +114,8 @@ def sidecar(base,probe):
             failures.append(cleanup);state['cleanupFailureType']=type(cleanup).__name__
             (base/'sidecar-cleanup-original.txt').write_text(traceback.format_exc(limit=16)[-16384:])
         state['completed']=not failures and state.get('exactContainerAbsent') is True
-        state['lifecycle']='CLEANED' if state['completed'] else 'UNRESOLVED';save()
+        state['lifecycle']='CLEANED' if state.get('exactContainerAbsent') is True else 'UNRESOLVED'
+        state['operationStatus']='FAILED' if failures else 'PASSED';save()
     if failures:raise ExceptionGroup('Owned sidecar exercise or cleanup failed; protected evidence retained',failures)
     return dict(name='toxiproxy',imageId=state['imageId'],dockerfile=str(dockerfile),dockerfileSha256=fingerprint,
                 scope='Exact image used by this controlled healthy/stopped HTTP sidecar, not the historical incident')

@@ -156,19 +156,25 @@ public final class ForkScaleBenchmark {
         Path run = io.curiousfixes.testbranch.core.internal.PrivateFiles.runDirectory(benchmarkOutput.resolveSibling(benchmarkOutput.getFileName()+".forks"));
         int forks=strategy==Strategy.SEQUENTIAL?1:leases.size();
         lastForkRun=run.getFileName().toString();
+        byte[] transportKey=WorkerEnvelope.newKey();
         for (int index=0;index<leases.size();index++) {
-            var worker=leases.get(index);var p=new Properties();
-            p.setProperty("jdbc",worker.jdbc);p.setProperty("user",worker.user);p.setProperty("password",worker.password);
-            p.setProperty("broker",worker.broker);p.setProperty("topic",worker.topic);p.setProperty("group",worker.group);p.setProperty("tx",worker.tx);
-            p.setProperty("redisHost",worker.redisHost);p.setProperty("redisPort",Integer.toString(worker.redisPort));p.setProperty("resetRedis",Boolean.toString(worker.resetRedis));
-            p.setProperty("forks",Integer.toString(forks));p.setProperty("records",Integer.toString(records));p.setProperty("messages",Integer.toString(messages));p.setProperty("migrations",migrations.toString());p.setProperty("migrationCount",Integer.toString(migrationCount));
-            var text=new StringWriter();p.store(text,"Owner-private worker endpoints; do not publish");
-            io.curiousfixes.testbranch.core.internal.PrivateFiles.writeAtomic(run.resolve(TESTS.get(index)+".private.properties"),text.toString());
+            var worker=leases.get(index);var bytes=new ByteArrayOutputStream();
+            try(var data=new DataOutputStream(bytes)) {
+                data.writeUTF(worker.jdbc);data.writeUTF(worker.user);data.writeUTF(worker.password);
+                data.writeUTF(worker.broker);data.writeUTF(worker.topic);data.writeUTF(worker.group);data.writeUTF(worker.tx);
+                data.writeUTF(worker.redisHost);data.writeInt(worker.redisPort);data.writeBoolean(worker.resetRedis);
+                data.writeInt(forks);data.writeInt(records);data.writeInt(messages);data.writeUTF(migrations.toString());data.writeInt(migrationCount);
+            }
+            io.curiousfixes.testbranch.core.internal.PrivateFiles.writeAtomic(run.resolve(TESTS.get(index)+".private.encrypted"),WorkerEnvelope.seal(bytes.toByteArray(),TESTS.get(index),transportKey));
         }
         var command=new ArrayList<>(List.of(System.getProperty("benchmark.maven"),"-B","-ntp","--settings",System.getProperty("benchmark.settings"),
                 "-Dmaven.repo.local="+System.getProperty("benchmark.repository"),"-Dbenchmark.run="+run,"-DforkCount="+forks,
                 "-Dtest="+String.join(",",TESTS.subList(0,leases.size())),"test"));
-        var process=new ProcessBuilder(command).directory(forkProject.toFile()).redirectErrorStream(true).redirectOutput(run.resolve("maven.log").toFile()).start();
+        var launch=new ProcessBuilder(command).directory(forkProject.toFile()).redirectErrorStream(true).redirectOutput(run.resolve("maven.log").toFile());
+        // Inherited environment only: never a Maven argument, system property, report or retained file.
+        launch.environment().put("TESTBRANCH_BENCHMARK_EPHEMERAL_KEY",Base64.getEncoder().encodeToString(transportKey));
+        Arrays.fill(transportKey,(byte)0);
+        var process=launch.start();
         Files.writeString(run.resolve("launcher.properties"),"pid="+process.pid()+"\nstrategy="+strategy+"\nrequestedForks="+forks+"\n");
         if(!process.waitFor(600,TimeUnit.SECONDS))throw new IllegalStateException("Maven benchmark process PENDING; preserve exact launcher and private endpoint witnesses: "+run);
         require(process.exitValue()==0,"Actual Maven-fork workload failed; evidence retained at "+run);
@@ -182,26 +188,33 @@ public final class ForkScaleBenchmark {
     }
     public static void forkedWork(String test) throws Exception {
         System.setProperty("org.springframework.boot.logging.LoggingSystem", "none");
-        require(TESTS.contains(test),"Unknown worker class");Path run=Path.of(System.getProperty("benchmark.run"));var p=new Properties();
-        try(var reader=Files.newBufferedReader(run.resolve(test+".private.properties"))){p.load(reader);}
-        records=Integer.parseInt(p.getProperty("records"));messages=Integer.parseInt(p.getProperty("messages"));migrationCount=Integer.parseInt(p.getProperty("migrationCount"));migrations=Path.of(p.getProperty("migrations"));
-        var worker=new Worker(p.getProperty("jdbc"),p.getProperty("user"),p.getProperty("password"),p.getProperty("broker"),p.getProperty("topic"),p.getProperty("group"),p.getProperty("tx"),p.getProperty("redisHost"),Integer.parseInt(p.getProperty("redisPort")),Boolean.parseBoolean(p.getProperty("resetRedis")),()->{});
+        require(TESTS.contains(test),"Unknown worker class");Path run=Path.of(System.getProperty("benchmark.run"));
+        String inherited=System.getenv("TESTBRANCH_BENCHMARK_EPHEMERAL_KEY");require(inherited!=null,"Missing ephemeral worker transport key");
+        byte[] key=Base64.getDecoder().decode(inherited);Path packet=run.resolve(test+".private.encrypted");
+        require(Files.size(packet)<=65536,"Oversized worker envelope");byte[] plaintext;
+        try { plaintext=WorkerEnvelope.open(Files.readString(packet),test,key); } finally { Arrays.fill(key,(byte)0); }
+        Worker worker;int scheduledForks;
+        try(var data=new DataInputStream(new ByteArrayInputStream(plaintext))) {
+            worker=new Worker(data.readUTF(),data.readUTF(),data.readUTF(),data.readUTF(),data.readUTF(),data.readUTF(),data.readUTF(),data.readUTF(),data.readInt(),data.readBoolean(),()->{});
+            scheduledForks=data.readInt();records=data.readInt();messages=data.readInt();migrations=Path.of(data.readUTF());migrationCount=data.readInt();
+            require(data.available()==0,"Unexpected trailing worker envelope data");
+        } finally { Arrays.fill(plaintext,(byte)0); }
         long waiting=System.nanoTime();
         try(var watch=FileSystems.getDefault().newWatchService()) {
             run.register(watch,StandardWatchEventKinds.ENTRY_CREATE);
             Files.writeString(run.resolve(test+".ready"),Long.toString(ProcessHandle.current().pid()));
             long deadline=waiting+TimeUnit.SECONDS.toNanos(120);
             while(true) {
-                try(var paths=Files.list(run)){if(paths.filter(path->path.getFileName().toString().endsWith(".ready")).count()>=Integer.parseInt(p.getProperty("forks")))break;}
+                try(var paths=Files.list(run)){if(paths.filter(path->path.getFileName().toString().endsWith(".ready")).count()>=scheduledForks)break;}
                 long remaining=deadline-System.nanoTime();require(remaining>0,"Actual Maven workers did not reach the overlap barrier");
-                var key=watch.poll(remaining,TimeUnit.NANOSECONDS);require(key!=null,"Actual Maven workers did not overlap");key.pollEvents();require(key.reset(),"Worker overlap watch failed");
+                var readyEvent=watch.poll(remaining,TimeUnit.NANOSECONDS);require(readyEvent!=null,"Actual Maven workers did not overlap");readyEvent.pollEvents();require(readyEvent.reset(),"Worker overlap watch failed");
             }
         }
         long admitted=System.nanoTime(),started=admitted,cpuStarted=cpu();workload(worker);var result=new Properties();
         result.setProperty("forkAdmissionWaitNanos",Long.toString(admitted-waiting));
         result.setProperty("status","PASS");result.setProperty("pid",Long.toString(ProcessHandle.current().pid()));
         result.setProperty("processStart",ProcessHandle.current().info().startInstant().orElseThrow().toString());
-        workerPhases.forEach((key,value)->result.setProperty(key,Long.toString(value)));
+        workerPhases.forEach((phaseName,duration)->result.setProperty(phaseName,Long.toString(duration)));
         result.setProperty("elapsedNanos",Long.toString(System.nanoTime()-started));result.setProperty("cpuNanos",Long.toString(cpu()-cpuStarted));
         try(var output=Files.newBufferedWriter(run.resolve(test+".result.properties"))){result.store(output,"No credentials; original workload assertions passed");}
     }

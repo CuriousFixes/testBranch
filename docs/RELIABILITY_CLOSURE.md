@@ -203,3 +203,23 @@ passed their actual XML and exact-container/anonymous-volume cleanup checks.
 [Artifact and application evidence](evidence/preview-4-qualification.json) preserves identities and hashes.
 These are functional demonstrations, not comparative performance measurements. Remaining final
 acceptance, Windows storage failures and historical unexplained incidents are not resolved by these passes.
+
+
+## Later qualification tooling failures
+
+The first actual-fork comparison's new transport retained owner-private plaintext endpoint properties.
+CodeQL reported `java/cleartext-storage-in-properties` at qualification commit `17b0a08`. Those private
+files were excluded from uploads, but that does not eliminate retained-storage exposure. The correction
+encrypts worker packets using AES-256-GCM with per-invocation ephemeral environment-only keys, fresh
+nonces and authenticated worker identities. A JDK-only control and full standalone source compilation
+against the eight frozen preview binaries passed; Maven contract/integration and CodeQL after checks
+remain pending. Existing measurements retain their original qualification commit and are not pooled
+with the targeted encrypted-transport verification. No security rule or verifier was relaxed.
+
+The first exact-runtime scan workflow failed before scanning because a new helper rejected the valid
+`git` version reported by the pinned Toxiproxy source build. Its four-fork nine-case consumer and exact
+provider cleanup passed; its sidecar was also verified absent. That workflow is not successful security
+evidence. The corrected helper requires the exact pinned-build value and has six passing optimized-
+Python controls. The original Linux response body was not retained; the same immutable source build's
+Windows response was `git`. The corrected live scan remains pending.
+[Evidence](evidence/qualification-transport-corrections.json) preserves these failures and their scope.

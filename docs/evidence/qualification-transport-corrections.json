@@ -1,0 +1,69 @@
+{
+  "librarySourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+  "libraryRuntimeChanged": false,
+  "cleartextTransport": {
+    "beforeQualificationCommit": "17b0a088e0f442a8dd5dc241d442b1694fb2e6c2",
+    "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48031149040",
+    "rule": "java/cleartext-storage-in-properties",
+    "location": "qualification/forks/src/main/java/qualification/ForkScaleBenchmark.java:165",
+    "cause": "Owner-private benchmark endpoint properties serialized plaintext credentials; the files were excluded from uploads but remained in the private trial directory",
+    "correction": "AES-256-GCM encrypted worker packets; fresh nonce, authenticated worker binding; per-invocation key inherited only via the worker environment",
+    "gate": "No rule suppression or report-verifier change",
+    "jdkOnlyControl": {
+      "hostFreeBytes": 1234685952,
+      "requiredHostBytes": 268435456,
+      "status": "PASSED",
+      "ordinaryJUnitTests": 0,
+      "envelopeSha256": "87cc5732515c11373f15835d355fcdf076f72436149005851f9863190b0c28c2",
+      "compileExit": 0,
+      "runtimeExit": 0
+    },
+    "fullSourceCompile": {
+      "operation": "Standalone javac, no Maven or container launch",
+      "compilerExit": 0,
+      "ownBinaryJars": 8,
+      "classpathSource": "Frozen preview.4 consumer resolution, with 131 local classpath entries",
+      "status": "COMPILED",
+      "mainSha256": "3468ff02f52d96a1df33e3589f595281462a80fdd8e8711f5f9c8a5b1eddcaab",
+      "rootJUnitTests": 0
+    },
+    "retainedCompileFailure": "encrypted-fork-source-compile: lambda parameter shadowed a method-local key; compiler exit1, not a successful test",
+    "mavenAndCodeQlAfter": "PENDING"
+  },
+  "pinnedSidecarVersion": {
+    "beforeToolingCommit": "2a0e6287efb0d51b5a2195e016aaba4096dfb293",
+    "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48034805018",
+    "cause": "Qualification helper incorrectly required a numeric release version; the checksum-pinned source build reports git",
+    "actualNativeObservedVersion": "git",
+    "originalLinuxBodyRetained": false,
+    "correction": "Require the exact observed pinned-build literal git; preserve bounded response hash/size and explicit cleanup outcome",
+    "sidecarContainerId": "46672badd1b6aed82936bb609d37b3c94c6bd65393a71f8c633b20df503060db",
+    "sidecarImageId": "sha256:63d683eabdfe73fce74ed352cd45261c20b499a0b95e2ec9064bdcddf2094c02",
+    "exactContainerAbsent": true,
+    "priorWorkflowOverallSuccess": false,
+    "priorConsumer": {
+      "status": "PASSED",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+      "version": "0.1.0-preview.4",
+      "junit": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "actualForksPerPhase": 4,
+      "exactContainersAbsent": true,
+      "exactVolumesAbsent": true,
+      "artifactsUnchanged": true
+    },
+    "localContract": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": true
+    },
+    "liveCorrectedWorkflow": "PENDING",
+    "historicalControlRefusal": "Unresolved; this qualification-validator failure does not explain the historical incident"
+  }
+}

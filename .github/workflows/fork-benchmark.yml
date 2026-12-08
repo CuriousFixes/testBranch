@@ -6,6 +6,11 @@ on:
         description: Completed unpublished-preview workflow containing the exact candidate bundle
         required: true
         default: '48028135920'
+      scope:
+        description: Verify encrypted worker transport, or explicitly run a new full comparison
+        type: choice
+        options: [transport-verification, full]
+        default: transport-verification
 permissions:
   actions: read
   contents: read
@@ -35,6 +40,8 @@ jobs:
           path: |
             .audit/compile-contract/result.json
             .audit/compile-contract/compile.log
+            .audit/compile-contract/envelope-contract.log
+            .audit/compile-contract/envelope-contract/surefire-reports/
           if-no-files-found: error
   compare:
     needs: compile-contract
@@ -42,14 +49,7 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      matrix:
-        workers: [1, 2, 4, 8]
-        size: [SMALL, MEDIUM, LARGE]
-        profile: [false]
-        include:
-          - workers: 2
-            size: MEDIUM
-            profile: true
+      matrix: ${{ fromJSON(inputs.scope == 'full' && '{"workers":[1,2,4,8],"size":["SMALL","MEDIUM","LARGE"],"profile":[false],"include":[{"workers":2,"size":"MEDIUM","profile":true}]}' || '{"workers":[2],"size":["MEDIUM"],"profile":[false]}') }}
     env:
       WORKERS: ${{ matrix.workers }}
       SIZE: ${{ matrix.size }}
@@ -86,6 +86,7 @@ jobs:
           import shutil
           from pathlib import Path
           base=Path('.audit/comparison');out=Path('target/fork-comparison');out.mkdir(parents=True,exist_ok=True)
+          if (base/'envelope-contract').is_dir():shutil.copytree(base/'envelope-contract',out/'envelope-contract')
           for pattern in ('result.json','*.csv','*.properties','compile.log','benchmark.log'):
               for path in base.glob(pattern):shutil.copyfile(path,out/path.name)
           for run in (base/'results.csv.forks').glob('run-*'):

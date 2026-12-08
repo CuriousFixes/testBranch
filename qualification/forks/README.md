@@ -25,7 +25,7 @@ Host and Docker planning bounds retain one GiB per worker plus two GiB, and addi
 MiB per requested fork plus 512 MiB for Maven. Every new owner is guarded. Resource-blocked attempts,
 failed workloads, original logs, XML and exact container/volume witnesses must remain retained. Cleanup
 checks exact immutable identities on the same daemon; a failed check aborts further trials. No orphan
-deletion is inferred from resource names or elapsed time. Private endpoint files are excluded from the
+deletion is inferred from resource names or elapsed time. Worker endpoint files are AES-256-GCM encrypted with a fresh nonce and worker-name authentication. The ephemeral key is inherited only through the live Maven/worker environment; it is never a command-line argument, system property or retained file. This does not isolate hostile code running as the same OS account. Private endpoint files are excluded from the
 Actions artifact.
 
 `scripts/run-fork-benchmark.py --preview PATH --destination .audit/NEW --workers 2 --size MEDIUM`
@@ -33,3 +33,9 @@ validates a completed preview bundle before installing only its 33 intended file
 repository. Third-party cache paths exclude every `io/curiousfixes` entry. The manually dispatched
 `fork-benchmark.yml` workflow runs 1/2/4/8 workers only when guards admit them. These instructions and
 the harness are implementation, not evidence of successful measurements.
+
+The initial comparison at qualification commit `17b0a08` retained owner-private plaintext endpoint
+properties. CodeQL reported that storage path; the failed scan remains retained. Encryption corrects
+the transport instead of suppressing the finding. Existing measurements stay labeled with their
+original qualification commit. The targeted transport-verification workflow reruns only MEDIUM/two
+workers, separately from those timing results; it does not repeat all 108 successful timing trials.
