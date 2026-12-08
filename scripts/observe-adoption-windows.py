@@ -1,4 +1,4 @@
-"""Observe one pinned external test run on Windows; only explicit new owned IDs are cleaned."""
+"""Observe a pinned external test run. The legacy filename supports Windows and Linux."""
 import argparse
 import datetime as dt
 import hashlib
@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import threading
 import time
 import uuid
@@ -32,7 +33,7 @@ parser.add_argument("--image-evidence", type=Path,
 parser.add_argument("--library-version", default="0.1.0-SNAPSHOT")
 parser.add_argument("--maven-settings", type=Path)
 args = parser.parse_args()
-require(os.name == "nt", "This observer uses Windows process counters")
+require(os.name == "nt" or sys.platform.startswith('linux'), "Qualification process counters require Windows or Linux")
 root = Path(__file__).resolve().parents[1]
 def module(name):
     spec = importlib.util.spec_from_file_location(name.replace('-', '_'), root / 'scripts' / name)
@@ -84,9 +85,10 @@ required = (2560 if args.application == 'jhipster' else 2048) * 1024 * 1024
                                                   admitted=available >= required), indent=2)+'\n')
 if available < required:
     raise SystemExit('BLOCKED_HEADROOM before application/Docker launch; preserve this attempt')
-env = os.environ | {"DOCKER_HOST": "npipe:////./pipe/docker_engine_linux", "TESTCONTAINERS_RYUK_DISABLED": "true",
+env = os.environ | {"TESTCONTAINERS_RYUK_DISABLED": "true",
                    "TESTCONTAINERS_REUSE_ENABLE": "false",
                    "MAVEN_OPTS": "-Xmx512m -XX:ActiveProcessorCount=2 -Duser.timezone=UTC"}
+if os.name == 'nt': env['DOCKER_HOST'] = 'npipe:////./pipe/docker_engine_linux'
 
 
 def docker(*words, missing=False):
@@ -165,15 +167,50 @@ $rows=@(foreach($item in $table) {
 ConvertTo-Json -InputObject $rows -Compress
 ''', newline="\n")
 launcher = output / "launch.ps1"
-maven = Path(shutil.which("mvn.cmd")).resolve()
+maven_command = shutil.which("mvn.cmd" if os.name == 'nt' else 'mvn')
+require(maven_command is not None, 'Maven launcher is unavailable')
+maven = Path(maven_command).resolve()
 selected_settings = ['--settings', str(args.maven_settings.resolve())] if args.maven_settings else []
-launcher.write_text("& " + literal(maven) + " " + " ".join(map(literal, ["-B", "-ntp", *selected_settings, "-Dapi.version=1.44", "-Dmaven.repo.local="+str(repository), *arguments])) + "\nexit $LASTEXITCODE\n", newline="\n")
+maven_arguments = ["-B", "-ntp", *selected_settings, "-Dapi.version=1.44", "-Dmaven.repo.local="+str(repository), *arguments]
+launcher.write_text("& " + literal(maven) + " " + " ".join(map(literal, maven_arguments)) + "\nexit $LASTEXITCODE\n", newline="\n")
+launch_command = ["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(launcher)] if os.name == 'nt' else [str(maven), *maven_arguments]
 owned, streams, java_samples, cpu, observed_candidates = {}, {}, [], {}, {}
 started_wall = time.time()
 started = time.monotonic()
 stop = threading.Event()
 failure = None
 process = None
+
+
+def linux_process_samples(root_pid):
+    """Read selected descendants only; no command lines, environments or process mutation."""
+    ticks = os.sysconf('SC_CLK_TCK'); page = os.sysconf('SC_PAGE_SIZE')
+    boot = next(int(line.split()[1]) for line in Path('/proc/stat').read_text().splitlines() if line.startswith('btime '))
+    table = {}
+    for directory in Path('/proc').iterdir():
+        if not directory.name.isdecimal(): continue
+        try:
+            text = (directory/'stat').read_text(); end = text.rfind(')'); fields = text[end+2:].split()
+            table[int(directory.name)] = (text[text.find('(')+1:end], fields)
+        except (FileNotFoundError, ProcessLookupError): continue
+    selected = {root_pid}
+    while True:
+        found = {pid for pid, (_, fields) in table.items() if int(fields[1]) in selected}
+        if found <= selected: break
+        selected.update(found)
+    result = []
+    for pid in selected:
+        if pid not in table or table[pid][0] != 'java': continue
+        fields = table[pid][1]; directory = Path('/proc')/str(pid)
+        try:
+            memory = dict(line.split(':', 1) for line in (directory/'smaps_rollup').read_text().splitlines() if ':' in line)
+            private = sum(int(memory[key].split()[0]) for key in ('Private_Clean', 'Private_Dirty')) * 1024
+            result.append(dict(pid=pid, start=dt.datetime.fromtimestamp(boot+int(fields[19])/ticks, dt.timezone.utc).isoformat(),
+                               workingSet=int(fields[21])*page, privateBytes=private,
+                               cpuSeconds=(int(fields[11])+int(fields[12]))/ticks,
+                               handles=len(list((directory/'fd').iterdir())), threads=int(fields[17])))
+        except (FileNotFoundError, ProcessLookupError): continue
+    return result
 
 
 def stream_stats(identity, state):
@@ -210,12 +247,14 @@ def stream_stats(identity, state):
 
 try:
     with (output / "workload.log").open("wb") as log:
-        process = subprocess.Popen(["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(launcher)], cwd=checkout, env=env, stdout=log, stderr=subprocess.STDOUT)
+        process = subprocess.Popen(launch_command, cwd=checkout, env=env, stdout=log, stderr=subprocess.STDOUT)
         while process.poll() is None:
             if time.monotonic()-started > 600:
                 raise TimeoutError("Owned application command exceeded observation window; preserve process/manifest handles")
-            result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(query), str(process.pid)], capture_output=True, text=True, timeout=20, check=True)
-            sample = json.loads(result.stdout) if result.stdout.strip() else []
+            if os.name == 'nt':
+                result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(query), str(process.pid)], capture_output=True, text=True, timeout=20, check=True)
+                sample = json.loads(result.stdout) if result.stdout.strip() else []
+            else: sample = linux_process_samples(process.pid)
             if sample:
                 java_samples.append({"elapsedMillis": round((time.monotonic()-started)*1000), "processes": sample})
                 for item in sample:
@@ -334,6 +373,7 @@ finally:
               "versionedPatchSha256":hashlib.sha256(versioned_patch.read_bytes()).hexdigest() if args.mode=='adapted' else None,
               "libraryArtifactEvidenceSha256":hashlib.sha256(args.library_artifact_evidence.read_bytes()).hexdigest() if args.library_artifact_evidence else None,
               "observerSha256":observer_sha,
+              "platform":sys.platform,
               "complete":failure is None,"failureClass":failure,"commandExit":process.returncode if process else None,
               "ownedLauncherPid":process.pid if process else None,"cleanupErrors":cleanup_errors,
               "launcherStillAlive":process is not None and process.poll() is None,
@@ -348,6 +388,7 @@ finally:
               "providerMaxObservedMemoryBytes":max((memory(r["MemUsage"]) for r in observations),default=0),
               "providerMaxObservedCpuPercent":max((float(r["CPUPerc"].rstrip("%")) for r in observations),default=0),
               "limits":["One observational resource pass per setup; no statistical or causal performance comparison",
+                        "Windows private bytes are committed process memory; Linux private bytes are private resident pages from smaps_rollup",
                         "Adapted class includes one additional peer-isolation assertion",
                         "Separate sampled Java working-set/private-memory and Docker maxima are not an aligned total peak",
                         "Java working sets can double-count shared pages; process CPU is last-observed, not an exact total",

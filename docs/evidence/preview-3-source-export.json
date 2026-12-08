@@ -1,0 +1,44 @@
+{
+  "sourceCommit": "13aec32c485ebeadaa8f5d4d12a8a9120c99dc0c",
+  "files": 893,
+  "byteIdenticalFiles": 481,
+  "lineEndingConversions": 412,
+  "otherDifferences": 0,
+  "gitArchiveSha256": "1ce4185252f684e5f7f33553140e9842e77001bc0db5fb1d6d286058d8fa0e02",
+  "fileAuditSha256": "8f5427a1e5d64a2c4450cb208ee885615c739c95bcb4640011a4d9022aaaba97",
+  "dockerfiles": [
+    {
+      "path": "testbranch-kafka/src/main/resources/testbranch/images/kafka/Dockerfile",
+      "gitBlob": "6fa32658b78b03624af04c75311fc2e23e02bb3a",
+      "gitSha256": "d42f2b5d677d0700238e2000f4384280e58b70c8561dad218ead7292807b3148",
+      "exportedSha256": "9239cc7ee2631c6927b24fd4b01522b9ffdfd9f493db5ee2f7ef9affbc92178a",
+      "byteIdentical": false,
+      "onlyLineEndingsDiffer": true
+    },
+    {
+      "path": "testbranch-postgres/src/main/resources/testbranch/images/postgres/Dockerfile",
+      "gitBlob": "46df607d5adb240270cfa6ba7d71e1f8dad72ff3",
+      "gitSha256": "a45303d1e954f88587a2b3170613a02d0f31854343aa2d86057332563c1b61b5",
+      "exportedSha256": "ea3b45ac2040ab7a111252e7873ebfc8ce313dfe68899bfe4623a370c7602307",
+      "byteIdentical": false,
+      "onlyLineEndingsDiffer": true
+    },
+    {
+      "path": "testbranch-redis/src/main/resources/testbranch/images/redis/Dockerfile",
+      "gitBlob": "0355c3e53683e57a9c79fe746e48a8bdb36d855d",
+      "gitSha256": "e299a68406cf7847cea6d12bce17108174ebb1ed082c44fb3bac4cd2aaced1c6",
+      "exportedSha256": "7999038beb04e084106237e5e546b96a19f856c1dbcc6be7841fcbce02548a95",
+      "byteIdentical": false,
+      "onlyLineEndingsDiffer": true
+    },
+    {
+      "path": "testbranch-redis/src/test/resources/testbranch/images/toxiproxy/Dockerfile",
+      "gitBlob": "f98bfee34df81c48173eaa68d1d3b15b7ce99b4e",
+      "gitSha256": "43de5eea4c5a1c0ed845069286c188df46014fad3e906d7f95170d2c40d5240d",
+      "exportedSha256": "f7e88afe9c1831d1b4162a9bd2d0dc3c88fcd161bb986f8db476c31e731721a5",
+      "byteIdentical": false,
+      "onlyLineEndingsDiffer": true
+    }
+  ],
+  "scope": "Windows git archive exported text line endings; Linux security fingerprints use raw Git blobs, Windows runtime fingerprints use exact JAR resources. No bitwise reproducibility claim."
+}

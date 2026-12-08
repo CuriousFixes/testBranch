@@ -101,3 +101,24 @@ run ownership. Names, prefixes, timestamps and expired heartbeats never authoriz
 Artifacts are unsigned and unpublished. The Central profile keeps `autoPublish=false` and upload
 skipped by default. Preparation explicitly excludes that profile and skips signing. Namespace
 verification, signing, deployment and publication require separate maintainer authorization.
+
+
+The manually dispatched [unpublished preview workflow](../.github/workflows/preview-candidate.yml)
+builds a new explicit preview coordinate from its exact checkout, verifies the completed ZIP and repeats
+actual four-fork consumption of the same 33 files. It then checks pinned original/adapted Petclinic,
+JHipster and Kafka payment selections on that same Docker host, using images observed in the bundle's
+consumer. This preserves exact image identity across the demonstrations. The workflow uploads selected
+evidence and the local bundle as an Actions artifact; it does not publish a release or Maven artifact.
+New executions remain pending until their actual reports pass.
+
+The legacy `observe-adoption-windows.py` filename now supports Linux process observations too. Linux
+private resident pages and Windows committed private bytes are distinct counters. An executed Linux
+owned-child control verified process selection and counters; these observations are not timing-only
+benchmark trials. The orchestration preflight rejects incomplete candidates and mismatched source
+checkouts before it creates an upstream checkout.
+
+The historical Windows preview.3 source export also has a [file-by-file audit](evidence/preview-3-source-export.json):
+all 893 paths match source `13aec32`; 481 are byte-identical and 412 differ only in line endings.
+No other differences were found. Dockerfile fingerprints must be checked against the actual packaged
+bytes on each platform. No cross-platform bitwise reproducibility is claimed. Preview.3 is superseded
+for release purposes by the newly discovered provider-cause defects.

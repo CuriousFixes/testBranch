@@ -1,0 +1,90 @@
+name: Unpublished preview candidate
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: New, unpublished and unambiguous preview version
+        required: true
+        default: '0.1.0-preview.4'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MAVEN_OPTS: -Xmx512m -XX:ActiveProcessorCount=2
+      TESTCONTAINERS_RYUK_DISABLED: 'true'
+      PREVIEW_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Install checksum-pinned Maven 3.9.16
+        run: |
+          mkdir -p .audit/tools
+          curl --fail --location --retry 0 https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.tar.gz -o .audit/tools/maven.tar.gz
+          printf '%s  %s\n' '831a8591fe20c8243b1dbe7d71e3244f31d1665b0804b2e825e38cbbe5ce0cafb8338851f90780735568773e0a6cd07bbec107cda0b896b008b861075358b6f6' '.audit/tools/maven.tar.gz' | sha512sum --check -
+          tar -xzf .audit/tools/maven.tar.gz -C .audit/tools
+          echo "$GITHUB_WORKSPACE/.audit/tools/apache-maven-3.9.16/bin" >> "$GITHUB_PATH"
+      - name: Build exact-source artifacts and complete isolated two-fork consumption
+        run: python3 -I scripts/prepare-developer-preview.py --source HEAD --version "$PREVIEW_VERSION" --destination .audit/candidate
+      - name: Independently validate completed ZIP, manifest and checksum
+        run: |
+          python3 -I - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          base=Path('.audit/candidate'); record=json.loads((base/'bundle.json').read_text())
+          subprocess.run(['python3','-I','scripts/verify-preview-artifacts.py','--bundle',str(base/record['bundle']),'--manifest',str(base/'candidate.json'),'--bundle-record',str(base/'bundle.json')],check=True)
+          PY
+      - name: Repeat actual four-fork consumption of the same 33 artifacts
+        run: |
+          python3 -I scripts/qualify-versioned-forks.py run --experiment .audit/candidate --forks 4 --attempt 1
+          python3 -I scripts/qualify-versioned-forks.py run --experiment .audit/candidate --forks 4 --attempt 2
+      - name: Qualify genuine pinned Petclinic original and adapted selections
+        if: ${{ !cancelled() && hashFiles('.audit/candidate/bundle.json') != '' }}
+        run: python3 -I scripts/qualify-preview-adoption.py petclinic --preview .audit/candidate --destination .audit/adoption-petclinic
+      - name: Qualify genuine pinned JHipster original and adapted selections
+        if: ${{ !cancelled() && hashFiles('.audit/candidate/bundle.json') != '' }}
+        run: python3 -I scripts/qualify-preview-adoption.py jhipster --preview .audit/candidate --destination .audit/adoption-jhipster
+      - name: Qualify genuine pinned Kafka payment original and adapted selections
+        if: ${{ !cancelled() && hashFiles('.audit/candidate/bundle.json') != '' }}
+        run: python3 -I scripts/qualify-preview-adoption.py kafka-microservices --preview .audit/candidate --destination .audit/adoption-kafka-microservices
+      - name: Stage selected evidence and the unpublished bundle
+        if: always()
+        run: |
+          python3 -I - <<'PY'
+          import shutil
+          from pathlib import Path
+          out=Path('target/preview-delivery');out.mkdir(parents=True,exist_ok=True)
+          base=Path('.audit/candidate')
+          for pattern in ('candidate.json','bundle.json','*.zip.sha256','testbranch-*.zip','consumer.json','qualification.json','artifact-build.log'):
+              for path in base.glob(pattern):shutil.copyfile(path,out/path.name)
+          for attempt in base.glob('probe-forks*-attempt*'):
+              target=out/attempt.name;target.mkdir()
+              for name in ('result.json','maven.log','container-observation.json','pre-teardown-snapshots.json','events-stderr.log'):
+                  if (attempt/name).is_file():shutil.copyfile(attempt/name,target/name)
+              for relative in ('target/surefire-reports','target/failsafe-reports','target/evidence','target/testbranch-results'):
+                  if (attempt/'project'/relative).is_dir():shutil.copytree(attempt/'project'/relative,target/relative)
+          for base in Path('.audit').glob('adoption-*'):
+              target=out/base.name;target.mkdir()
+              for path in base.glob('*.json'):shutil.copyfile(path,target/path.name)
+              for path in base.glob('*-observer.log'):shutil.copyfile(path,target/path.name)
+              for attempt in base.glob('*-attempt*'):
+                  dest=target/attempt.name;dest.mkdir()
+                  for pattern in ('*.json','*.log','*.patch'):
+                      for path in attempt.glob(pattern):shutil.copyfile(path,dest/path.name)
+              for checkout in base.glob('*-checkout'):
+                  for path in checkout.rglob('TEST-*.xml'):
+                      if 'target' not in path.parts:continue
+                      dest=target/checkout.name/path.relative_to(checkout);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dest)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unpublished-preview-candidate
+          path: target/preview-delivery/
+          if-no-files-found: error
