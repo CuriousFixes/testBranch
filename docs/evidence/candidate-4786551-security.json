@@ -1,0 +1,115 @@
+{
+  "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+  "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48028120195",
+  "conclusion": "success",
+  "resolvedPackageCoverage": [
+    {
+      "scope": "reactor",
+      "bomSha256": "e8a27809281cd4e5f7389ca9e90889241a484a98b4867e77bc748729102d8103",
+      "reportSha256": "08432bb24343ddd9faed4326668daeca9e2a7df1d95463d89faf16b54945ff11",
+      "packages": 194,
+      "findings": 0,
+      "exactPackageIdentityCoverage": true
+    },
+    {
+      "scope": "reference",
+      "bomSha256": "39e92d19e63c422c73279d0a4696ea0402e64a1a0ca9bedc335a278459d6c13e",
+      "reportSha256": "2d0994a27f49d40c0a123f931567ea0cc49f35e1ee3dd98d53d61558d2c0eee4",
+      "packages": 130,
+      "findings": 0,
+      "exactPackageIdentityCoverage": true
+    },
+    {
+      "scope": "concurrency",
+      "bomSha256": "5335f24a812f6ec20e3fcdad2bcd7279f4695645221d117c2c45b2da0482a965",
+      "reportSha256": "3ccc8274ed49bd41c5fbe3101831b0f55310709fc36a6d9e67530abcba39cce8",
+      "packages": 5,
+      "findings": 0,
+      "exactPackageIdentityCoverage": true
+    },
+    {
+      "scope": "redis",
+      "bomSha256": "d35e257ee4d4a1faad5ff10ac4e563e8028d40fab577f77076fbffeca57bc0f8",
+      "reportSha256": "1c2f9d6b19178c50dd6826f1aab6c39bff1862cf5e20725499dbd2877bb8c7f9",
+      "packages": 37,
+      "findings": 0,
+      "exactPackageIdentityCoverage": true
+    },
+    {
+      "scope": "reliability",
+      "bomSha256": "e3174e45990763f77904974816555652c53f39b28a6f4a5f3e2318943ab68fe8",
+      "reportSha256": "7f7ef31d4da39153cccd4d78d63f40c5bb5b0008b9289a8a3ad4177586606926",
+      "packages": 47,
+      "findings": 0,
+      "exactPackageIdentityCoverage": true
+    },
+    {
+      "scope": "scale",
+      "bomSha256": "99e1f04f3062be1f991faf7e9b5f4861d2f2c6de31d4af50eb824395921190c4",
+      "reportSha256": "48e036d0945f51bf71930f4e961bc45c9a132d5b241338bff382ae6d859d13b8",
+      "packages": 71,
+      "findings": 0,
+      "exactPackageIdentityCoverage": true
+    }
+  ],
+  "codeql": {
+    "reportSha256": "d4d5e5c69089e8578a9605856f452f54d5b4cbe5a98ee9edddbedf405ead9bed",
+    "tool": "CodeQL",
+    "runs": 1,
+    "findings": 0,
+    "executionSuccessful": true
+  },
+  "osvSarif": {
+    "reportSha256": "324155acc400d19582284fdcbc2494c9071e21dc99d47056f6f8ed802c4ba8c0",
+    "tool": "osv-scanner",
+    "findings": 0,
+    "sarifInvocationEvidencePresent": false,
+    "executionEvidence": "Six independently validated all-package reports with exact BOM identities; SARIF alone has no invocation evidence"
+  },
+  "securityWorkflowImages": [
+    {
+      "provider": "postgres",
+      "reportSha256": "764822eea7fb492f45cde11ef6f61c771186b8fccf5225d8802e5705995bbf23",
+      "dockerfileSha256": "a45303d1e954f88587a2b3170613a02d0f31854343aa2d86057332563c1b61b5",
+      "image_id": "sha256:808fe7fb9613e3c0971ccf72bb91f6a8313da0daa39c61af7a6f17e92bcf5ba8",
+      "created_at": "2026-12-08T09:19:23.696453506Z",
+      "findings": 0,
+      "scannerVersion": "0.77.0",
+      "scanTargets": 1
+    },
+    {
+      "provider": "kafka",
+      "reportSha256": "466a078eb1f6cb0326a2db4989cf959ce10ede5c56635a6c31d94112b3705ae9",
+      "dockerfileSha256": "d42f2b5d677d0700238e2000f4384280e58b70c8561dad218ead7292807b3148",
+      "image_id": "sha256:2f2daa4071d5b1578348885796ebe13c42d631d5d588809e32ba0e3e60b741ca",
+      "created_at": "2026-12-08T09:19:56.077233394Z",
+      "findings": 0,
+      "scannerVersion": "0.77.0",
+      "scanTargets": 2
+    },
+    {
+      "provider": "redis",
+      "reportSha256": "b60b0f5f15facc54108d67455a8bb9205766ee121d1216b1f169dadae536ffb7",
+      "dockerfileSha256": "e299a68406cf7847cea6d12bce17108174ebb1ed082c44fb3bac4cd2aaced1c6",
+      "image_id": "sha256:4afdc874026bd0752c4c4f1b65c79a49cdbe11edc51952474bbf57cbd4adf771",
+      "created_at": "2026-12-08T09:19:16.813677204Z",
+      "findings": 0,
+      "scannerVersion": "0.77.0",
+      "scanTargets": 1
+    },
+    {
+      "provider": "toxiproxy",
+      "reportSha256": "037eefd7d1a5c5d119894bd9dac0068abfc922b5b64bc66a6f6860dde68294c9",
+      "dockerfileSha256": "43de5eea4c5a1c0ed845069286c188df46014fad3e906d7f95170d2c40d5240d",
+      "image_id": "sha256:ff9ddee19134cd68ac79a26b24ff76da8b4637e8b7a358f081f9ae87b73fbbf6",
+      "created_at": "2026-12-08T09:19:59.229116128Z",
+      "findings": 0,
+      "scannerVersion": "0.77.0",
+      "scanTargets": 2
+    }
+  ],
+  "limits": [
+    "These four image IDs were built and scanned by the security workflow; actual consumer runtime IDs are separately validated in preview-4-runtime-security.json",
+    "Zero reported findings is bounded by the scanners, databases and scan timestamps; it is not a security guarantee"
+  ]
+}

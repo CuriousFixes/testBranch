@@ -1,0 +1,278 @@
+{
+  "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+  "qualificationCommit": "8530159a603911cd74219e8faeee85b6d41f76ca",
+  "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48050039127",
+  "conclusion": "success",
+  "upstreamCommit": "67643c4137eb75bfeb177b427f8459c471bdcbd8",
+  "version": "0.1.0-preview.4",
+  "bundleSha256": "c2fb1b2c4b9136f458f07b5545ad8917e0eebff4da2b8f42803559f9ca6ac31f",
+  "imageId": "sha256:c812c7125e75624fd1a829072f8b18771c616c7193993964471e62e042742a3a",
+  "dockerfileSha256": "a45303d1e954f88587a2b3170613a02d0f31854343aa2d86057332563c1b61b5",
+  "selectedOriginalMethods": [
+    "testFindAll",
+    "testOwnerDetails"
+  ],
+  "timing": {
+    "original": {
+      "n": 3,
+      "medianSeconds": 20.876,
+      "seconds": [
+        20.876,
+        20.823,
+        21.011
+      ]
+    },
+    "adapted": {
+      "n": 3,
+      "medianSeconds": 22.842,
+      "seconds": [
+        22.373,
+        22.842,
+        23.365
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "kind": "warmup",
+      "trial": 0,
+      "mode": "original",
+      "elapsedMillis": 128860,
+      "tests": 2,
+      "complete": true,
+      "imageId": "sha256:c812c7125e75624fd1a829072f8b18771c616c7193993964471e62e042742a3a",
+      "summarySha256": "d8bd496258c458e23c47e0f99608f1da2c18ae4dc68ec8943d451f2b7bb6bf4f",
+      "xmlSha256": "95019ff13d858162d32373f0eb5a1da68d6df57fbf12219ffd391e609dfc5521",
+      "containerIds": [
+        "8215617a82c3008a3a19783553391fab0ffae56a8f8b7a859c3a3ed8c5edffcc"
+      ],
+      "anonymousVolumesVerified": 1,
+      "measurement": "timing",
+      "resourceObservations": {
+        "javaMaxObservedWorkingSetSumBytes": null,
+        "javaMaxObservedPrivateBytesSum": null,
+        "javaObservedCpuSeconds": null,
+        "providerMaxObservedMemoryBytes": null,
+        "providerMaxObservedCpuPercent": null
+      }
+    },
+    {
+      "kind": "warmup",
+      "trial": 0,
+      "mode": "adapted",
+      "elapsedMillis": 116403,
+      "tests": 2,
+      "complete": true,
+      "imageId": "sha256:c812c7125e75624fd1a829072f8b18771c616c7193993964471e62e042742a3a",
+      "summarySha256": "0e7cd0589251769b117bf8554245592384fb48e6b1268913d6979e91f3b10760",
+      "xmlSha256": "3dcc95d599d2618abb30a32a50f05fb3097c4840721bd4e4a5b3a1f587c3b662",
+      "containerIds": [
+        "bca7d167699276a9f7994933d983782763f863aa88e38f56b4d33e47d42d92d9"
+      ],
+      "anonymousVolumesVerified": 1,
+      "measurement": "timing",
+      "resourceObservations": {
+        "javaMaxObservedWorkingSetSumBytes": null,
+        "javaMaxObservedPrivateBytesSum": null,
+        "javaObservedCpuSeconds": null,
+        "providerMaxObservedMemoryBytes": null,
+        "providerMaxObservedCpuPercent": null
+      }
+    },
+    {
+      "kind": "timing",
+      "trial": 1,
+      "mode": "original",
+      "elapsedMillis": 20876,
+      "tests": 2,
+      "complete": true,
+      "imageId": "sha256:c812c7125e75624fd1a829072f8b18771c616c7193993964471e62e042742a3a",
+      "summarySha256": "b08728446a2310b26620a426d968114ebdb7dfa880491648f03b9cbe5abecfee",
+      "xmlSha256": "261cd1b13133398b02c81ccc7c1d76b930e2b41e088f4712b7d3e95bd1fc669e",
+      "containerIds": [
+        "4b2cee21d44fccdcf02930dbf9cfd88ef725548d9e1a7154603e7ac1c3ce8217"
+      ],
+      "anonymousVolumesVerified": 1,
+      "measurement": "timing",
+      "resourceObservations": {
+        "javaMaxObservedWorkingSetSumBytes": null,
+        "javaMaxObservedPrivateBytesSum": null,
+        "javaObservedCpuSeconds": null,
+        "providerMaxObservedMemoryBytes": null,
+        "providerMaxObservedCpuPercent": null
+      }
+    },
+    {
+      "kind": "timing",
+      "trial": 1,
+      "mode": "adapted",
+      "elapsedMillis": 22373,
+      "tests": 2,
+      "complete": true,
+      "imageId": "sha256:c812c7125e75624fd1a829072f8b18771c616c7193993964471e62e042742a3a",
+      "summarySha256": "4b10fe767b2aaf92a13ea12d80ed9f50602c0f3c7f2cc1f02e4d0d131d84531b",
+      "xmlSha256": "2b6529791fa6d2433a740ec237dcba00a100c149087a497ada82c0f877dbdb02",
+      "containerIds": [
+        "b0c9a079546ab8e7e27290527061686280ea046e444fa9957762effc4905f44e"
+      ],
+      "anonymousVolumesVerified": 1,
+      "measurement": "timing",
+      "resourceObservations": {
+        "javaMaxObservedWorkingSetSumBytes": null,
+        "javaMaxObservedPrivateBytesSum": null,
+        "javaObservedCpuSeconds": null,
+        "providerMaxObservedMemoryBytes": null,
+        "providerMaxObservedCpuPercent": null
+      }
+    },
+    {
+      "kind": "timing",
+      "trial": 2,
+      "mode": "original",
+      "elapsedMillis": 20823,
+      "tests": 2,
+      "complete": true,
+      "imageId": "sha256:c812c7125e75624fd1a829072f8b18771c616c7193993964471e62e042742a3a",
+      "summarySha256": "94e0d416047142289ca801bd14d137e369fb1e21ba9875b15ff73f8828a9aafe",
+      "xmlSha256": "13dfd49742240b3a927900143407a28fb4732bed430852140e7d80997ce4f01b",
+      "containerIds": [
+        "c26f2f8fc057ef8a840302502b36f09475a5b2af7752a46d18140987dc8d2922"
+      ],
+      "anonymousVolumesVerified": 1,
+      "measurement": "timing",
+      "resourceObservations": {
+        "javaMaxObservedWorkingSetSumBytes": null,
+        "javaMaxObservedPrivateBytesSum": null,
+        "javaObservedCpuSeconds": null,
+        "providerMaxObservedMemoryBytes": null,
+        "providerMaxObservedCpuPercent": null
+      }
+    },
+    {
+      "kind": "timing",
+      "trial": 2,
+      "mode": "adapted",
+      "elapsedMillis": 22842,
+      "tests": 2,
+      "complete": true,
+      "imageId": "sha256:c812c7125e75624fd1a829072f8b18771c616c7193993964471e62e042742a3a",
+      "summarySha256": "a304645b5318925c235d62b39a93ad527720d8131902b0836bca9003c84372ec",
+      "xmlSha256": "6cb20f6b4cdf7c49031cfdebe0f6fb6c3df79740de11d479a5c8f3a256330ec2",
+      "containerIds": [
+        "989d85b4a28569580883bd2a13f7bdd9c347b0983c0b9bb13db8736cff467c9d"
+      ],
+      "anonymousVolumesVerified": 1,
+      "measurement": "timing",
+      "resourceObservations": {
+        "javaMaxObservedWorkingSetSumBytes": null,
+        "javaMaxObservedPrivateBytesSum": null,
+        "javaObservedCpuSeconds": null,
+        "providerMaxObservedMemoryBytes": null,
+        "providerMaxObservedCpuPercent": null
+      }
+    },
+    {
+      "kind": "timing",
+      "trial": 3,
+      "mode": "original",
+      "elapsedMillis": 21011,
+      "tests": 2,
+      "complete": true,
+      "imageId": "sha256:c812c7125e75624fd1a829072f8b18771c616c7193993964471e62e042742a3a",
+      "summarySha256": "fc674708550a9b2d141b85b3807b46019da0e37dee1bb8d7977a531eb6e32cd4",
+      "xmlSha256": "2c5f10b78040e33c55609f544be8b70aef50cc991adf116dfc02c29f7379495e",
+      "containerIds": [
+        "cc03592adea071bb817ce2a0961efa31ee493064cd7dfd65d9b2ce74d78a2b26"
+      ],
+      "anonymousVolumesVerified": 1,
+      "measurement": "timing",
+      "resourceObservations": {
+        "javaMaxObservedWorkingSetSumBytes": null,
+        "javaMaxObservedPrivateBytesSum": null,
+        "javaObservedCpuSeconds": null,
+        "providerMaxObservedMemoryBytes": null,
+        "providerMaxObservedCpuPercent": null
+      }
+    },
+    {
+      "kind": "timing",
+      "trial": 3,
+      "mode": "adapted",
+      "elapsedMillis": 23365,
+      "tests": 2,
+      "complete": true,
+      "imageId": "sha256:c812c7125e75624fd1a829072f8b18771c616c7193993964471e62e042742a3a",
+      "summarySha256": "9409c69ed99619dd327847c76350b1892daedceb2ecc70fdd9babc6ad52dab0f",
+      "xmlSha256": "dc1d0df123defc703d5fc381bbfc2764f68b31b2e06a7a2d2ba33fc389cac0b1",
+      "containerIds": [
+        "c9afc4a2d095dd9a1374324e98605c6d2339f9a631112764b7e38593414f4811"
+      ],
+      "anonymousVolumesVerified": 1,
+      "measurement": "timing",
+      "resourceObservations": {
+        "javaMaxObservedWorkingSetSumBytes": null,
+        "javaMaxObservedPrivateBytesSum": null,
+        "javaObservedCpuSeconds": null,
+        "providerMaxObservedMemoryBytes": null,
+        "providerMaxObservedCpuPercent": null
+      }
+    },
+    {
+      "kind": "profile",
+      "trial": 1,
+      "mode": "original",
+      "elapsedMillis": 20934,
+      "tests": 2,
+      "complete": true,
+      "imageId": "sha256:c812c7125e75624fd1a829072f8b18771c616c7193993964471e62e042742a3a",
+      "summarySha256": "bc9a48b9c427b0b17938540e75cfb8a486cd777396008e843d88f32a1fe9bb24",
+      "xmlSha256": "6d378e57f911e097c06ee230311e985c8bf50fff35c255acf1eb3f2380857532",
+      "containerIds": [
+        "b02e3ac289376acd26122b218c974e55b0aa62ddfc304951f47ab5d503aa74e4"
+      ],
+      "anonymousVolumesVerified": 1,
+      "measurement": "profile",
+      "resourceObservations": {
+        "javaMaxObservedWorkingSetSumBytes": 787398656,
+        "javaMaxObservedPrivateBytesSum": 713756672,
+        "javaObservedCpuSeconds": 43.89,
+        "providerMaxObservedMemoryBytes": 43337646,
+        "providerMaxObservedCpuPercent": 97.29
+      }
+    },
+    {
+      "kind": "profile",
+      "trial": 1,
+      "mode": "adapted",
+      "elapsedMillis": 23600,
+      "tests": 2,
+      "complete": true,
+      "imageId": "sha256:c812c7125e75624fd1a829072f8b18771c616c7193993964471e62e042742a3a",
+      "summarySha256": "a1c370f1f5a593c4445158878809d2bb72c1beb4592702b7d0ef6eeb851d116a",
+      "xmlSha256": "e2fcf82a7baed502e34a6c21b242bcb106f8cb8f893f1c539d21d44a14f373ba",
+      "containerIds": [
+        "6e10e5744de5004264e9d0de28d911b24e52641a8b1bed3936e10254f0aaf23a"
+      ],
+      "anonymousVolumesVerified": 1,
+      "measurement": "profile",
+      "resourceObservations": {
+        "javaMaxObservedWorkingSetSumBytes": 859611136,
+        "javaMaxObservedPrivateBytesSum": 785952768,
+        "javaObservedCpuSeconds": 51.589999999999996,
+        "providerMaxObservedMemoryBytes": 66123203,
+        "providerMaxObservedCpuPercent": 99.13
+      }
+    }
+  ],
+  "limits": [
+    "One selected upstream class; no multi-class parallel application claim",
+    "Identical PostgreSQL image, original two business methods and clean build policy; dependency caches warmed before timing",
+    "Timing retains minimal ownership observation; CPU/RAM profiling is separate",
+    "Original private-server superuser and adapted restricted database role differ; no privilege-policy equivalence claim",
+    "Three paired randomized repetitions are bounded experimental observations, not a universal adoption speedup",
+    "The PostgreSQL image used on this separate comparison host was identity-checked; no Trivy scan of this additional image ID was retained",
+    "CPU is last observed Java descendant CPU; working-set sums may double-count pages; separate provider maxima are not a total peak"
+  ],
+  "resultSha256": "87c182c3ba2e9fd15e3de2278d27cbeed085d49f5348bf16d74c37992b54fc02",
+  "csvSha256": "4d4053b559af2d188fe6a5100e380db8306d63117c43ae0855684c1385b42f43"
+}

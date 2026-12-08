@@ -21,5 +21,15 @@
     "skipped": 0,
     "passed": true
   },
-  "correctedLiveWorkflow": "PENDING"
+  "correctedLiveWorkflow": {
+    "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48050039127",
+    "qualificationCommit": "8530159a603911cd74219e8faeee85b6d41f76ca",
+    "conclusion": "success",
+    "timingRuns": 6,
+    "profileRuns": 2,
+    "warmupRuns": 2,
+    "actualJUnitCases": 20,
+    "exactOwnedCleanup": true,
+    "limits": "Retains the first failed run; no claim that its cleanup became verified"
+  }
 }

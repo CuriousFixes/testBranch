@@ -5,7 +5,7 @@ on:
       version:
         description: New, unpublished and unambiguous preview version
         required: true
-        default: '0.1.0-preview.4'
+        default: '0.1.0-preview.5'
 permissions:
   contents: read
 jobs:

@@ -1,0 +1,61 @@
+{
+  "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+  "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48028119481",
+  "conclusion": "success",
+  "rootReactor": {
+    "root_reactor": {
+      "surefire": {
+        "tests": 78,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 16
+      },
+      "failsafe": {
+        "tests": 102,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 34
+      }
+    },
+    "invalid_reports": [],
+    "duplicate_suites": [],
+    "unexpected_suites": [],
+    "missing_modules": [],
+    "stale_reports": [],
+    "missing_report_kinds": [],
+    "missing_suites": [],
+    "note": "Invoker consumer failures/crashes are separate expected qualification scenarios."
+  },
+  "reactorDuration": "11:53 min",
+  "invoker": {
+    "passed": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "separateFromJUnit": true
+  },
+  "independentReferenceConsumer": {
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "mavenDuration": "1:17 min"
+  },
+  "verifyLogSha256": "bd6047ae4b40cb33b5558b81349b34499f9786a1774dac06b87f1a5ac1917370",
+  "referenceLogSha256": "228936ee7e65d3e2a5e235106260b171d4ab4ec0ac07f5798a09abb2544cdaf6",
+  "completedBundleConsumer": {
+    "actual_forks_per_phase": 2,
+    "distinct_evidenced_workers": 8,
+    "executable_jar_smoke_test": "passed",
+    "independent_application": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 9
+    },
+    "session_cleanup": "verified",
+    "testPopulation": "Internal independent Maven consumer; not upstream Petclinic"
+  }
+}

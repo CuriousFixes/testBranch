@@ -1,0 +1,486 @@
+{
+  "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+  "version": "0.1.0-preview.4",
+  "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48047739670",
+  "conclusion": "success",
+  "runs": [
+    {
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+      "version": "0.1.0-preview.4",
+      "forks": 8,
+      "attempt": 1,
+      "status": "PASSED",
+      "junit": {
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "actualForksPerPhase": 8,
+      "evidencedWorkers": 16,
+      "hostFreeBytes": 15722024960,
+      "requiredHostBytes": 5167382528,
+      "exactContainersAbsent": true,
+      "exactVolumesAbsent": true,
+      "artifactsUnchanged": true,
+      "observedWallSeconds": 136.17996909,
+      "typedPhaseEventCount": 1473,
+      "acquisitionTraceCount": 17,
+      "resultSha256": "29d2ae27baeca85c62510567f750518bc1d47b2c967ddb6fc086dd02617415e3",
+      "xmlFiles": 17,
+      "containerCount": 19,
+      "anonymousVolumeCount": 21,
+      "phases": {
+        "CLIENT_ACQUIRE": {
+          "events": 17,
+          "medianMillis": 2940.953807,
+          "minimumMillis": 843.589605,
+          "maximumMillis": 9466.012322
+        },
+        "CLIENT_INSPECT": {
+          "events": 16,
+          "medianMillis": 33.706072500000005,
+          "minimumMillis": 2.939656,
+          "maximumMillis": 589.308575
+        },
+        "CLIENT_RELEASE": {
+          "events": 17,
+          "medianMillis": 1512.550834,
+          "minimumMillis": 482.991554,
+          "maximumMillis": 3082.734884
+        },
+        "POSTGRES_DATABASE_CLONE": {
+          "events": 17,
+          "medianMillis": 86.251896,
+          "minimumMillis": 38.460259,
+          "maximumMillis": 140.277714
+        },
+        "POSTGRES_HIKARI_INIT": {
+          "events": 17,
+          "medianMillis": 53.139745,
+          "minimumMillis": 9.775331,
+          "maximumMillis": 145.496631
+        },
+        "POSTGRES_INCARNATION_INSPECT": {
+          "events": 670,
+          "medianMillis": 8.6916325,
+          "minimumMillis": 0.785974,
+          "maximumMillis": 3527.807758
+        },
+        "POSTGRES_JDBC_CONNECT": {
+          "events": 124,
+          "medianMillis": 26.180115,
+          "minimumMillis": 6.702938,
+          "maximumMillis": 357.625326
+        },
+        "POSTGRES_SERVER_IDENTITY": {
+          "events": 124,
+          "medianMillis": 1.0977990000000002,
+          "minimumMillis": 0.504539,
+          "maximumMillis": 10.853996
+        },
+        "POSTGRES_SOCKET_CONNECT": {
+          "events": 335,
+          "medianMillis": 22.78995,
+          "minimumMillis": 2.262087,
+          "maximumMillis": 3555.269027
+        },
+        "SERVER_ACQUIRE": {
+          "events": 17,
+          "medianMillis": 2648.57559,
+          "minimumMillis": 836.333042,
+          "maximumMillis": 8931.172853
+        },
+        "SERVER_KAFKA": {
+          "events": 17,
+          "medianMillis": 156.362634,
+          "minimumMillis": 104.280537,
+          "maximumMillis": 322.022688
+        },
+        "SERVER_MANIFEST": {
+          "events": 17,
+          "medianMillis": 1.35455,
+          "minimumMillis": 1.000478,
+          "maximumMillis": 2.244584
+        },
+        "SERVER_POSTGRES": {
+          "events": 17,
+          "medianMillis": 347.79976,
+          "minimumMillis": 133.466459,
+          "maximumMillis": 653.32808
+        },
+        "SERVER_QUEUE": {
+          "events": 17,
+          "medianMillis": 1820.283893,
+          "minimumMillis": 0.001302,
+          "maximumMillis": 7638.552386
+        },
+        "SERVER_QUEUE_ARRIVAL": {
+          "events": 17,
+          "medianMillis": 0.002704,
+          "minimumMillis": 0.001352,
+          "maximumMillis": 0.008142
+        },
+        "SERVER_REDIS": {
+          "events": 17,
+          "medianMillis": 498.621596,
+          "minimumMillis": 423.714586,
+          "maximumMillis": 990.564873
+        },
+        "SERVER_RESPONSE": {
+          "events": 17,
+          "medianMillis": 3.36659,
+          "minimumMillis": 0.408676,
+          "maximumMillis": 29.170186
+        }
+      },
+      "pairedClientServerAcquisitions": 17,
+      "typedExports": [
+        {
+          "file": "typed-phase-exports/owner.json",
+          "sha256": "8492c62af3d32cf1df2762851cdaa0131c5195d53eba2687e6fc29fbfe8d4836",
+          "events": 892,
+          "recordingSha256": "2b16f43503705a125eac622966f33d53c52b1a3e6796a0b557717b5b14c73645"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-4143-id-1-2026_12_08_11_15_50.json",
+          "sha256": "12b6842c94203412494170ac2f44fa6d65b8c02f966b4d9eef165bd07ce8b132",
+          "events": 36,
+          "recordingSha256": "212641e250006ccafc1c3a30c139f6c4f6a6ca0749d9160f71bd57573b6597f4"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-4146-id-1-2026_12_08_11_15_49.json",
+          "sha256": "a80cd04541c58f60319839c48558ecf3e4b167ea24686d57a108bb0d29f3782b",
+          "events": 36,
+          "recordingSha256": "e8ad1c2a065a935b56ce2733fb8eeccb5911e621e506797caaace95c49a10ccf"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-4147-id-1-2026_12_08_11_15_49.json",
+          "sha256": "9a24fdd83d887113a7d5c74d9735767466241d15a1e09afbdda829442241072d",
+          "events": 36,
+          "recordingSha256": "419147fcfde742833e78631a6d11666647c79e5ac1e615a79d8763eeca400291"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-4150-id-1-2026_12_08_11_15_48.json",
+          "sha256": "9392ca27c90685f47e7710a375a1a3d43e4cf54800d5d94f0764bc69cd25ee9f",
+          "events": 36,
+          "recordingSha256": "d0def03b1c31f96e2c6669c677c9b2feb09456c23513b1909e5f7044e05a707b"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-4158-id-1-2026_12_08_11_15_51.json",
+          "sha256": "2024249b84a291a3174825a2d7533150fa6dad701ae4345f656ce353ba4ea124",
+          "events": 36,
+          "recordingSha256": "a50d0d8bccff50563af8d5474f38a930d4310ccf858a75d9fc4128d7cd062bb4"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-4164-id-1-2026_12_08_11_15_49.json",
+          "sha256": "cdbc5d932a75c0ab77ef0de9694fe5415d079237997ad0a9e39944a2a6e3295b",
+          "events": 36,
+          "recordingSha256": "cdf6d5d2cbb1e4c0bc0604c1af844b28ffcfeb56cd75dfe895def472c0c7da0c"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-4166-id-1-2026_12_08_11_15_50.json",
+          "sha256": "aebfc8f5c3bdc9b7462bd2269aaa71c040843bd677795bd3bcbf198f38e90b9c",
+          "events": 36,
+          "recordingSha256": "6c79800e37b402af1f585c75fb6a8cf3016ee0f6d1ec5bb29b7eb28a9a346cd0"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-4171-id-1-2026_12_08_11_15_50.json",
+          "sha256": "9df06518fc6f193102c84ccc68b58df5a0e13809a2b1af78dc092f577fa052af",
+          "events": 36,
+          "recordingSha256": "fe3885ca8980c814ccf03fa4d83ad8b96eb98ed6ef3fabc69dbcb0b91046d3fc"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-7321-id-1-2026_12_08_11_16_43.json",
+          "sha256": "04f7a29e7e28d738e1a3b2c9d5afee8a8289eb9d8dc517b6587104734c353b3c",
+          "events": 36,
+          "recordingSha256": "9c63fac10d3d1fd091561c48bf94e361e9b0da5c578c1d957d492123be05191c"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-7323-id-1-2026_12_08_11_16_45.json",
+          "sha256": "3e29fbb861a35935cd1cc5b1476a184370dcb56628f199dda9b03ccd466b5dbb",
+          "events": 41,
+          "recordingSha256": "ecb16722d52e9b6599b28c58d91c17de1c49008fb8936f537021c0ebcd90180a"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-7326-id-1-2026_12_08_11_16_43.json",
+          "sha256": "188639c92fd6f098c6d8658583dd167c7cd360695bda41b3d8b1acc368d26334",
+          "events": 36,
+          "recordingSha256": "cd712e22780fa341bb1c7eff839c008abe9026ee16adda3605465be0168e8c16"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-7329-id-1-2026_12_08_11_16_44.json",
+          "sha256": "530d6580001b4cfcae6cfbed4f7c475fb9e6da4741d4ec12eaa841605b227a88",
+          "events": 36,
+          "recordingSha256": "0eac7474e777325d3c709d1b9bd483cc39e1507369a93f5157fac48c83260690"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-7337-id-1-2026_12_08_11_16_44.json",
+          "sha256": "5febc93f31c133ec35128f73b95e447843aa3defbcb80f36d9bc504630995900",
+          "events": 36,
+          "recordingSha256": "2e22e1130a463622ece01967693292df7b804f346d357f65c902df24886f1b42"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-7339-id-1-2026_12_08_11_16_42.json",
+          "sha256": "07c25f3f3b8a7265f46eb1da8f326f6605ee489e1ebc2e5b3bcc355909b825a2",
+          "events": 36,
+          "recordingSha256": "c882f120a89decf4da29777c0e30158ac3ed78b6ba278e0074cfdc30dddd6ec8"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-7342-id-1-2026_12_08_11_16_43.json",
+          "sha256": "0e35c2fb1db3504b89d5d50cf48741118d30f3d37cf4047cccf30f6c89b2405b",
+          "events": 36,
+          "recordingSha256": "951ff86d9b623ca3dc676b265235e9041e25798949a8e1eae341a916c5f13aa4"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-7350-id-1-2026_12_08_11_16_44.json",
+          "sha256": "b518ab19d7fc6bef2463ed9219ed5e2867d893485d40e9685bac42294f63ba46",
+          "events": 36,
+          "recordingSha256": "1b8a947044c5e56bc36e580d94e03ba810c3dd1353eacd507d78b78ee3ed42f4"
+        }
+      ]
+    },
+    {
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+      "version": "0.1.0-preview.4",
+      "forks": 8,
+      "attempt": 2,
+      "status": "PASSED",
+      "junit": {
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "actualForksPerPhase": 8,
+      "evidencedWorkers": 16,
+      "hostFreeBytes": 15506886656,
+      "requiredHostBytes": 5167382528,
+      "exactContainersAbsent": true,
+      "exactVolumesAbsent": true,
+      "artifactsUnchanged": true,
+      "observedWallSeconds": 110.87294614300004,
+      "typedPhaseEventCount": 1473,
+      "acquisitionTraceCount": 17,
+      "resultSha256": "acd02b31b5c1a675386e99f03ac9541a9c6b50ee3778edf5e678215a18ebb579",
+      "xmlFiles": 17,
+      "containerCount": 19,
+      "anonymousVolumeCount": 21,
+      "phases": {
+        "CLIENT_ACQUIRE": {
+          "events": 17,
+          "medianMillis": 3364.470206,
+          "minimumMillis": 848.596091,
+          "maximumMillis": 8925.168077
+        },
+        "CLIENT_INSPECT": {
+          "events": 16,
+          "medianMillis": 34.5820395,
+          "minimumMillis": 3.136334,
+          "maximumMillis": 593.644146
+        },
+        "CLIENT_RELEASE": {
+          "events": 17,
+          "medianMillis": 1366.494169,
+          "minimumMillis": 421.96525,
+          "maximumMillis": 2989.494165
+        },
+        "POSTGRES_DATABASE_CLONE": {
+          "events": 17,
+          "medianMillis": 65.018669,
+          "minimumMillis": 47.25533,
+          "maximumMillis": 107.790124
+        },
+        "POSTGRES_HIKARI_INIT": {
+          "events": 17,
+          "medianMillis": 35.890012,
+          "minimumMillis": 12.506276,
+          "maximumMillis": 136.45392
+        },
+        "POSTGRES_INCARNATION_INSPECT": {
+          "events": 670,
+          "medianMillis": 7.388709,
+          "minimumMillis": 0.795078,
+          "maximumMillis": 3267.875755
+        },
+        "POSTGRES_JDBC_CONNECT": {
+          "events": 124,
+          "medianMillis": 24.812475499999998,
+          "minimumMillis": 5.893922,
+          "maximumMillis": 129.164639
+        },
+        "POSTGRES_SERVER_IDENTITY": {
+          "events": 124,
+          "medianMillis": 0.9416534999999999,
+          "minimumMillis": 0.427584,
+          "maximumMillis": 6.984093
+        },
+        "POSTGRES_SOCKET_CONNECT": {
+          "events": 335,
+          "medianMillis": 20.041644,
+          "minimumMillis": 2.020974,
+          "maximumMillis": 3292.702507
+        },
+        "SERVER_ACQUIRE": {
+          "events": 17,
+          "medianMillis": 3175.652093,
+          "minimumMillis": 843.547894,
+          "maximumMillis": 8642.741662
+        },
+        "SERVER_KAFKA": {
+          "events": 17,
+          "medianMillis": 165.866969,
+          "minimumMillis": 100.19944,
+          "maximumMillis": 224.002361
+        },
+        "SERVER_MANIFEST": {
+          "events": 17,
+          "medianMillis": 1.437124,
+          "minimumMillis": 1.097183,
+          "maximumMillis": 7.028866
+        },
+        "SERVER_POSTGRES": {
+          "events": 17,
+          "medianMillis": 333.394289,
+          "minimumMillis": 160.610719,
+          "maximumMillis": 564.031629
+        },
+        "SERVER_QUEUE": {
+          "events": 17,
+          "medianMillis": 2365.022842,
+          "minimumMillis": 0.000701,
+          "maximumMillis": 7525.814912
+        },
+        "SERVER_QUEUE_ARRIVAL": {
+          "events": 17,
+          "medianMillis": 0.001562,
+          "minimumMillis": 0.000461,
+          "maximumMillis": 0.003375
+        },
+        "SERVER_REDIS": {
+          "events": 17,
+          "medianMillis": 506.724048,
+          "minimumMillis": 426.517005,
+          "maximumMillis": 969.462577
+        },
+        "SERVER_RESPONSE": {
+          "events": 17,
+          "medianMillis": 4.106174,
+          "minimumMillis": 0.396367,
+          "maximumMillis": 19.850246
+        }
+      },
+      "pairedClientServerAcquisitions": 17,
+      "typedExports": [
+        {
+          "file": "typed-phase-exports/owner.json",
+          "sha256": "0914a22418c4217898754b95a859c1dc3214413a5388059cb9136252b5856bfd",
+          "events": 892,
+          "recordingSha256": "e0292b7da9fba3c8971a8ea8b86c8900f5eb90de755701f49f504c3f0dd345ba"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-12935-id-1-2026_12_08_11_17_54.json",
+          "sha256": "19bff2dc78e2959396f93ddeefa0f8dd9395c203009ee83ec2c14b25e17f5ca9",
+          "events": 36,
+          "recordingSha256": "c2e278383b90d5c21a14a7385497568465133c83d4913519f1e392229619302b"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-12938-id-1-2026_12_08_11_17_53.json",
+          "sha256": "d6d26035fb86b56e7d32632f60d1d41e5b325d7d685c5e36710c4ebb68c17bad",
+          "events": 36,
+          "recordingSha256": "875299e9280a16a4b1d1698d4a4123f3095aaf26c87c1840241f9317c02ca177"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-12940-id-1-2026_12_08_11_17_53.json",
+          "sha256": "694a8b233244df6760e01700ae5b28499904858a7dd5c8f90d51a7cbcecd04d4",
+          "events": 36,
+          "recordingSha256": "e56cff0cc1fde06f4b3d733b4e86d39d8fc4d3d6aa0f13fa70bcea40e8973bc7"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-12941-id-1-2026_12_08_11_17_53.json",
+          "sha256": "558a7ae2d9fa12e92d2a3dca4e4773dfd07a50a3e926205ab98acd966fd339ce",
+          "events": 36,
+          "recordingSha256": "f73cd5dbddab5c72ef1161c46ad837d2d37be17b4779918b5ba87ed6d7bdbd8f"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-12944-id-1-2026_12_08_11_17_53.json",
+          "sha256": "ef2c97d43dfc74e313a399e2cb5603a4f03b9588ddcc2f2a4b210afcca2b5005",
+          "events": 36,
+          "recordingSha256": "b7455c5553e62076058d47ca74d5a5453ea8a91b9c1719f85eb1b3cd82bc102b"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-12945-id-1-2026_12_08_11_17_52.json",
+          "sha256": "755c9a247be1fa0bb0fb393e3f3e530bfb3ae32321d8b459a5b44c7523cef85b",
+          "events": 36,
+          "recordingSha256": "ba2dc1b63961e117a56ce228ebbd26148228a66df00e65e1d3d494f0596d3903"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-12949-id-1-2026_12_08_11_17_54.json",
+          "sha256": "616f5639d4e8f6302934ac9dd474d9f627335d3965857869d9125cf5e7a7639e",
+          "events": 36,
+          "recordingSha256": "f2b681d4393756d9011bcda8b0394f4cbdd98d595946fae2c4cad3928c4d4e1e"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-12963-id-1-2026_12_08_11_17_54.json",
+          "sha256": "f46a7ef292bfbb11a5d2068af574e7dbc6489d70b8ca56fc3576d31599028528",
+          "events": 36,
+          "recordingSha256": "251164595a503a771094a0e490e53712550a3a787e6ad7c5192a3584fe0e6582"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-16118-id-1-2026_12_08_11_18_45.json",
+          "sha256": "d6090825f88d61539c31438388dc958b6631e3ca13c7c3b63b672ea05923875c",
+          "events": 36,
+          "recordingSha256": "c1df78ee1408f0e837725b3884bf0b3809c58013aba97909403ddf92e5223441"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-16122-id-1-2026_12_08_11_18_45.json",
+          "sha256": "d9d4404f9e0c9a33bd8ce5c40121d5da12b90731f21e78b30480b7e6947a400d",
+          "events": 36,
+          "recordingSha256": "f0f571d6af7b86cdff235005ca2b7e10881d5da8fdc5e9829627b087a5f20770"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-16123-id-1-2026_12_08_11_18_45.json",
+          "sha256": "2e0b373ff70fc5c59764689d03dde43982c92c2ad18aeda87caa3d6fb1569314",
+          "events": 36,
+          "recordingSha256": "c95cf554f666eed6e03fc0e7c917d5db70593914dd55d8315724bbb9e9b7c1ef"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-16124-id-1-2026_12_08_11_18_45.json",
+          "sha256": "7af3ef28ed108bd2e5965df5207befa7d560bdef9f0cf5b25d2779d120002d9c",
+          "events": 36,
+          "recordingSha256": "c7cc35bed69c1ed7ae35bccfa820d0723794c6aa78ab5593fee731b745a6fc40"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-16127-id-1-2026_12_08_11_18_44.json",
+          "sha256": "b3aa2267f3aa444b164df239594053ea7fd94dcd067b4de3732f6444e95e7e3e",
+          "events": 36,
+          "recordingSha256": "84255fdd9adc8eee1d0c640d3bbb6d2762f7c247e955048aad96f16cf3a3c476"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-16129-id-1-2026_12_08_11_18_44.json",
+          "sha256": "8ad283b6d026f4598207421b666934cc94a56a0fc61b536754f2c9fe33d9b308",
+          "events": 36,
+          "recordingSha256": "672d0d3b478d99c94ba8c45665636cff7d3e14c37052068f276917154cf5d00c"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-16132-id-1-2026_12_08_11_18_46.json",
+          "sha256": "1721ef7628a1188ade9f5797e23bae224c5609f757239f713ef190536c0876d6",
+          "events": 36,
+          "recordingSha256": "4bfe42578626e378568676d56d4f844b93346e2994ea2078a4769c837f6b078d"
+        },
+        {
+          "file": "typed-phase-exports/forks/hotspot-pid-16134-id-1-2026_12_08_11_18_46.json",
+          "sha256": "71f81de333631eb9401d33536ce5068dafc7ce3914a4d6e51e1ba7a97d7c7c4d",
+          "events": 41,
+          "recordingSha256": "1275725bfad9470475dde543a335d7c1294cf15d70e26910cb04576250b393a8"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "These are instrumented functional runs, excluded from comparative timing data",
+    "Opaque phase trace IDs are instrumentation identities, not application request IDs",
+    "Durations are JFR monotonic; epoch values are timestamps only",
+    "Provider setup events have their own trace identities; not every event is part of a client acquisition trace"
+  ]
+}

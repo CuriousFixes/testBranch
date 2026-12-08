@@ -68,5 +68,16 @@
     "maxStorageBytes": 14155776,
     "maxReportBytes": 147456
   },
-  "afterContainerResult": "PENDING Linux CI; Windows blocked by preserved capacity guard"
+  "afterContainerResult": {
+    "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+    "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48028119481",
+    "suite": "io.curiousfixes.testbranch.redis.RedisDiagnosticBlockingIT",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "reportSha256": "3c51cea6eb6ad35a46efa58ca75e1d786722ed97b530df08c4e4c59c1953a5c9",
+    "status": "PASSED",
+    "windowsLimitation": "The separate atomic diagnostic-index replacement failure remains unresolved"
+  }
 }

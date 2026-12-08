@@ -12,7 +12,7 @@ Clone the named repository into a separate local directory, checkout that exact
 revision, then run:
 
 ```powershell
-python -I scripts/prepare-adoption.py petclinic C:/path/to/clean/petclinic --library-version 0.1.0-preview.3
+python -I scripts/prepare-adoption.py petclinic C:/path/to/clean/petclinic --library-version 0.1.0-preview.4
 ```
 
 Substitute `jhipster` or `kafka-microservices` and its checkout as needed.
@@ -27,8 +27,11 @@ candidate bundle. Copy only its 33 intended own artifact files into a fresh loca
 Maven repository and use that repository for every upstream Maven invocation.
 Resolve third-party dependencies through a cache excluding `io/curiousfixes` or
 normal remote resolution. Keep original/adapted checkouts and their repositories
-separate. Current final-artifact results remain pending; the internal Spring
-fixture is not upstream Petclinic.
+separate. The completed preview.4 at source `47865514c2b0aa90afae3b57dd8ce8881ff72018`
+passed all six original/adapted selections: Petclinic 2/3, JHipster 17/18 and
+payment 3/4 tests, with exact owned cleanup. Each adaptation adds one peer check.
+[Fresh results](../../docs/evidence/preview-4-qualification.json) pin the exact
+installed bytes. The internal Spring fixture is not upstream Petclinic.
 
 Use Java 21, Maven 3.9.16, Linux Docker, and the Docker variables from AGENTS.md.
 The Windows upstream Petclinic wrapper failed with a spaced user-home path;

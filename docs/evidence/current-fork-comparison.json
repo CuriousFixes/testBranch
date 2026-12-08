@@ -2623,11 +2623,13 @@
     "Owner trial total includes provision, actual Maven workers and cleanup; Maven reported build time excludes launcher bootstrap",
     "Owner/test-worker CPU excludes the controlling Maven JVM; it is not total Java CPU",
     "Direct JDBC connection timing includes any socket incarnation checks; it is not an isolated network-only measurement",
+    "Each worker runs a complete per-worker workload, so total work grows with worker count; this is not fixed-suite strong scaling",
     "Independent configurations used different runner VMs; avoid causal scaling claims across configurations",
     "Profile rows remain separate; Docker values are sampled provider maxima, not total CI memory",
     "Original endpoint transport was owner-private plaintext; later encrypted-transport verification is a separate campaign"
   ],
   "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48031159853",
   "workflowConclusion": "failure",
-  "eightWorkerDisposition": "All three sizes stopped at the retained headroom guard before warmup; no eight-worker measurements. Exact free bytes at that later guard were not recorded by the initial harness."
+  "eightWorkerDisposition": "All three sizes stopped at the retained headroom guard before warmup; no eight-worker measurements. Exact free bytes at that later guard were not recorded by the initial harness.",
+  "summaryWorkflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48050044624"
 }

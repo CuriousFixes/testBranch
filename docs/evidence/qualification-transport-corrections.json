@@ -28,7 +28,24 @@
       "rootJUnitTests": 0
     },
     "retainedCompileFailure": "encrypted-fork-source-compile: lambda parameter shadowed a method-local key; compiler exit1, not a successful test",
-    "mavenAndCodeQlAfter": "PENDING"
+    "mavenAndCodeQlAfter": {
+      "qualificationCommit": "4b0ade83e2b88a0ea2309b8e79002cc9e8c2b714",
+      "transportWorkflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48037695472",
+      "securityWorkflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48037672779",
+      "conclusion": "success",
+      "envelopeContractJUnitTestsPerInvocation": 3,
+      "nestedMavenInvocations": 16,
+      "nestedWorkloadJUnitCases": 32,
+      "measuredRows": 12,
+      "pooledWithOriginalCampaign": false,
+      "codeql": {
+        "reportSha256": "dec335ea905351be7bcedb8694fa056f607ee50b0c3cf52bfa60a7d236f0f6ee",
+        "tool": "CodeQL",
+        "runs": 1,
+        "findings": 0,
+        "executionSuccessful": true
+      }
+    }
   },
   "pinnedSidecarVersion": {
     "beforeToolingCommit": "2a0e6287efb0d51b5a2195e016aaba4096dfb293",
@@ -63,7 +80,20 @@
       "skipped": 0,
       "passed": true
     },
-    "liveCorrectedWorkflow": "PENDING",
+    "liveCorrectedWorkflow": {
+      "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48037702617",
+      "conclusion": "success",
+      "containerId": "f06a66a49b6ea08150df364b908df472ad65c2d36a7a093bf52dff8e9f90b0e8",
+      "imageId": "sha256:e784b7b4cbd15bd07cfd723b214d16d2b4b21b9932628401758296eadc436f86",
+      "healthyVersion": "git",
+      "responseSha256": "291e44b96445e4b15144d8c05a045e5c91808bd2ad77c7b29455392dd2d9db90",
+      "responseBytes": 19,
+      "healthyObservedAt": "2026-12-08T10:18:11.711973+00:00",
+      "controlledFailureType": "URLError",
+      "controlledFailureObservedAt": "2026-12-08T10:18:11.876737+00:00",
+      "exactContainerAbsent": true,
+      "ownershipReportSha256": "cf9141444f0cb3595d7383a77dd98551ae406aab86d7445aab13f31928b169ef"
+    },
     "historicalControlRefusal": "Unresolved; this qualification-validator failure does not explain the historical incident"
   }
 }

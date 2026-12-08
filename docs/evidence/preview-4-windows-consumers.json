@@ -1,0 +1,80 @@
+{
+  "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+  "version": "0.1.0-preview.4",
+  "bundleSha256": "c2fb1b2c4b9136f458f07b5545ad8917e0eebff4da2b8f42803559f9ca6ac31f",
+  "successfulConfigurations": [
+    {
+      "localEvidence": ".audit/recovery-2026-12-07/windows-preview4-consumer1-attempt1/probe-forks1-attempt1",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+      "version": "0.1.0-preview.4",
+      "forks": 1,
+      "attempt": 1,
+      "status": "PASSED",
+      "junit": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "actualForksPerPhase": 1,
+      "evidencedWorkers": 8,
+      "hostFreeBytes": 2431533056,
+      "requiredHostBytes": 1744830464,
+      "exactContainersAbsent": true,
+      "exactVolumesAbsent": true,
+      "artifactsUnchanged": true,
+      "observedWallSeconds": 100.85899999999674,
+      "resultSha256": "48018620e72d8d95570af5d57c4ee198aca758d9289613a15f17f386e404c51e",
+      "xmlFiles": 9,
+      "containerCount": 11,
+      "anonymousVolumeCount": 13
+    },
+    {
+      "localEvidence": ".audit/recovery-2026-12-07/windows-preview4-consumer2-attempt2/probe-forks2-attempt1",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+      "version": "0.1.0-preview.4",
+      "forks": 2,
+      "attempt": 1,
+      "status": "PASSED",
+      "junit": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "actualForksPerPhase": 2,
+      "evidencedWorkers": 8,
+      "hostFreeBytes": 2154713088,
+      "requiredHostBytes": 2147483648,
+      "exactContainersAbsent": true,
+      "exactVolumesAbsent": true,
+      "artifactsUnchanged": true,
+      "observedWallSeconds": 90.21900000001187,
+      "resultSha256": "570453fbc6f53a19b721626725e2c798c571e8f12081cd31d16ceb4f57831553",
+      "xmlFiles": 9,
+      "containerCount": 11,
+      "anonymousVolumeCount": 13
+    }
+  ],
+  "initialTwoForkBlocked": {
+    "status": "BLOCKED_HEADROOM",
+    "hostFreeBytes": 2141827072,
+    "requiredHostBytes": 2147483648
+  },
+  "fourForkAdmission": {
+    "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+    "version": "0.1.0-preview.4",
+    "forks": 4,
+    "observedAt": "2026-12-08T10:59:10.219203+00:00",
+    "hostFreeBytes": 1682841600,
+    "requiredHostBytes": 2952790016,
+    "actualJUnitTests": 0,
+    "processLaunched": false,
+    "status": "BLOCKED_HEADROOM"
+  },
+  "limits": [
+    "One final-artifact successful run each at one and two forks; not repeated four-fork qualification",
+    "Earlier Snapshot provider-specific tests are separate from versioned artifact consumption",
+    "The Windows atomic diagnostic index replacement incident remains unresolved"
+  ]
+}

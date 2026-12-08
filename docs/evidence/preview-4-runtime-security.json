@@ -1,0 +1,161 @@
+{
+  "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+  "version": "0.1.0-preview.4",
+  "bundleSha256": "c2fb1b2c4b9136f458f07b5545ad8917e0eebff4da2b8f42803559f9ca6ac31f",
+  "runs": [
+    {
+      "platform": "Linux",
+      "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48037702617",
+      "images": [
+        {
+          "provider": "postgres",
+          "scope": "Exact image observed in the completed versioned consumer",
+          "reportSha256": "3030205eb3b55f4633df363a2542ea7576af37bf45c492118f32b3338f45622b",
+          "dockerfileSha256": "a45303d1e954f88587a2b3170613a02d0f31854343aa2d86057332563c1b61b5",
+          "image_id": "sha256:1380b855dc4d4c0a2898c9ee3788503cbc6dedbe33e861d6253868c0ca41081d",
+          "created_at": "2026-12-08T10:18:19.157951242Z",
+          "findings": 0,
+          "scannerVersion": "0.77.0",
+          "scanTargets": 1
+        },
+        {
+          "provider": "kafka",
+          "scope": "Exact image observed in the completed versioned consumer",
+          "reportSha256": "e96024a3b0a24fbc30296b0e71817bb574c28cfeee0c95553031e3f220927331",
+          "dockerfileSha256": "d42f2b5d677d0700238e2000f4384280e58b70c8561dad218ead7292807b3148",
+          "image_id": "sha256:e4fa31b331f2fc344818958b388c25b6bcfbe6b65965a40fb555daaafca507d5",
+          "created_at": "2026-12-08T10:18:48.242386517Z",
+          "findings": 0,
+          "scannerVersion": "0.77.0",
+          "scanTargets": 2
+        },
+        {
+          "provider": "redis",
+          "scope": "Exact image observed in the completed versioned consumer",
+          "reportSha256": "9b4a7b126914c6f6216c2b22067d6ef40b07380625708df4d0a3c2435f317458",
+          "dockerfileSha256": "e299a68406cf7847cea6d12bce17108174ebb1ed082c44fb3bac4cd2aaced1c6",
+          "image_id": "sha256:0b0305bbf53040efdd5a8329ee4dcef9a4f2dc0cbb2de551cf929d071e890a5e",
+          "created_at": "2026-12-08T10:18:55.305497975Z",
+          "findings": 0,
+          "scannerVersion": "0.77.0",
+          "scanTargets": 1
+        },
+        {
+          "provider": "toxiproxy",
+          "scope": "Exact image used by this controlled healthy/stopped HTTP sidecar, not the historical incident",
+          "reportSha256": "2a083770334815aa9aa1c71e124e71723f29f02312172b7d647a5ad31102088c",
+          "dockerfileSha256": "43de5eea4c5a1c0ed845069286c188df46014fad3e906d7f95170d2c40d5240d",
+          "image_id": "sha256:e784b7b4cbd15bd07cfd723b214d16d2b4b21b9932628401758296eadc436f86",
+          "created_at": "2026-12-08T10:19:01.060351097Z",
+          "findings": 0,
+          "scannerVersion": "0.77.0",
+          "scanTargets": 2
+        }
+      ]
+    },
+    {
+      "platform": "Linux-eight-fork",
+      "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48047739670",
+      "images": [
+        {
+          "provider": "postgres",
+          "scope": "Exact image observed in the completed versioned consumer",
+          "reportSha256": "f47c4dd388bdf54cd74211244bb997bd6e9317d90b89e9cc29c5083d1c5c9042",
+          "dockerfileSha256": "a45303d1e954f88587a2b3170613a02d0f31854343aa2d86057332563c1b61b5",
+          "image_id": "sha256:cdbfc2be3e26c30598e7acda4db8407eee0273794704fdcf22502336d05072b4",
+          "created_at": "2026-12-08T11:19:47.55522591Z",
+          "findings": 0,
+          "scannerVersion": "0.77.0",
+          "scanTargets": 1
+        },
+        {
+          "provider": "kafka",
+          "scope": "Exact image observed in the completed versioned consumer",
+          "reportSha256": "2c56d6760bc383b676f1a941fbd05f57139d7dc7548725366531b100acd06222",
+          "dockerfileSha256": "d42f2b5d677d0700238e2000f4384280e58b70c8561dad218ead7292807b3148",
+          "image_id": "sha256:05a061dc32a5f8bd3a033bf36c9460292268e37f0c5bf4eb70c6e45273e72aaa",
+          "created_at": "2026-12-08T11:20:13.346494746Z",
+          "findings": 0,
+          "scannerVersion": "0.77.0",
+          "scanTargets": 2
+        },
+        {
+          "provider": "redis",
+          "scope": "Exact image observed in the completed versioned consumer",
+          "reportSha256": "cae167a54acb8d0602e0294b3c664b997eed61459721f7523b94da78f95c85c5",
+          "dockerfileSha256": "e299a68406cf7847cea6d12bce17108174ebb1ed082c44fb3bac4cd2aaced1c6",
+          "image_id": "sha256:bc3c1227540ccd56b946b9a8c22b28e1fa4f66650615a2b1d91f1dfbf5f639c1",
+          "created_at": "2026-12-08T11:20:24.213084076Z",
+          "findings": 0,
+          "scannerVersion": "0.77.0",
+          "scanTargets": 1
+        },
+        {
+          "provider": "toxiproxy",
+          "scope": "Exact image used by this controlled healthy/stopped HTTP sidecar, not the historical incident",
+          "reportSha256": "0cccc71306c70fdc38d614a72b5cdac11b6005c00f0962ff350b9271e75af423",
+          "dockerfileSha256": "43de5eea4c5a1c0ed845069286c188df46014fad3e906d7f95170d2c40d5240d",
+          "image_id": "sha256:74d6a4d5e0d38b408c1b99413eb3184746b641f3451829eb69b27d5e98bfac89",
+          "created_at": "2026-12-08T11:20:33.035544164Z",
+          "findings": 0,
+          "scannerVersion": "0.77.0",
+          "scanTargets": 2
+        }
+      ]
+    },
+    {
+      "platform": "Windows",
+      "workflow": null,
+      "images": [
+        {
+          "provider": "postgres",
+          "scope": "Exact image observed in the completed versioned consumer",
+          "reportSha256": "4c1d3d1ff89c658a32ee72070ff75f806aea6f14e651069feea697eefc3ac879",
+          "dockerfileSha256": "a45303d1e954f88587a2b3170613a02d0f31854343aa2d86057332563c1b61b5",
+          "image_id": "sha256:97b62f012be456dbfd5d55160e497ef1f63d02f945b27d602d177cd9a6363f9c",
+          "created_at": "2026-12-08T16:47:34.34637+05:30",
+          "findings": 0,
+          "scannerVersion": "0.77.0",
+          "scanTargets": 1
+        },
+        {
+          "provider": "kafka",
+          "scope": "Exact image observed in the completed versioned consumer",
+          "reportSha256": "a98c6fb0eabc0f9ec6ac6dfb3c7eadb9162cc447c825b2e5b529babb6d30ea45",
+          "dockerfileSha256": "d42f2b5d677d0700238e2000f4384280e58b70c8561dad218ead7292807b3148",
+          "image_id": "sha256:566d422b77689d30e93ac232ba389ab2e5104e1e5f5165a539a7968ee5e58406",
+          "created_at": "2026-12-08T16:47:35.0734719+05:30",
+          "findings": 0,
+          "scannerVersion": "0.77.0",
+          "scanTargets": 2
+        },
+        {
+          "provider": "redis",
+          "scope": "Exact image observed in the completed versioned consumer",
+          "reportSha256": "74ce47f1a934afaa923aa45625c7812ad3c67c99df24549675acc64fdc0ad3ce",
+          "dockerfileSha256": "e299a68406cf7847cea6d12bce17108174ebb1ed082c44fb3bac4cd2aaced1c6",
+          "image_id": "sha256:d69d695ccde98a1ba420c5f0548e2c426fef6d44b3d00a3e716a89f1837f073b",
+          "created_at": "2026-12-08T16:47:35.7414046+05:30",
+          "findings": 0,
+          "scannerVersion": "0.77.0",
+          "scanTargets": 1
+        },
+        {
+          "provider": "toxiproxy",
+          "scope": "Exact image used by this controlled healthy/stopped HTTP sidecar, not the historical incident",
+          "reportSha256": "024da0d5f7dd8e59e58db2bb06dc67bce7a4a5ebeb11b36b7d13e69c078ff3f8",
+          "dockerfileSha256": "43de5eea4c5a1c0ed845069286c188df46014fad3e906d7f95170d2c40d5240d",
+          "image_id": "sha256:3b2885075ab22a95ff24d91c35c15b2c5af1e02e2b89a003b25eb6ac711e1e2b",
+          "created_at": "2026-12-08T16:47:36.3908118+05:30",
+          "findings": 0,
+          "scannerVersion": "0.77.0",
+          "scanTargets": 2
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Native and Linux generated image IDs differ; every scan is checked against its own actual runtime image and frozen Dockerfile bytes",
+    "Controlled healthy/stopped Toxiproxy evidence does not explain the historical control refusal"
+  ]
+}

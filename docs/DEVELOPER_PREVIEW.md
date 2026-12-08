@@ -1,138 +1,75 @@
-# Unpublished developer preview
+# Unpublished developer-preview candidate
 
-**Release qualification is BLOCKED.** No current preview bundle has passed all acceptance gates.
-[Final validation](FINAL_VALIDATION.md) separates executed checkpoints from pending work.
-The library remains EXPERIMENTAL; Maven Central and GitHub release publication are unauthorized.
+**EXPERIMENTAL; overall release acceptance BLOCKED.** The artifact-completion gate passed for preview.4; Windows retention/four-fork qualification still blocks the overall decision. Use the frozen candidate for manual maintainer testing within [the executed configurations](PRODUCT_QUALIFICATION.md). No Central publication or GitHub release is authorized.
 
-Preview.1 and preview.2 are ambiguous historical attempts and must not be reused. The preparation
-script now defaults to `0.1.0-preview.3`, built from one immutable Git commit in an ignored directory.
-A failed attempt remains incomplete. Do not distribute its partial artifacts as an accepted preview.
+## Exact immutable deliverable
 
-## Prepare a local candidate
+Version **`0.1.0-preview.4`**, source **`47865514c2b0aa90afae3b57dd8ce8881ff72018`**. The completed manifest records **33 intended files**: eight binary JARs, eight source JARs, eight Javadoc JARs and nine POMs. Examples and integration-test JARs are excluded from the distributable inventory.
 
-Use Java 21, Maven 3.9.16, Python 3.12 and a Linux Docker engine. In PowerShell, from a clean checkout:
+Bundle: `testbranch-0.1.0-preview.4-47865514c2b0.zip`; **2,662,028 bytes**.
+SHA-256: `c2fb1b2c4b9136f458f07b5545ad8917e0eebff4da2b8f42803559f9ca6ac31f`.
+External `candidate.json` SHA-256: `f0bf8cd1ad35904fe65a994a7d165b6c810bf9170d5b27b4423159cff49c34ba`.
+
+Local retained directory: `.audit/recovery-2026-12-07/preview4-linux-4786551/unpublished-preview-candidate/`.
+Download the exact [Actions artifact](https://github.com/CuriousFixes/testBranch/actions/runs/48028135920) named `unpublished-preview-candidate`; Actions retention is finite. The same ZIP/33 files were independently revalidated after all consumers. It contains no Maven dependency cache. Artifacts are unsigned and unpublished; no GitHub release or Central publication occurred.
+
+The [33-entry inventory](evidence/preview-4-qualification.json) records coordinates, sizes, SHA-256 and source commit. Validation checks class/source/documentation contents, embedded coordinates, Java 21 class headers, source archive, transformation history, consumer proof and exact inventory. The external completed manifest matches the ZIP copy byte for byte and was atomically finalized only after consumer/bundle/checksum gates. Failed finalizations remain incomplete. Reproducible timestamps do not establish independent bitwise reproducibility.
+
+## Download, verify and consume
+
+From this repository with Java 21, Maven 3.9.16, Python and Linux Docker:
 
 ```powershell
 $env:DOCKER_HOST='npipe:////./pipe/docker_engine_linux'
 $env:TESTCONTAINERS_RYUK_DISABLED='true'
-$candidate=(git rev-parse HEAD).Trim()
-python -I scripts/prepare-developer-preview.py --source "$candidate" --version 0.1.0-preview.3 --destination .audit/preview-3-attempt-1 --dependency-cache "$env:USERPROFILE/.m2/repository"
+gh run download 48028135920 -R CuriousFixes/testBranch -n unpublished-preview-candidate -D .audit/preview4-download
+python -I scripts/verify-preview-artifacts.py --bundle .audit/preview4-download/testbranch-0.1.0-preview.4-47865514c2b0.zip --manifest .audit/preview4-download/candidate.json --bundle-record .audit/preview4-download/bundle.json
+python -I scripts/consume-preview-bundle.py --preview .audit/preview4-download --destination .audit/preview4-consumer-1 --forks 2
 ```
 
-On Linux, omit the Windows pipe override and pass an immutable full commit with `--source`.
-Use `$HOME/.m2/repository` for the optional read-only third-party cache. The destination must be new.
-Keep failed attempts and select a new attempt directory. Once a version has produced artifacts for a
-source, use a new version if the deliverable source changes; do not silently replace earlier bytes.
+On Linux omit the Windows pipe override. The destination must be new. Retain failed attempts and resource refusals. The helper independently validates the completed existing ZIP, reconstructs the exact source, copies only the intended 33 own artifacts, excludes all `io/curiousfixes` paths from its third-party cache, runs the actual consumer and verifies exact owned infrastructure removal and unchanged files. It also exercises a controlled healthy/stopped owned Toxiproxy sidecar; no scanner is implied by consumption alone. Add `--record-phases` for the bounded typed profile, and `--repeat 2` for two separate runs. Profiled durations are not timing-only benchmarks.
 
-The build requires at least 1,408 MiB free host memory before Maven starts. The actual two-fork
-consumer has a separate admission guard. A refusal is a blocked attempt, not a passing test; do not
-lower the guard. Use the same Docker endpoint in the owner and all workers.
+The unchanged consumer guard requires 1,744,830,464 free host bytes for one fork, 2,147,483,648 for two, 2,952,790,016 for four and 5,167,382,528 for eight when using that helper's generated-worker policy. A refusal is zero executed tests. Other workloads/build steps have separate guards; do not compare guard numbers as equivalent resource demand. First image builds need network access and additional headroom.
 
-The script freezes source using `git archive`, verifies five preparation-tool hashes against that
-source and records each POM/extension version transformation. It creates eight binary, eight source
-and eight Javadoc JARs plus nine POMs: 33 intended files. Each entry records coordinates, size,
-SHA-256, source identity and required archive contents. Java 21 class headers, embedded Maven
-coordinates, actual API sources/documentation and POM versions are checked.
-
-Artifact assembly skips tests and is not reactor qualification. The independent consumer runs against
-a fresh repository initially containing only those 33 own files. Its third-party cache excludes every
-`io/curiousfixes` path, preventing fallback to another TestBranch build. Required evidence includes
-nine original tests, two actual forks per phase, eight worker environments, plain JUnit, Spring,
-Maven extension resolution, executable application startup, exact container/anonymous-volume
-cleanup and unchanged artifact hashes. The full reactor, Invoker, security and external application
-checks remain separate acceptance gates.
-
-## Check the completed bundle
-
-The authoritative external `candidate.json` is atomically marked completed only after the consumer,
-ZIP contents, checksum and bundle record pass verification. It must match the ZIP copy byte for byte.
-A successful artifact build alone cannot mark the preview completed. Failed ZIP/checksum writes
-preserve the incomplete manifest and failed attempt files.
-
-The bundle filename contains the version and source prefix. Before extracting, verify the concrete
-paths produced by the script:
+For direct Maven use, first verify the downloaded ZIP, then extract it into a new directory:
 
 ```powershell
-python -I scripts/verify-preview-artifacts.py --bundle <bundle.zip> --manifest <candidate.json> --bundle-record <bundle.json>
+Expand-Archive -LiteralPath .audit/preview4-download/testbranch-0.1.0-preview.4-47865514c2b0.zip -DestinationPath .audit/preview4-extracted
+$previewRoot=(Resolve-Path .audit/preview4-extracted).Path
+$previewRepo=Join-Path $previewRoot repository
+Push-Location (Join-Path $previewRoot examples/full-stack-spring)
+mvn -B -ntp "-Dmaven.repo.local=$previewRepo" clean verify
+Pop-Location
+Push-Location $previewRoot
+python -I scripts/verify-reference-application.py
+Pop-Location
 ```
 
-Keep the adjacent `.zip.sha256` file. Verification checks the exact 33 files, all recorded hashes,
-source ZIP commit, delivered tool identity and mandatory consumer proof. The ZIP contains no Maven
-dependency cache. It includes the intended Maven repository, source archive, qualified example,
-consumer evidence, license and reproduction tools. Reproducible-build timestamps are configured;
-bit-for-bit reproducibility has not been independently demonstrated.
+Third-party dependencies resolve normally. This extracted Maven repository is isolated from the user's default repository. The example dependencies and `.mvn/extensions.xml` already use preview.4. For another application, use `io.curiousfixes:testbranch-maven-extension:0.1.0-preview.4` in `.mvn/extensions.xml` and the same version of the test-scoped provider/JUnit/Spring modules. Maven must use the isolated repository containing the verified files. [The delivered reference fixture](../examples/full-stack-spring) provides the actual wiring and lifecycle rules. Older PostgreSQL annotations remain same-JVM; environment annotations coordinate Maven workers.
 
-From the extracted `examples/full-stack-spring` directory:
+## Upstream applications and performance
+
+Fresh original/adapted Petclinic, JHipster and payment selections passed using the same preview.4 binary hashes: 2/3, 17/18, 3/4 cases. Each adaptation adds a peer-isolation assertion. [Pinned sources and patches](../qualification/adoption/README.md) preserve upstream licenses and business assertions. Full upstream suites and external multi-class parallelism are unqualified.
+
+For equivalent-work Petclinic timing, the same image and two original methods produced medians 20.876s original/22.842s TestBranch. Current synthetic actual-fork results also show TestBranch slower than manual sharing in every measured group. [Advanced qualification](ADVANCED_QUALIFICATION.md) preserves all rows, failed attempts and scope; no universal speedup is claimed.
+
+## Prepare a different future candidate
+
+Preview.1/.2 are ambiguous historical attempts; preview.3 is superseded after demonstrated provider defects. Preview.4 is immutable at `47865514c2b0aa90afae3b57dd8ce8881ff72018`. The current builder **defaults to and requires preview.5 or later** for a new build. Do not overwrite/reassign preview.4 to a later source. The manual producer workflow's default matches this rule.
+
+Only if preparing a separately requested future candidate, from a clean checkout whose delivered preparation tools match its frozen source:
 
 ```powershell
-mvn "-Dmaven.repo.local=<absolute-path-to-extracted-preview>/repository" clean verify
+$source=(git rev-parse HEAD).Trim()
+python -I scripts/prepare-developer-preview.py --source "$source" --version 0.1.0-preview.5 --destination .audit/preview5-new-attempt
 ```
 
-Then from the extracted bundle root:
+This is local artifact preparation, not publication. Source is frozen through `git archive`; tool hashes,33 artifacts and version transformations are verified. Assembly skips tests and cannot substitute for reactor/Invoker/security/upstream qualification. The completed preview.4 above is the deliverable for this handoff; no preview.5 was built or published.
 
-```powershell
-python -I scripts/verify-reference-application.py consumer-rerun.json
-```
+## Troubleshooting, diagnostics and ownership
 
-Third-party dependencies require normal Maven resolution. Use the same preview version in project
-dependencies and `.mvn/extensions.xml`. The internal Spring fixture is not upstream Spring Petclinic;
-independent pinned adaptations are documented in [the adoption guide](../qualification/adoption/README.md).
-Final-artifact adoption runs and current-candidate comparative performance remain unqualified.
+Preserve a release correlation UUID, private run directory, provider cause, endpoint/CID/image/port/lifecycle snapshots and unresolved ownership. Use the [typed public diagnostic exporter](../scripts/verify-release-diagnostics.py) with a new output path before sharing; private messages may contain application data. Optional collection can fail or remain pending without replacing the provider cause. A client deadline is not server cancellation.
 
-## Restart and failure handling
+The Windows atomic index-replacement failure, historical four-fork timeout, Linux release 646/960 and Toxiproxy refusal remain unresolved. Do not delete pending files/ownership or lower guards to obtain a pass. PostgreSQL restart invalidates managed endpoints; stop workers and start a new environment. Redis/Kafka lack that ongoing reconnect fence. Automatic SIGKILL orphan cleanup is unsupported. Explicit recovery requires immutable identities and verified ownership; names/timestamps/heartbeats are insufficient.
 
-Default provider images build locally on first use. Managed PostgreSQL URLs carry an incarnation
-fence and require Docker inspection access; do not reconstruct URLs without their guard parameters.
-After provider restart, stop workers and create a new environment. Redis/Kafka application clients
-have no equivalent ongoing reconnect fence. Custom images require separate qualification and the
-provider's independent local identity commands.
-
-Retain release correlation IDs, original private diagnostics and unresolved ownership manifests.
-Provider evidence saves the original failure before optional Docker collection; a later inspection may
-find the container already removed. Collector state is observable, and arbitrary Docker/filesystem calls
-have no hard cancellation guarantee. A Windows atomic diagnostic-index replacement failure remains
-open, as do historical unexplained release/control/acquisition incidents. See
-[reliability closure](RELIABILITY_CLOSURE.md) and [known limitations](KNOWN_LIMITATIONS.md).
-
-Automatic SIGKILL orphan recovery, Kafka ACL enforcement, Redis Cluster, Maven 4 and cross-host
-coordination remain outside this preview's scope. Cleanup requires immutable identities and verified
-run ownership. Names, prefixes, timestamps and expired heartbeats never authorize deletion.
-
-Artifacts are unsigned and unpublished. The Central profile keeps `autoPublish=false` and upload
-skipped by default. Preparation explicitly excludes that profile and skips signing. Namespace
-verification, signing, deployment and publication require separate maintainer authorization.
-
-
-The manually dispatched [unpublished preview workflow](../.github/workflows/preview-candidate.yml)
-builds a new explicit preview coordinate from its exact checkout, verifies the completed ZIP and repeats
-actual four-fork consumption of the same 33 files. It then checks pinned original/adapted Petclinic,
-JHipster and Kafka payment selections on that same Docker host, using images observed in the bundle's
-consumer. This preserves exact image identity across the demonstrations. The workflow uploads selected
-evidence and the local bundle as an Actions artifact; it does not publish a release or Maven artifact.
-New executions remain pending until their actual reports pass.
-
-The legacy `observe-adoption-windows.py` filename now supports Linux process observations too. Linux
-private resident pages and Windows committed private bytes are distinct counters. An executed Linux
-owned-child control verified process selection and counters; these observations are not timing-only
-benchmark trials. The orchestration preflight rejects incomplete candidates and mismatched source
-checkouts before it creates an upstream checkout.
-
-The historical Windows preview.3 source export also has a [file-by-file audit](evidence/preview-3-source-export.json):
-all 893 paths match source `13aec32`; 481 are byte-identical and 412 differ only in line endings.
-No other differences were found. Dockerfile fingerprints must be checked against the actual packaged
-bytes on each platform. No cross-platform bitwise reproducibility is claimed. Preview.3 is superseded
-for release purposes by the newly discovered provider-cause defects.
-
-
-The additional manual [exact runtime-image workflow](../.github/workflows/preview-runtime-security.yml)
-reconsumes an existing completed bundle's unchanged 33 files, records a separate four-fork typed phase
-probe, and scans the precise PostgreSQL/Kafka/Redis image IDs observed before teardown. It also creates
-a fresh immutable-ID/nonce-owned Toxiproxy sidecar, verifies its healthy control response and stopped
-listener failure, then verifies exact removal and scans that precise image. Scan reports and image/source
-fingerprints must pass independent validation. A later build of the same Dockerfile is not substituted
-for a runtime image. This workflow remains pending execution.
-
-The sidecar-only mechanism and cleanup have already passed on Windows, and its exact used image has
-a verified zero-finding scan. [That evidence](evidence/preview-4-windows-sidecar.json) is separate from
-ordinary JUnit counts and does not resolve the historical control refusal. The preview bundle remains
-unchanged.
+The Central profile has `autoPublish=false` and upload skipped by default; signing is excluded from local preparation. Namespace authorization, signing credentials, deployment and publication remain maintainer decisions requiring explicit authorization. [Known limitations](KNOWN_LIMITATIONS.md) and [final gates](FINAL_VALIDATION.md) govern the release decision.
