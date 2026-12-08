@@ -6,6 +6,16 @@ on:
         description: Completed workflow containing the exact unpublished preview bundle
         required: true
         default: '48028135920'
+      forks:
+        description: Actual Surefire and Failsafe fork count
+        type: choice
+        options: ['4', '8', '2', '1']
+        default: '4'
+      repetitions:
+        description: Independent complete Maven executions
+        type: choice
+        options: ['1', '2']
+        default: '1'
 permissions:
   actions: read
   contents: read
@@ -16,6 +26,8 @@ jobs:
     env:
       MAVEN_OPTS: -Xmx512m -XX:ActiveProcessorCount=2
       TESTCONTAINERS_RYUK_DISABLED: 'true'
+      REQUESTED_FORKS: ${{ inputs.forks }}
+      REQUESTED_REPETITIONS: ${{ inputs.repetitions }}
     steps:
       - uses: actions/checkout@v5
       - name: Require the pinned control-response contract, including optimized Python
@@ -41,7 +53,7 @@ jobs:
           tar -xzf .audit/tools/maven.tar.gz -C .audit/tools
           echo "$GITHUB_WORKSPACE/.audit/tools/apache-maven-3.9.16/bin" >> "$GITHUB_PATH"
       - name: Reconsume the same 33 files and exercise an explicitly owned sidecar
-        run: python3 -I scripts/consume-preview-bundle.py --preview .audit/preview-download --destination .audit/runtime-security --forks 4 --record-phases
+        run: python3 -I scripts/consume-preview-bundle.py --preview .audit/preview-download --destination .audit/runtime-security --forks "$REQUESTED_FORKS" --repeat "$REQUESTED_REPETITIONS" --record-phases
       - name: Select only the exact observed image identities
         id: images
         run: |
@@ -118,13 +130,15 @@ jobs:
           if control.is_file():shutil.copyfile(control,out/control.name)
           for pattern in ('runtime-images.json','sidecar-ownership.json','*-reference.txt','*-trivy.json','sidecar-*.txt','sidecar-build.log'):
               for path in base.glob(pattern):shutil.copyfile(path,out/path.name)
-          attempt=base/'probe-forks4-attempt1'
-          for name in ('result.json','maven.log','container-observation.json','pre-teardown-snapshots.json','events-stderr.log'):
-              if (attempt/name).is_file():shutil.copyfile(attempt/name,out/name)
-          for path in (attempt/'phase-recordings').rglob('*.json'):
-              target=out/'typed-phase-exports'/path.relative_to(attempt/'phase-recordings');target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,target)
-          for relative in ('target/surefire-reports','target/failsafe-reports','target/evidence','target/testbranch-results'):
-              if (attempt/'project'/relative).is_dir():shutil.copytree(attempt/'project'/relative,out/relative)
+          for index,attempt in enumerate(sorted(base.glob('probe-forks*-attempt*'))):
+              destination=out if index==0 else out/attempt.name
+              destination.mkdir(parents=True,exist_ok=True)
+              for name in ('result.json','maven.log','container-observation.json','pre-teardown-snapshots.json','events-stderr.log'):
+                  if (attempt/name).is_file():shutil.copyfile(attempt/name,destination/name)
+              for path in (attempt/'phase-recordings').rglob('*.json'):
+                  target=destination/'typed-phase-exports'/path.relative_to(attempt/'phase-recordings');target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,target)
+              for relative in ('target/surefire-reports','target/failsafe-reports','target/evidence','target/testbranch-results'):
+                  if (attempt/'project'/relative).is_dir():shutil.copytree(attempt/'project'/relative,destination/relative)
           PY
       - uses: actions/upload-artifact@v4
         if: always()

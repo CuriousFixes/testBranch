@@ -122,10 +122,10 @@ def finalize(destination,manifest,files):
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--source',default='HEAD');parser.add_argument('--version',default='0.1.0-preview.3')
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--source',default='HEAD');parser.add_argument('--version',default='0.1.0-preview.5')
     parser.add_argument('--destination',type=Path,required=True);parser.add_argument('--dependency-cache',type=Path,default=Path.home()/'.m2/repository')
     args=parser.parse_args();require(re.fullmatch('HEAD|[a-f0-9]{40}',args.source),'Use HEAD or a full immutable commit')
-    artifacts.expected_artifacts(args.version);require(int(args.version.rsplit('.',1)[1])>=3,'Earlier preview versions are ambiguous; use preview.3 or later')
+    artifacts.expected_artifacts(args.version);require(int(args.version.rsplit('.',1)[1])>=5,'Preview.3 and preview.4 are frozen completed candidates; use preview.5 or later for a new source')
     destination=args.destination.resolve();require(destination.is_relative_to((ROOT/'.audit').resolve()),'Keep generated previews in ignored .audit')
     if os.name=='nt':require(not any(c in str(destination) for c in '&|<>^%!"'),'Unsupported Windows command-path metacharacter')
     source=subprocess.check_output(['git','rev-parse','--verify',args.source+'^{commit}'],cwd=ROOT,text=True).strip()

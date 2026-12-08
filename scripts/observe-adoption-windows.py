@@ -32,8 +32,18 @@ parser.add_argument("--image-evidence", type=Path,
                     help="Runtime image identity reference with windowsImages; this does not imply a vulnerability scan")
 parser.add_argument("--library-version", default="0.1.0-SNAPSHOT")
 parser.add_argument("--maven-settings", type=Path)
+parser.add_argument("--timing-only", action="store_true", help="Linux: retain minimal ownership observations without process/container resource profiling")
+parser.add_argument("--clean", action="store_true", help="Clean application outputs before every selected execution")
+parser.add_argument("--business-methods", help="Petclinic: exactly two original method names, comma-separated; excludes the added peer check only for equivalent-work timing")
+parser.add_argument("--original-postgres-image", help="Petclinic original only: exact image ID matching the supplied runtime inventory")
 args = parser.parse_args()
 require(os.name == "nt" or sys.platform.startswith('linux'), "Qualification process counters require Windows or Linux")
+require(not args.timing_only or sys.platform.startswith('linux'), "Timing-only PID ownership binding is currently qualified on Linux")
+if args.business_methods:
+    methods=args.business_methods.split(',')
+    require(args.application=='petclinic' and len(methods)==2 and len(set(methods))==2 and all(re.fullmatch('[A-Za-z_][A-Za-z0-9_]{0,100}',name) for name in methods), 'Require two explicit original Petclinic methods')
+if args.original_postgres_image:
+    require(args.application=='petclinic' and args.mode=='original' and args.image_evidence is not None and re.fullmatch('sha256:[a-f0-9]{64}',args.original_postgres_image), 'Original override requires exact image provenance')
 root = Path(__file__).resolve().parents[1]
 def module(name):
     spec = importlib.util.spec_from_file_location(name.replace('-', '_'), root / 'scripts' / name)
@@ -130,12 +140,15 @@ if args.application == "petclinic":
     report = checkout / "target/surefire-reports/TEST-org.springframework.samples.petclinic.PostgresIntegrationTests.xml"
     expected_tests = 2 if args.mode == "original" else 3
     if args.mode == "original":
+        original_image=args.original_postgres_image or "postgres:17.5"
+        if args.original_postgres_image:require(images.get('postgres')==original_image, 'Baseline image differs from the supplied candidate runtime inventory')
         compose = output / "compose.yaml"
         compose.write_text(json.dumps({"name": project, "services": {"postgres": {
-            "image": "postgres:17.5", "ports": ["127.0.0.1::5432"],
+            "image": original_image, "ports": ["127.0.0.1::5432"],
+            **({"labels": {"org.springframework.boot.service-connection":"postgres"}} if args.original_postgres_image else {}),
             "environment": {"POSTGRES_PASSWORD": "petclinic", "POSTGRES_USER": "petclinic", "POSTGRES_DB": "petclinic"}}}}, indent=2), newline="\n")
         arguments.insert(0, "-Dspring.docker.compose.file=" + str(compose))
-        expected_image = docker("image", "inspect", "--format", "{{.Id}}", "postgres:17.5")
+        expected_image = docker("image", "inspect", "--format", "{{.Id}}", original_image)
     else:
         expected_image = images["postgres"]
 elif args.application == "jhipster":
@@ -151,6 +164,10 @@ else:
     expected_tests = 3 if args.mode == "original" else 4
     expected_image = images["kafka"] if args.mode == "adapted" else None
 
+if args.business_methods:
+    arguments[0]="-Dtest=PostgresIntegrationTests#"+"+".join(methods)
+    expected_tests=2
+if args.clean:arguments.insert(0,"clean")
 query = output / "processes.ps1"
 query.write_text(r'''param([int]$RootId)
 $table = @(Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name)
@@ -251,7 +268,8 @@ try:
         while process.poll() is None:
             if time.monotonic()-started > 600:
                 raise TimeoutError("Owned application command exceeded observation window; preserve process/manifest handles")
-            if os.name == 'nt':
+            if args.timing_only:sample=[]
+            elif os.name == 'nt':
                 result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(query), str(process.pid)], capture_output=True, text=True, timeout=20, check=True)
                 sample = json.loads(result.stdout) if result.stdout.strip() else []
             else: sample = linux_process_samples(process.pid)
@@ -268,7 +286,7 @@ try:
                     owner = json.loads(manifest.read_text())
                 except FileNotFoundError:
                     continue
-                if any(pid == owner.get("coordinatorPid") for pid, _ in cpu):
+                if any(pid == owner.get("coordinatorPid") for pid, _ in cpu) or (args.timing_only and owner.get("coordinatorPid")==process.pid):
                     candidates.update(owner[k] for k in ("postgresContainerId", "kafkaContainerId") if k in owner)
             for identity in candidates - owned.keys():
                 observed_candidates[identity] = dict(id=identity, ownershipState='UNVERIFIED', observedAt=dt.datetime.now(dt.timezone.utc).isoformat())
@@ -296,6 +314,12 @@ try:
                 observed_candidates[identity]['ownershipState'] = 'OBSERVED; explicit Compose nonce or provider cleanup required'
                 (output/'ownership-observation.json').write_text(json.dumps(dict(daemonId=daemon_id, candidates=observed_candidates), indent=2)+'\n')
             for identity, info in owned.items():
+                if args.timing_only:
+                    if not info.get("observedRunning"):
+                        current=inspect(identity)
+                        if current is not None and current["running"]:
+                            info["networks"]=current["networks"];info["ports"]=current["ports"];info["observedRunning"]=True
+                    continue
                 current = inspect(identity) if identity not in streams else None
                 if current is not None and current["running"]:
                     info["networks"] = current["networks"]
@@ -309,7 +333,7 @@ try:
     suite, tests = reports.validated_suite(report)
     require(tests == {"tests":expected_tests, "failures":0, "errors":0, "skipped":0}, "Unexpected application test counts: " + str(tests))
     if args.mode == 'adapted': contracts.validate_repository(repository, inventory)
-    require(len(java_samples) >= 3, "Insufficient Java process observations")
+    require(args.timing_only or len(java_samples) >= 3, "Insufficient Java process observations")
 except BaseException as error:
     failure = type(error).__name__
     raise
@@ -364,8 +388,8 @@ finally:
         number, unit = re.fullmatch(r"([\d.]+)\s*(B|KiB|MiB|GiB|kB|MB|GB)", text.split("/")[0].strip()).groups()
         return round(float(number)*{"B":1,"KiB":1024,"MiB":1024**2,"GiB":1024**3,"kB":1000,"MB":1000**2,"GB":1000**3}[unit])
     observations = [row for state in streams.values() if not state["thread"].is_alive() for row in state["samples"]]
-    valid_resources = (expected_image is None and not owned) or (len(owned)==1 and bool(observations)
-                         and all(state["samples"] and not state.get("error") for state in streams.values()))
+    valid_resources = (expected_image is None and not owned) or (len(owned)==1 and ((args.timing_only and all(info.get("observedRunning") for info in owned.values())) or bool(observations)
+                         and all(state["samples"] and not state.get("error") for state in streams.values())))
     if failure is None and (cleanup_errors or not valid_resources):failure="IncompleteResourceObservationOrCleanup"
     result = {"application":args.application,"mode":args.mode,"upstreamCommit":revision,
               "testbranchLibrarySourceCommit":library_commit,"verifiedInstalledBinaryArtifacts":library_artifacts,
@@ -373,23 +397,26 @@ finally:
               "versionedPatchSha256":hashlib.sha256(versioned_patch.read_bytes()).hexdigest() if args.mode=='adapted' else None,
               "libraryArtifactEvidenceSha256":hashlib.sha256(args.library_artifact_evidence.read_bytes()).hexdigest() if args.library_artifact_evidence else None,
               "observerSha256":observer_sha,
-              "platform":sys.platform,
+              "platform":sys.platform,"measurement":"timing" if args.timing_only else "profile",
+              "selectedOriginalMethods":methods if args.business_methods else None,"cleanBuild":args.clean,
               "complete":failure is None,"failureClass":failure,"commandExit":process.returncode if process else None,
               "ownedLauncherPid":process.pid if process else None,"cleanupErrors":cleanup_errors,
               "launcherStillAlive":process is not None and process.poll() is None,
               "observedCandidateIds":list(observed_candidates),
               "commandElapsedMillis":locals().get("command_millis"),"tests":locals().get("tests"),
-              "javaSamples":java_samples,"javaMaxObservedWorkingSetSumBytes":max((sum(p["workingSet"] for p in s["processes"]) for s in java_samples),default=0),
-              "javaMaxObservedPrivateBytesSum":max((sum(p["privateBytes"] for p in s["processes"]) for s in java_samples),default=0),
-              "javaObservedCpuSeconds":sum(cpu.values()),"ownedContainers":list(owned.values()),
+              "javaSamples":java_samples,"javaMaxObservedWorkingSetSumBytes":None if args.timing_only else max((sum(p["workingSet"] for p in s["processes"]) for s in java_samples),default=0),
+              "javaMaxObservedPrivateBytesSum":None if args.timing_only else max((sum(p["privateBytes"] for p in s["processes"]) for s in java_samples),default=0),
+              "javaObservedCpuSeconds":None if args.timing_only else sum(cpu.values()),"ownedContainers":list(owned.values()),
               "ownedContainersVerifiedAbsent":cleanup,"providerSamples":observations,
               "streamDiagnostics":{identity:{k:state.get(k) for k in ("error","exit","endedWithContainerStoppedOrAbsent","stoppedDisplayObserved")}
                                    for identity,state in streams.items()},
-              "providerMaxObservedMemoryBytes":max((memory(r["MemUsage"]) for r in observations),default=0),
-              "providerMaxObservedCpuPercent":max((float(r["CPUPerc"].rstrip("%")) for r in observations),default=0),
-              "limits":["One observational resource pass per setup; no statistical or causal performance comparison",
+              "providerMaxObservedMemoryBytes":None if args.timing_only else max((memory(r["MemUsage"]) for r in observations),default=0),
+              "providerMaxObservedCpuPercent":None if args.timing_only else max((float(r["CPUPerc"].rstrip("%")) for r in observations),default=0),
+              "limits":["Resource profile passes are observational; timing-only mode retains minimal ownership observation, with no CPU/RAM profiling",
+                        "Comparisons require identical explicit business-method selections, image IDs and clean/cache policy",
+                        "Added peer test is present only when selectedOriginalMethods is null",
                         "Windows private bytes are committed process memory; Linux private bytes are private resident pages from smaps_rollup",
-                        "Adapted class includes one additional peer-isolation assertion",
+                        "Adapted source retains an added peer method; equivalent-work selection can exclude it explicitly",
                         "Separate sampled Java working-set/private-memory and Docker maxima are not an aligned total peak",
                         "Java working sets can double-count shared pages; process CPU is last-observed, not an exact total",
                         "Observer overhead affects this pass; earlier unprofiled adoption timings are separate",

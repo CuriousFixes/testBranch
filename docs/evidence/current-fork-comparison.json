@@ -1,0 +1,2633 @@
+{
+  "librarySourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+  "qualificationCommit": "17b0a088e0f442a8dd5dc241d442b1694fb2e6c2",
+  "version": "0.1.0-preview.4",
+  "timingRows": 108,
+  "profilingRows": 12,
+  "actualMavenInvocationsIncludingWarmups": 160,
+  "nestedJUnitCasesIncludingWarmupsAndProfiling": 368,
+  "rootJUnitCases": 0,
+  "attempts": [
+    {
+      "workers": 1,
+      "size": "LARGE",
+      "profile": false,
+      "status": "PASSED",
+      "completed": true,
+      "benchmarkExit": 0,
+      "hostFreeBytes": 15428026368,
+      "requiredHostBytes": 4160749568,
+      "resultSha256": "7012935b7ac7179523dbc3391e5cf82379007a3ff249c32cc6ad3ea2ab8a999d",
+      "artifact": "actual-fork-1-LARGE-profile-false",
+      "measuredRows": 12,
+      "csvSha256": "7c6f14272f492a75a86512161909331ca63becc612c29beb6e54cb8c25f248e7"
+    },
+    {
+      "workers": 1,
+      "size": "MEDIUM",
+      "profile": false,
+      "status": "PASSED",
+      "completed": true,
+      "benchmarkExit": 0,
+      "hostFreeBytes": 15710470144,
+      "requiredHostBytes": 4160749568,
+      "resultSha256": "d6e9443bcb87e7d688c1de386d5f6a266288b7185ca44a0b6bd41c96daa68f0e",
+      "artifact": "actual-fork-1-MEDIUM-profile-false",
+      "measuredRows": 12,
+      "csvSha256": "86f63045d7b80671107e89261cd425aae81203ad83d5ad61115a8ca0d7e8abca"
+    },
+    {
+      "workers": 1,
+      "size": "SMALL",
+      "profile": false,
+      "status": "PASSED",
+      "completed": true,
+      "benchmarkExit": 0,
+      "hostFreeBytes": 15676084224,
+      "requiredHostBytes": 4160749568,
+      "resultSha256": "17b49f70b31c4668a38ac4bbdc4b6022c3a67ce9fb2c0e415e241b711410c1eb",
+      "artifact": "actual-fork-1-SMALL-profile-false",
+      "measuredRows": 12,
+      "csvSha256": "173830f46d63458fe928fdd4260423e88be4ef90009535f2e8385d06d6504cc9"
+    },
+    {
+      "workers": 2,
+      "size": "LARGE",
+      "profile": false,
+      "status": "PASSED",
+      "completed": true,
+      "benchmarkExit": 0,
+      "hostFreeBytes": 15579615232,
+      "requiredHostBytes": 5637144576,
+      "resultSha256": "03a32b153a34308f8623e9b1c7980f62492c6fa932f29616ac78a36d61ae7851",
+      "artifact": "actual-fork-2-LARGE-profile-false",
+      "measuredRows": 12,
+      "csvSha256": "869558f73565f42d5dbc042ac7d03ccbdcdafd823b1e0137e12c064b6517f2b8"
+    },
+    {
+      "workers": 2,
+      "size": "MEDIUM",
+      "profile": false,
+      "status": "PASSED",
+      "completed": true,
+      "benchmarkExit": 0,
+      "hostFreeBytes": 15458308096,
+      "requiredHostBytes": 5637144576,
+      "resultSha256": "f0a943a5859f6e49d24d5ef90998424f1da0463fdcc3bb20262eac2a46d43c9a",
+      "artifact": "actual-fork-2-MEDIUM-profile-false",
+      "measuredRows": 12,
+      "csvSha256": "b817328496a75969146c4502cd1183d980bebfe98c3949b7cfc68b76a6b76c9b"
+    },
+    {
+      "workers": 2,
+      "size": "MEDIUM",
+      "profile": true,
+      "status": "PASSED",
+      "completed": true,
+      "benchmarkExit": 0,
+      "hostFreeBytes": 15701053440,
+      "requiredHostBytes": 5637144576,
+      "resultSha256": "21a893471733505316aaf2c592f9fd1f53e84ab5fb23888a3bd35b519893a40b",
+      "artifact": "actual-fork-2-MEDIUM-profile-true",
+      "measuredRows": 12,
+      "csvSha256": "50e33ec49e03a932fc48de2caaa918e1f4b5cba6bd400ba733dc538318271a24"
+    },
+    {
+      "workers": 2,
+      "size": "SMALL",
+      "profile": false,
+      "status": "PASSED",
+      "completed": true,
+      "benchmarkExit": 0,
+      "hostFreeBytes": 15745884160,
+      "requiredHostBytes": 5637144576,
+      "resultSha256": "182dbab37f114b633ba449078e153311e7e32e7125c084e855e13df23f52a26c",
+      "artifact": "actual-fork-2-SMALL-profile-false",
+      "measuredRows": 12,
+      "csvSha256": "c2ceadd22c20b95c28a4bc204b8887e50b085abd9bf26579fcc1a6ab7b08d610"
+    },
+    {
+      "workers": 4,
+      "size": "LARGE",
+      "profile": false,
+      "status": "PASSED",
+      "completed": true,
+      "benchmarkExit": 0,
+      "hostFreeBytes": 15733002240,
+      "requiredHostBytes": 8589934592,
+      "resultSha256": "ce592a24acbda16198ad43eea8280cb62f91a386d42e95ba658f1d3503059ec4",
+      "artifact": "actual-fork-4-LARGE-profile-false",
+      "measuredRows": 12,
+      "csvSha256": "990489a067c924c41168e4b3f4c0141281163bed3e3eb496243ca23e64430630"
+    },
+    {
+      "workers": 4,
+      "size": "MEDIUM",
+      "profile": false,
+      "status": "PASSED",
+      "completed": true,
+      "benchmarkExit": 0,
+      "hostFreeBytes": 15639392256,
+      "requiredHostBytes": 8589934592,
+      "resultSha256": "4f1aba79d323d6872cc31b4a6b946f2a6c7c1b66d6e14c973b0569ab7d8b8eba",
+      "artifact": "actual-fork-4-MEDIUM-profile-false",
+      "measuredRows": 12,
+      "csvSha256": "2b5709b167e4533de4eec5a291878529d054b8c125fccea6ff7575458fdab161"
+    },
+    {
+      "workers": 4,
+      "size": "SMALL",
+      "profile": false,
+      "status": "PASSED",
+      "completed": true,
+      "benchmarkExit": 0,
+      "hostFreeBytes": 15637446656,
+      "requiredHostBytes": 8589934592,
+      "resultSha256": "41aeea79da5ac965286f8ab3b80e73d6f5d03d935f1ff6464c551a7fd754bb01",
+      "artifact": "actual-fork-4-SMALL-profile-false",
+      "measuredRows": 12,
+      "csvSha256": "a0db2825c6517425f8a3d6b8dc681f34c52c74ff49736906a9ab3205d57819ff"
+    },
+    {
+      "workers": 8,
+      "size": "LARGE",
+      "profile": false,
+      "status": "FAILED",
+      "completed": false,
+      "benchmarkExit": 1,
+      "hostFreeBytes": 15678332928,
+      "requiredHostBytes": 14495514624,
+      "resultSha256": "bc8c218b89eadf5411a0bf21d03afb3f2f8f614a6d9cef98e0bd567454a13e94",
+      "artifact": "actual-fork-8-LARGE-profile-false",
+      "measuredRows": 0,
+      "logSha256": "00a4be82d6fde2710cf2d53a508d530a44cf8017383725d0d842494b639c13c1"
+    },
+    {
+      "workers": 8,
+      "size": "MEDIUM",
+      "profile": false,
+      "status": "FAILED",
+      "completed": false,
+      "benchmarkExit": 1,
+      "hostFreeBytes": 15614185472,
+      "requiredHostBytes": 14495514624,
+      "resultSha256": "c47e9da607b35694db795e47b4b92f89b091d927441911e3485e3a5b93cb0deb",
+      "artifact": "actual-fork-8-MEDIUM-profile-false",
+      "measuredRows": 0,
+      "logSha256": "f2e12bff84db3ece3f01f717baac99de0a80839c16233cadebd87f599a5dcd49"
+    },
+    {
+      "workers": 8,
+      "size": "SMALL",
+      "profile": false,
+      "status": "FAILED",
+      "completed": false,
+      "benchmarkExit": 1,
+      "hostFreeBytes": 15701536768,
+      "requiredHostBytes": 14495514624,
+      "resultSha256": "5b0fea4af764b78810235bcbe95dd9a283dbfd8bf2180378811eaa0b9ddeb39f",
+      "artifact": "actual-fork-8-SMALL-profile-false",
+      "measuredRows": 0,
+      "logSha256": "92ff2d6d10c60e2e140ebd52811b16cadb9f7874ea6c28335fa4d01d68e104ab"
+    }
+  ],
+  "groups": [
+    {
+      "workers": 1,
+      "size": "LARGE",
+      "profile": false,
+      "strategy": "SEQUENTIAL",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 9.657477,
+        "minimum": 9.653787,
+        "maximum": 9.719102000000001
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 5.34,
+        "minimum": 5.272,
+        "maximum": 5.351
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 3.145201,
+        "minimum": 3.08899,
+        "maximum": 3.149491
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.389301,
+        "minimum": 0.368608,
+        "maximum": 0.38940499999999995
+      },
+      "directDriverConnectionMillis": {
+        "n": 3,
+        "median": 11.980746,
+        "minimum": 9.199713,
+        "maximum": 13.903329
+      },
+      "springContextInitMillis": {
+        "n": 3,
+        "median": 1251.945166,
+        "minimum": 1221.532334,
+        "maximum": 1287.341726
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 3,
+        "median": 5.052043,
+        "minimum": 4.902428,
+        "maximum": 5.313852
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 5.72,
+        "minimum": 5.71,
+        "maximum": 5.78
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.49,
+        "minimum": 0.33,
+        "maximum": 0.74
+      }
+    },
+    {
+      "workers": 1,
+      "size": "LARGE",
+      "profile": false,
+      "strategy": "DUPLICATED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 9.637328,
+        "minimum": 9.575927,
+        "maximum": 9.957194
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 5.331,
+        "minimum": 5.281,
+        "maximum": 5.46
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 3.16719,
+        "minimum": 3.0599450000000004,
+        "maximum": 3.241355
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.384494,
+        "minimum": 0.36036,
+        "maximum": 0.40739299999999995
+      },
+      "directDriverConnectionMillis": {
+        "n": 3,
+        "median": 9.086733,
+        "minimum": 8.923697,
+        "maximum": 11.08956
+      },
+      "springContextInitMillis": {
+        "n": 3,
+        "median": 1270.947672,
+        "minimum": 1228.718793,
+        "maximum": 1276.410157
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 3,
+        "median": 5.046814,
+        "minimum": 4.734115,
+        "maximum": 5.200418
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 5.77,
+        "minimum": 5.7,
+        "maximum": 6.08
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.43,
+        "minimum": 0.31,
+        "maximum": 0.73
+      }
+    },
+    {
+      "workers": 1,
+      "size": "LARGE",
+      "profile": false,
+      "strategy": "MANUAL_SHARED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 9.820224,
+        "minimum": 9.515858,
+        "maximum": 9.825039
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 5.389,
+        "minimum": 5.216,
+        "maximum": 5.451
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 3.11938,
+        "minimum": 3.071235,
+        "maximum": 3.1527489999999996
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.381637,
+        "minimum": 0.36915,
+        "maximum": 0.393132
+      },
+      "directDriverConnectionMillis": {
+        "n": 3,
+        "median": 9.023653,
+        "minimum": 8.858861,
+        "maximum": 13.439508
+      },
+      "springContextInitMillis": {
+        "n": 3,
+        "median": 1256.737086,
+        "minimum": 1193.018372,
+        "maximum": 1290.404361
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 3,
+        "median": 5.334109,
+        "minimum": 5.124633,
+        "maximum": 5.405162
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 5.82,
+        "minimum": 5.57,
+        "maximum": 6.0
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.54,
+        "minimum": 0.31,
+        "maximum": 0.55
+      }
+    },
+    {
+      "workers": 1,
+      "size": "LARGE",
+      "profile": false,
+      "strategy": "TESTBRANCH",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 11.098818,
+        "minimum": 11.096134,
+        "maximum": 11.198516999999999
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 5.803,
+        "minimum": 5.681,
+        "maximum": 5.806
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 4.09084,
+        "minimum": 4.022762,
+        "maximum": 4.181407
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.419134,
+        "minimum": 0.403929,
+        "maximum": 0.44264
+      },
+      "directDriverConnectionMillis": {
+        "n": 3,
+        "median": 17.391385,
+        "minimum": 13.801981,
+        "maximum": 30.785034
+      },
+      "springContextInitMillis": {
+        "n": 3,
+        "median": 1608.16379,
+        "minimum": 1596.274611,
+        "maximum": 1625.891966
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 3,
+        "median": 4.905874,
+        "minimum": 4.896474,
+        "maximum": 5.157054
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 6.52,
+        "minimum": 6.46,
+        "maximum": 6.56
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.88,
+        "minimum": 0.51,
+        "maximum": 1.03
+      }
+    },
+    {
+      "workers": 1,
+      "size": "MEDIUM",
+      "profile": false,
+      "strategy": "SEQUENTIAL",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 12.03333,
+        "minimum": 11.90602,
+        "maximum": 12.072388
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 5.912,
+        "minimum": 5.873,
+        "maximum": 5.983
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 4.25709,
+        "minimum": 4.2044440000000005,
+        "maximum": 4.2620119999999995
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.58229,
+        "minimum": 0.57221,
+        "maximum": 0.612975
+      },
+      "directDriverConnectionMillis": {
+        "n": 3,
+        "median": 14.740503,
+        "minimum": 14.140324,
+        "maximum": 22.73556
+      },
+      "springContextInitMillis": {
+        "n": 3,
+        "median": 1694.171578,
+        "minimum": 1649.030764,
+        "maximum": 1697.534378
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 3,
+        "median": 6.862746,
+        "minimum": 6.056064,
+        "maximum": 8.028693
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 6.75,
+        "minimum": 6.62,
+        "maximum": 6.83
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.4,
+        "minimum": 0.34,
+        "maximum": 0.49
+      }
+    },
+    {
+      "workers": 1,
+      "size": "MEDIUM",
+      "profile": false,
+      "strategy": "DUPLICATED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 12.128415,
+        "minimum": 12.05752,
+        "maximum": 12.167678
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 6.099,
+        "minimum": 6.076,
+        "maximum": 6.132
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 4.2557730000000005,
+        "minimum": 4.226495,
+        "maximum": 4.277515
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.591851,
+        "minimum": 0.583609,
+        "maximum": 0.594572
+      },
+      "directDriverConnectionMillis": {
+        "n": 3,
+        "median": 21.70183,
+        "minimum": 12.772249,
+        "maximum": 21.704997
+      },
+      "springContextInitMillis": {
+        "n": 3,
+        "median": 1694.870907,
+        "minimum": 1669.409479,
+        "maximum": 1702.557791
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 3,
+        "median": 6.056795,
+        "minimum": 6.012784,
+        "maximum": 6.573324
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 6.94,
+        "minimum": 6.87,
+        "maximum": 7.21
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.42,
+        "minimum": 0.32,
+        "maximum": 0.6
+      }
+    },
+    {
+      "workers": 1,
+      "size": "MEDIUM",
+      "profile": false,
+      "strategy": "MANUAL_SHARED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 12.121210999999999,
+        "minimum": 12.018145,
+        "maximum": 12.133955
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 6.13,
+        "minimum": 6.035,
+        "maximum": 6.165
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 4.207142,
+        "minimum": 4.195765000000001,
+        "maximum": 4.331548
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.589151,
+        "minimum": 0.578465,
+        "maximum": 0.600952
+      },
+      "directDriverConnectionMillis": {
+        "n": 3,
+        "median": 11.808241,
+        "minimum": 11.765434,
+        "maximum": 11.821481
+      },
+      "springContextInitMillis": {
+        "n": 3,
+        "median": 1752.411275,
+        "minimum": 1691.143411,
+        "maximum": 1757.671306
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 3,
+        "median": 6.200924,
+        "minimum": 6.070012,
+        "maximum": 6.482622
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 6.79,
+        "minimum": 6.65,
+        "maximum": 6.81
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.46,
+        "minimum": 0.31,
+        "maximum": 0.65
+      }
+    },
+    {
+      "workers": 1,
+      "size": "MEDIUM",
+      "profile": false,
+      "strategy": "TESTBRANCH",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 14.043165,
+        "minimum": 13.895714,
+        "maximum": 14.143991
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 6.528,
+        "minimum": 6.517,
+        "maximum": 6.547
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 5.641941,
+        "minimum": 5.588463,
+        "maximum": 5.751848
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.661205,
+        "minimum": 0.650003,
+        "maximum": 0.6631710000000001
+      },
+      "directDriverConnectionMillis": {
+        "n": 3,
+        "median": 22.107612,
+        "minimum": 21.816584,
+        "maximum": 30.435875
+      },
+      "springContextInitMillis": {
+        "n": 3,
+        "median": 2226.991149,
+        "minimum": 2200.050242,
+        "maximum": 2348.832001
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 3,
+        "median": 7.288331,
+        "minimum": 6.116824,
+        "maximum": 8.074103
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 7.8,
+        "minimum": 7.64,
+        "maximum": 8.06
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.9,
+        "minimum": 0.69,
+        "maximum": 1.02
+      }
+    },
+    {
+      "workers": 1,
+      "size": "SMALL",
+      "profile": false,
+      "strategy": "SEQUENTIAL",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 9.159522,
+        "minimum": 9.036647,
+        "maximum": 9.238572
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 4.381,
+        "minimum": 4.335,
+        "maximum": 4.398
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 3.1663580000000002,
+        "minimum": 3.1172750000000002,
+        "maximum": 3.265822
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.713723,
+        "minimum": 0.708451,
+        "maximum": 0.730765
+      },
+      "directDriverConnectionMillis": {
+        "n": 3,
+        "median": 12.798546,
+        "minimum": 11.158952,
+        "maximum": 21.064266
+      },
+      "springContextInitMillis": {
+        "n": 3,
+        "median": 1188.214907,
+        "minimum": 1177.905991,
+        "maximum": 1195.751418
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 3,
+        "median": 4.863558,
+        "minimum": 4.379556,
+        "maximum": 5.692182
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 4.53,
+        "minimum": 4.52,
+        "maximum": 4.55
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.22,
+        "minimum": 0.17,
+        "maximum": 0.27
+      }
+    },
+    {
+      "workers": 1,
+      "size": "SMALL",
+      "profile": false,
+      "strategy": "DUPLICATED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 9.286558999999999,
+        "minimum": 9.059972,
+        "maximum": 9.788763999999999
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 4.43,
+        "minimum": 4.403,
+        "maximum": 4.642
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 3.18875,
+        "minimum": 3.168556,
+        "maximum": 3.4763249999999997
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.7509049999999999,
+        "minimum": 0.720687,
+        "maximum": 0.772485
+      },
+      "directDriverConnectionMillis": {
+        "n": 3,
+        "median": 9.902977,
+        "minimum": 9.081233,
+        "maximum": 17.068265
+      },
+      "springContextInitMillis": {
+        "n": 3,
+        "median": 1238.243044,
+        "minimum": 1150.866277,
+        "maximum": 1252.072069
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 3,
+        "median": 4.868385,
+        "minimum": 4.713945,
+        "maximum": 5.429661
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 4.61,
+        "minimum": 4.48,
+        "maximum": 4.79
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.24,
+        "minimum": 0.22,
+        "maximum": 0.27
+      }
+    },
+    {
+      "workers": 1,
+      "size": "SMALL",
+      "profile": false,
+      "strategy": "MANUAL_SHARED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 9.340204,
+        "minimum": 9.030747,
+        "maximum": 9.657758
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 4.512,
+        "minimum": 4.36,
+        "maximum": 4.565
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 3.233099,
+        "minimum": 3.213445,
+        "maximum": 3.589673
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.708525,
+        "minimum": 0.700198,
+        "maximum": 0.709309
+      },
+      "directDriverConnectionMillis": {
+        "n": 3,
+        "median": 9.022163,
+        "minimum": 8.98445,
+        "maximum": 10.366576
+      },
+      "springContextInitMillis": {
+        "n": 3,
+        "median": 1202.95576,
+        "minimum": 1158.180923,
+        "maximum": 1253.473429
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 3,
+        "median": 4.758372,
+        "minimum": 4.688741,
+        "maximum": 7.722406
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 4.6,
+        "minimum": 4.59,
+        "maximum": 4.77
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.34,
+        "minimum": 0.29,
+        "maximum": 0.36
+      }
+    },
+    {
+      "workers": 1,
+      "size": "SMALL",
+      "profile": false,
+      "strategy": "TESTBRANCH",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 10.859761,
+        "minimum": 10.622486,
+        "maximum": 10.957389
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 4.757,
+        "minimum": 4.752,
+        "maximum": 4.786
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 4.433560000000001,
+        "minimum": 4.329214,
+        "maximum": 4.541204
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.8104199999999999,
+        "minimum": 0.776497,
+        "maximum": 0.839592
+      },
+      "directDriverConnectionMillis": {
+        "n": 3,
+        "median": 14.447315,
+        "minimum": 12.412099,
+        "maximum": 18.675977
+      },
+      "springContextInitMillis": {
+        "n": 3,
+        "median": 1547.393888,
+        "minimum": 1462.488781,
+        "maximum": 1566.859051
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 3,
+        "median": 5.094328,
+        "minimum": 4.817163,
+        "maximum": 5.11335
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 5.15,
+        "minimum": 5.05,
+        "maximum": 5.24
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.5,
+        "minimum": 0.31,
+        "maximum": 0.88
+      }
+    },
+    {
+      "workers": 2,
+      "size": "LARGE",
+      "profile": false,
+      "strategy": "SEQUENTIAL",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 18.214676,
+        "minimum": 18.061929,
+        "maximum": 18.234462999999998
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 11.38,
+        "minimum": 11.352,
+        "maximum": 11.53
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 4.857531,
+        "minimum": 4.839678,
+        "maximum": 5.02256
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.646898,
+        "minimum": 0.636874,
+        "maximum": 0.649621
+      },
+      "directDriverConnectionMillis": {
+        "n": 6,
+        "median": 15.842008,
+        "minimum": 11.912865,
+        "maximum": 27.134492
+      },
+      "springContextInitMillis": {
+        "n": 6,
+        "median": 1655.7507445,
+        "minimum": 1602.710721,
+        "maximum": 1727.949362
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 6,
+        "median": 6.3311885,
+        "minimum": 6.070513,
+        "maximum": 7.199858
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 14.95,
+        "minimum": 14.49,
+        "maximum": 15.09
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.75,
+        "minimum": 0.67,
+        "maximum": 1.61
+      }
+    },
+    {
+      "workers": 2,
+      "size": "LARGE",
+      "profile": false,
+      "strategy": "DUPLICATED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 19.779217,
+        "minimum": 19.537187999999997,
+        "maximum": 19.800007
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 9.776,
+        "minimum": 9.678,
+        "maximum": 9.783
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 7.628042000000001,
+        "minimum": 7.5279560000000005,
+        "maximum": 7.639782
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 1.1731230000000001,
+        "minimum": 1.16662,
+        "maximum": 1.1772159999999998
+      },
+      "directDriverConnectionMillis": {
+        "n": 6,
+        "median": 22.4882485,
+        "minimum": 18.801525,
+        "maximum": 58.442876
+      },
+      "springContextInitMillis": {
+        "n": 6,
+        "median": 2827.9864660000003,
+        "minimum": 2708.798817,
+        "maximum": 2884.167716
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 6,
+        "median": 11.2399615,
+        "minimum": 7.719326,
+        "maximum": 49.814182
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 19.3,
+        "minimum": 18.99,
+        "maximum": 19.5
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 1.03,
+        "minimum": 0.6,
+        "maximum": 1.45
+      }
+    },
+    {
+      "workers": 2,
+      "size": "LARGE",
+      "profile": false,
+      "strategy": "MANUAL_SHARED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 16.128274,
+        "minimum": 16.114643,
+        "maximum": 16.337996
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 9.092,
+        "minimum": 9.063,
+        "maximum": 9.207
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 5.121245,
+        "minimum": 5.057318,
+        "maximum": 5.167007
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.78706,
+        "minimum": 0.770158,
+        "maximum": 0.78941
+      },
+      "directDriverConnectionMillis": {
+        "n": 6,
+        "median": 24.794938000000002,
+        "minimum": 19.788091,
+        "maximum": 28.952628
+      },
+      "springContextInitMillis": {
+        "n": 6,
+        "median": 2722.127266,
+        "minimum": 2652.27135,
+        "maximum": 2764.811664
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 6,
+        "median": 18.5833485,
+        "minimum": 6.762476,
+        "maximum": 97.746063
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 18.97,
+        "minimum": 18.86,
+        "maximum": 19.17
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.75,
+        "minimum": 0.72,
+        "maximum": 0.93
+      }
+    },
+    {
+      "workers": 2,
+      "size": "LARGE",
+      "profile": false,
+      "strategy": "TESTBRANCH",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 18.243469,
+        "minimum": 18.163553,
+        "maximum": 18.418264
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 9.959,
+        "minimum": 9.838,
+        "maximum": 9.981
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 6.306832,
+        "minimum": 6.176915,
+        "maximum": 6.322256
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.9177190000000001,
+        "minimum": 0.913099,
+        "maximum": 0.944404
+      },
+      "directDriverConnectionMillis": {
+        "n": 6,
+        "median": 34.2057245,
+        "minimum": 30.147944,
+        "maximum": 41.595677
+      },
+      "springContextInitMillis": {
+        "n": 6,
+        "median": 3520.1606444999998,
+        "minimum": 3369.746895,
+        "maximum": 3629.506048
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 6,
+        "median": 15.205001,
+        "minimum": 7.741309,
+        "maximum": 91.055008
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 21.47,
+        "minimum": 21.24,
+        "maximum": 21.92
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 1.05,
+        "minimum": 0.93,
+        "maximum": 1.17
+      }
+    },
+    {
+      "workers": 2,
+      "size": "MEDIUM",
+      "profile": false,
+      "strategy": "SEQUENTIAL",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 12.188889999999999,
+        "minimum": 12.142137,
+        "maximum": 12.337121999999999
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 7.716,
+        "minimum": 7.7,
+        "maximum": 7.811
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 3.1421840000000003,
+        "minimum": 3.106794,
+        "maximum": 3.255836
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.43122000000000005,
+        "minimum": 0.413775,
+        "maximum": 0.46499900000000005
+      },
+      "directDriverConnectionMillis": {
+        "n": 6,
+        "median": 9.0909245,
+        "minimum": 8.563816,
+        "maximum": 25.722713
+      },
+      "springContextInitMillis": {
+        "n": 6,
+        "median": 1220.63615,
+        "minimum": 1206.112301,
+        "maximum": 1300.813691
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 6,
+        "median": 4.980890499999999,
+        "minimum": 4.806149,
+        "maximum": 5.315713
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 9.69,
+        "minimum": 9.5,
+        "maximum": 9.69
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.56,
+        "minimum": 0.31,
+        "maximum": 0.68
+      }
+    },
+    {
+      "workers": 2,
+      "size": "MEDIUM",
+      "profile": false,
+      "strategy": "DUPLICATED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 13.114063,
+        "minimum": 12.964618,
+        "maximum": 13.197709000000001
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 6.563,
+        "minimum": 6.497,
+        "maximum": 6.714
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 4.868192,
+        "minimum": 4.865685,
+        "maximum": 4.907267
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.7543719999999999,
+        "minimum": 0.742815,
+        "maximum": 0.788323
+      },
+      "directDriverConnectionMillis": {
+        "n": 6,
+        "median": 15.560306,
+        "minimum": 11.4432,
+        "maximum": 28.229854
+      },
+      "springContextInitMillis": {
+        "n": 6,
+        "median": 2104.382782,
+        "minimum": 2025.923128,
+        "maximum": 2146.294402
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 6,
+        "median": 14.017606,
+        "minimum": 5.468862,
+        "maximum": 35.074369
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 13.03,
+        "minimum": 12.6,
+        "maximum": 13.08
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.59,
+        "minimum": 0.53,
+        "maximum": 0.77
+      }
+    },
+    {
+      "workers": 2,
+      "size": "MEDIUM",
+      "profile": false,
+      "strategy": "MANUAL_SHARED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 11.118872,
+        "minimum": 10.920955,
+        "maximum": 11.120484000000001
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 6.354,
+        "minimum": 6.23,
+        "maximum": 6.405
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 3.314311,
+        "minimum": 3.310095,
+        "maximum": 3.359196
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.529777,
+        "minimum": 0.520557,
+        "maximum": 0.553868
+      },
+      "directDriverConnectionMillis": {
+        "n": 6,
+        "median": 13.937164,
+        "minimum": 10.784044,
+        "maximum": 22.820229
+      },
+      "springContextInitMillis": {
+        "n": 6,
+        "median": 2089.2717030000003,
+        "minimum": 2063.372349,
+        "maximum": 2129.973703
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 6,
+        "median": 11.324045,
+        "minimum": 6.150817,
+        "maximum": 44.886527
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 13.18,
+        "minimum": 13.14,
+        "maximum": 13.22
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.4,
+        "minimum": 0.34,
+        "maximum": 0.51
+      }
+    },
+    {
+      "workers": 2,
+      "size": "MEDIUM",
+      "profile": false,
+      "strategy": "TESTBRANCH",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 12.508298,
+        "minimum": 12.469166,
+        "maximum": 12.519200000000001
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 6.827,
+        "minimum": 6.738,
+        "maximum": 6.871
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 4.218026,
+        "minimum": 4.196702,
+        "maximum": 4.296144
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.586885,
+        "minimum": 0.5702140000000001,
+        "maximum": 0.617519
+      },
+      "directDriverConnectionMillis": {
+        "n": 6,
+        "median": 23.3704095,
+        "minimum": 22.06802,
+        "maximum": 26.660009
+      },
+      "springContextInitMillis": {
+        "n": 6,
+        "median": 2647.7859145,
+        "minimum": 2601.322442,
+        "maximum": 2757.757691
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 6,
+        "median": 9.4514535,
+        "minimum": 7.944964,
+        "maximum": 53.00095
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 14.58,
+        "minimum": 14.5,
+        "maximum": 14.79
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.65,
+        "minimum": 0.56,
+        "maximum": 0.96
+      }
+    },
+    {
+      "workers": 2,
+      "size": "MEDIUM",
+      "profile": true,
+      "strategy": "SEQUENTIAL",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 23.863382,
+        "minimum": 23.847251,
+        "maximum": 23.865246
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 10.441,
+        "minimum": 10.395,
+        "maximum": 10.534
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 4.605128,
+        "minimum": 4.588673,
+        "maximum": 4.664973
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.65924,
+        "minimum": 0.642898,
+        "maximum": 0.6798930000000001
+      },
+      "directDriverConnectionMillis": {
+        "n": 6,
+        "median": 13.317676500000001,
+        "minimum": 11.905444,
+        "maximum": 36.089461
+      },
+      "springContextInitMillis": {
+        "n": 6,
+        "median": 1797.432159,
+        "minimum": 1716.784817,
+        "maximum": 1848.407338
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 6,
+        "median": 6.863913,
+        "minimum": 6.316401,
+        "maximum": 6.93219
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 13.74,
+        "minimum": 13.69,
+        "maximum": 13.92
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.82,
+        "minimum": 0.61,
+        "maximum": 0.82
+      },
+      "observedProviderMemoryMiB": {
+        "n": 3,
+        "median": 379.67499828338623,
+        "minimum": 378.1569986343384,
+        "maximum": 380.7539978027344
+      }
+    },
+    {
+      "workers": 2,
+      "size": "MEDIUM",
+      "profile": true,
+      "strategy": "DUPLICATED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 27.599898,
+        "minimum": 27.577538,
+        "maximum": 27.629803
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 8.878,
+        "minimum": 8.87,
+        "maximum": 9.029
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 7.567333,
+        "minimum": 7.555823,
+        "maximum": 8.026512
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 1.250969,
+        "minimum": 1.250702,
+        "maximum": 1.290995
+      },
+      "directDriverConnectionMillis": {
+        "n": 6,
+        "median": 23.8067425,
+        "minimum": 19.493656,
+        "maximum": 39.927969
+      },
+      "springContextInitMillis": {
+        "n": 6,
+        "median": 2923.63633,
+        "minimum": 2856.046003,
+        "maximum": 3039.749943
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 6,
+        "median": 10.8133785,
+        "minimum": 7.618041,
+        "maximum": 51.396443
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 18.06,
+        "minimum": 17.64,
+        "maximum": 18.31
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.9,
+        "minimum": 0.89,
+        "maximum": 1.29
+      },
+      "observedProviderMemoryMiB": {
+        "n": 3,
+        "median": 735.1719961166382,
+        "minimum": 733.4639978408813,
+        "maximum": 744.6719980239868
+      }
+    },
+    {
+      "workers": 2,
+      "size": "MEDIUM",
+      "profile": true,
+      "strategy": "MANUAL_SHARED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 24.124708,
+        "minimum": 24.106991999999998,
+        "maximum": 24.145713
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 8.462,
+        "minimum": 8.36,
+        "maximum": 8.487
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 4.976282,
+        "minimum": 4.879537,
+        "maximum": 5.007535
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.83296,
+        "minimum": 0.814333,
+        "maximum": 0.862202
+      },
+      "directDriverConnectionMillis": {
+        "n": 6,
+        "median": 23.500113499999998,
+        "minimum": 19.599976,
+        "maximum": 48.124892
+      },
+      "springContextInitMillis": {
+        "n": 6,
+        "median": 2916.912529,
+        "minimum": 2739.927173,
+        "maximum": 3005.155897
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 6,
+        "median": 13.176399499999999,
+        "minimum": 6.595798,
+        "maximum": 114.942707
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 17.97,
+        "minimum": 17.73,
+        "maximum": 18.51
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.58,
+        "minimum": 0.5,
+        "maximum": 0.99
+      },
+      "observedProviderMemoryMiB": {
+        "n": 3,
+        "median": 381.8929977416992,
+        "minimum": 376.1379985809326,
+        "maximum": 387.26899814605713
+      }
+    },
+    {
+      "workers": 2,
+      "size": "MEDIUM",
+      "profile": true,
+      "strategy": "TESTBRANCH",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 26.265445,
+        "minimum": 26.245313,
+        "maximum": 26.296812000000003
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 9.107,
+        "minimum": 8.968,
+        "maximum": 9.481
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 6.391931,
+        "minimum": 6.3495420000000005,
+        "maximum": 6.437485
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.933629,
+        "minimum": 0.92748,
+        "maximum": 0.955579
+      },
+      "directDriverConnectionMillis": {
+        "n": 6,
+        "median": 31.616157,
+        "minimum": 29.576572,
+        "maximum": 63.11251
+      },
+      "springContextInitMillis": {
+        "n": 6,
+        "median": 3751.97447,
+        "minimum": 3594.569751,
+        "maximum": 4200.755941
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 6,
+        "median": 11.2422915,
+        "minimum": 7.441987,
+        "maximum": 52.355466
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 20.39,
+        "minimum": 20.2,
+        "maximum": 20.64
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 1.07,
+        "minimum": 0.78,
+        "maximum": 1.34
+      },
+      "observedProviderMemoryMiB": {
+        "n": 3,
+        "median": 404.5119972229004,
+        "minimum": 400.0479974746704,
+        "maximum": 409.9779987335205
+      }
+    },
+    {
+      "workers": 2,
+      "size": "SMALL",
+      "profile": false,
+      "strategy": "SEQUENTIAL",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 13.248719,
+        "minimum": 13.159338,
+        "maximum": 13.364189
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 7.93,
+        "minimum": 7.861,
+        "maximum": 7.98
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 3.603743,
+        "minimum": 3.534977,
+        "maximum": 3.629245
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.7655689999999999,
+        "minimum": 0.718814,
+        "maximum": 0.807712
+      },
+      "directDriverConnectionMillis": {
+        "n": 6,
+        "median": 12.1755795,
+        "minimum": 9.341063,
+        "maximum": 13.071245
+      },
+      "springContextInitMillis": {
+        "n": 6,
+        "median": 1331.5614110000001,
+        "minimum": 1266.548271,
+        "maximum": 1341.46869
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 6,
+        "median": 5.0184845,
+        "minimum": 4.905071,
+        "maximum": 5.508575
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 9.76,
+        "minimum": 9.75,
+        "maximum": 9.8
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.38,
+        "minimum": 0.24,
+        "maximum": 0.66
+      }
+    },
+    {
+      "workers": 2,
+      "size": "SMALL",
+      "profile": false,
+      "strategy": "DUPLICATED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 14.604773,
+        "minimum": 14.510294,
+        "maximum": 14.923745
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 6.506,
+        "minimum": 6.476,
+        "maximum": 6.563
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 5.6885699999999995,
+        "minimum": 5.654564000000001,
+        "maximum": 6.064058
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 1.397826,
+        "minimum": 1.3840640000000002,
+        "maximum": 1.537163
+      },
+      "directDriverConnectionMillis": {
+        "n": 6,
+        "median": 16.3053935,
+        "minimum": 11.617659,
+        "maximum": 24.212858
+      },
+      "springContextInitMillis": {
+        "n": 6,
+        "median": 2102.3713104999997,
+        "minimum": 2059.212147,
+        "maximum": 2180.515703
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 6,
+        "median": 12.5991485,
+        "minimum": 5.568231,
+        "maximum": 44.19108
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 12.64,
+        "minimum": 12.2,
+        "maximum": 13.13
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.44,
+        "minimum": 0.38,
+        "maximum": 0.74
+      }
+    },
+    {
+      "workers": 2,
+      "size": "SMALL",
+      "profile": false,
+      "strategy": "MANUAL_SHARED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 12.318909,
+        "minimum": 11.969217,
+        "maximum": 12.919779
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 6.35,
+        "minimum": 6.168,
+        "maximum": 6.355
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 3.992728,
+        "minimum": 3.822723,
+        "maximum": 4.673511
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 1.085156,
+        "minimum": 0.852485,
+        "maximum": 1.184873
+      },
+      "directDriverConnectionMillis": {
+        "n": 6,
+        "median": 18.235782999999998,
+        "minimum": 13.287513,
+        "maximum": 21.441874
+      },
+      "springContextInitMillis": {
+        "n": 6,
+        "median": 2094.789683,
+        "minimum": 2050.740354,
+        "maximum": 2121.289409
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 6,
+        "median": 9.5611985,
+        "minimum": 5.687304,
+        "maximum": 70.837096
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 12.72,
+        "minimum": 12.69,
+        "maximum": 13.02
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.47,
+        "minimum": 0.39,
+        "maximum": 0.5
+      }
+    },
+    {
+      "workers": 2,
+      "size": "SMALL",
+      "profile": false,
+      "strategy": "TESTBRANCH",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 14.001195,
+        "minimum": 13.935336,
+        "maximum": 14.399959999999998
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 6.856,
+        "minimum": 6.716,
+        "maximum": 7.345
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 5.155798,
+        "minimum": 5.143015,
+        "maximum": 5.253493000000001
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 1.013043,
+        "minimum": 1.002834,
+        "maximum": 1.0782070000000001
+      },
+      "directDriverConnectionMillis": {
+        "n": 6,
+        "median": 25.453785,
+        "minimum": 19.632922,
+        "maximum": 30.309431
+      },
+      "springContextInitMillis": {
+        "n": 6,
+        "median": 2731.2672780000003,
+        "minimum": 2601.616619,
+        "maximum": 2798.972463
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 6,
+        "median": 12.764651,
+        "minimum": 6.900742,
+        "maximum": 28.867788
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 14.41,
+        "minimum": 14.26,
+        "maximum": 14.95
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.59,
+        "minimum": 0.47,
+        "maximum": 0.63
+      }
+    },
+    {
+      "workers": 4,
+      "size": "LARGE",
+      "profile": false,
+      "strategy": "SEQUENTIAL",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 28.130367999999997,
+        "minimum": 27.992587,
+        "maximum": 28.78545
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 20.586,
+        "minimum": 20.318,
+        "maximum": 20.966
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 5.590819000000001,
+        "minimum": 5.491983,
+        "maximum": 5.673477
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.986623,
+        "minimum": 0.974628,
+        "maximum": 1.003192
+      },
+      "directDriverConnectionMillis": {
+        "n": 12,
+        "median": 13.5267205,
+        "minimum": 10.640335,
+        "maximum": 25.610638
+      },
+      "springContextInitMillis": {
+        "n": 12,
+        "median": 1647.904496,
+        "minimum": 1586.701977,
+        "maximum": 1745.140559
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 12,
+        "median": 6.739810500000001,
+        "minimum": 6.201761,
+        "maximum": 7.844224
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 29.71,
+        "minimum": 29.41,
+        "maximum": 30.16
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 1.39,
+        "minimum": 1.17,
+        "maximum": 1.61
+      }
+    },
+    {
+      "workers": 4,
+      "size": "LARGE",
+      "profile": false,
+      "strategy": "DUPLICATED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 36.721762000000005,
+        "minimum": 36.271524,
+        "maximum": 37.003593
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 17.826,
+        "minimum": 17.681,
+        "maximum": 18.038
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 14.354089,
+        "minimum": 14.027129,
+        "maximum": 14.451063
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 3.334483,
+        "minimum": 3.268918,
+        "maximum": 3.360229
+      },
+      "directDriverConnectionMillis": {
+        "n": 12,
+        "median": 35.7214315,
+        "minimum": 16.533587,
+        "maximum": 95.209155
+      },
+      "springContextInitMillis": {
+        "n": 12,
+        "median": 5719.4234595,
+        "minimum": 4752.569394,
+        "maximum": 6323.718422
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 12,
+        "median": 61.416378,
+        "minimum": 8.973548,
+        "maximum": 264.278744
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 41.18,
+        "minimum": 40.98,
+        "maximum": 41.24
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 1.76,
+        "minimum": 1.14,
+        "maximum": 1.93
+      }
+    },
+    {
+      "workers": 4,
+      "size": "LARGE",
+      "profile": false,
+      "strategy": "MANUAL_SHARED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 24.839743,
+        "minimum": 24.734697,
+        "maximum": 24.932971000000002
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 15.536,
+        "minimum": 15.517,
+        "maximum": 15.652
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 6.426842,
+        "minimum": 6.365313,
+        "maximum": 6.636799
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 1.63896,
+        "minimum": 1.6346489999999998,
+        "maximum": 1.65432
+      },
+      "directDriverConnectionMillis": {
+        "n": 12,
+        "median": 32.566047499999996,
+        "minimum": 18.285667,
+        "maximum": 78.542664
+      },
+      "springContextInitMillis": {
+        "n": 12,
+        "median": 5522.469303,
+        "minimum": 5027.760986,
+        "maximum": 6275.02791
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 12,
+        "median": 76.700282,
+        "minimum": 7.250758,
+        "maximum": 266.018864
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 40.89,
+        "minimum": 40.37,
+        "maximum": 41.0
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 1.19,
+        "minimum": 0.94,
+        "maximum": 1.21
+      }
+    },
+    {
+      "workers": 4,
+      "size": "LARGE",
+      "profile": false,
+      "strategy": "TESTBRANCH",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 26.691972,
+        "minimum": 26.486305,
+        "maximum": 27.347845
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 16.801,
+        "minimum": 16.665,
+        "maximum": 17.188
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 6.933077,
+        "minimum": 6.9124229999999995,
+        "maximum": 7.237228
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 1.778608,
+        "minimum": 1.772497,
+        "maximum": 1.8123900000000002
+      },
+      "directDriverConnectionMillis": {
+        "n": 12,
+        "median": 56.700441999999995,
+        "minimum": 20.557247,
+        "maximum": 81.242032
+      },
+      "springContextInitMillis": {
+        "n": 12,
+        "median": 7214.274934499999,
+        "minimum": 6429.440314,
+        "maximum": 7791.207518
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 12,
+        "median": 78.0507895,
+        "minimum": 8.233982,
+        "maximum": 177.586117
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 45.67,
+        "minimum": 45.25,
+        "maximum": 47.25
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 1.1,
+        "minimum": 0.87,
+        "maximum": 1.77
+      }
+    },
+    {
+      "workers": 4,
+      "size": "MEDIUM",
+      "profile": false,
+      "strategy": "SEQUENTIAL",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 19.563584,
+        "minimum": 19.318983,
+        "maximum": 19.86438
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 13.917,
+        "minimum": 13.766,
+        "maximum": 14.13
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 3.721934,
+        "minimum": 3.632004,
+        "maximum": 3.781837
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 1.0395530000000002,
+        "minimum": 1.006955,
+        "maximum": 1.0472460000000001
+      },
+      "directDriverConnectionMillis": {
+        "n": 12,
+        "median": 9.686241,
+        "minimum": 8.36694,
+        "maximum": 23.096879
+      },
+      "springContextInitMillis": {
+        "n": 12,
+        "median": 1193.332075,
+        "minimum": 1140.44528,
+        "maximum": 1301.583754
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 12,
+        "median": 5.205887499999999,
+        "minimum": 4.549188,
+        "maximum": 6.195304
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 18.98,
+        "minimum": 18.18,
+        "maximum": 19.28
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.49,
+        "minimum": 0.49,
+        "maximum": 0.59
+      }
+    },
+    {
+      "workers": 4,
+      "size": "MEDIUM",
+      "profile": false,
+      "strategy": "DUPLICATED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 26.107174999999998,
+        "minimum": 25.558069,
+        "maximum": 26.177462
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 11.376,
+        "minimum": 11.145,
+        "maximum": 11.425
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 9.929300999999999,
+        "minimum": 9.709552,
+        "maximum": 9.957495999999999
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 3.874572,
+        "minimum": 3.807709,
+        "maximum": 3.876607
+      },
+      "directDriverConnectionMillis": {
+        "n": 12,
+        "median": 28.238329,
+        "minimum": 14.832716,
+        "maximum": 74.423701
+      },
+      "springContextInitMillis": {
+        "n": 12,
+        "median": 4095.4371380000002,
+        "minimum": 3467.060253,
+        "maximum": 4650.948817
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 12,
+        "median": 52.98654,
+        "minimum": 5.787732,
+        "maximum": 229.215421
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 26.28,
+        "minimum": 26.06,
+        "maximum": 26.82
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.94,
+        "minimum": 0.82,
+        "maximum": 1.27
+      }
+    },
+    {
+      "workers": 4,
+      "size": "MEDIUM",
+      "profile": false,
+      "strategy": "MANUAL_SHARED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 16.840242999999997,
+        "minimum": 16.822973,
+        "maximum": 17.305554
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 9.836,
+        "minimum": 9.741,
+        "maximum": 10.206
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 4.434887,
+        "minimum": 4.388913,
+        "maximum": 4.443351
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 1.783955,
+        "minimum": 1.751774,
+        "maximum": 1.902064
+      },
+      "directDriverConnectionMillis": {
+        "n": 12,
+        "median": 30.097697500000002,
+        "minimum": 16.938799,
+        "maximum": 59.99374
+      },
+      "springContextInitMillis": {
+        "n": 12,
+        "median": 4041.546063,
+        "minimum": 3845.393723,
+        "maximum": 4305.188225
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 12,
+        "median": 38.716823500000004,
+        "minimum": 5.718411,
+        "maximum": 243.655935
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 26.15,
+        "minimum": 25.65,
+        "maximum": 26.44
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.98,
+        "minimum": 0.51,
+        "maximum": 1.0
+      }
+    },
+    {
+      "workers": 4,
+      "size": "MEDIUM",
+      "profile": false,
+      "strategy": "TESTBRANCH",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 19.177898000000003,
+        "minimum": 18.900999,
+        "maximum": 19.369152
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 11.039,
+        "minimum": 10.579,
+        "maximum": 11.177
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 5.421498,
+        "minimum": 5.362953,
+        "maximum": 5.505742000000001
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 1.9367590000000001,
+        "minimum": 1.890637,
+        "maximum": 1.9743620000000002
+      },
+      "directDriverConnectionMillis": {
+        "n": 12,
+        "median": 37.512621499999995,
+        "minimum": 23.783351,
+        "maximum": 95.74961
+      },
+      "springContextInitMillis": {
+        "n": 12,
+        "median": 5061.93638,
+        "minimum": 4416.977736,
+        "maximum": 5521.132743
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 12,
+        "median": 52.2921655,
+        "minimum": 5.747779,
+        "maximum": 258.669841
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 29.58,
+        "minimum": 28.83,
+        "maximum": 30.55
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.68,
+        "minimum": 0.51,
+        "maximum": 1.22
+      }
+    },
+    {
+      "workers": 4,
+      "size": "SMALL",
+      "profile": false,
+      "strategy": "SEQUENTIAL",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 19.154512999999998,
+        "minimum": 18.381884999999997,
+        "maximum": 19.372823
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 13.575,
+        "minimum": 13.202,
+        "maximum": 13.854
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 3.686534,
+        "minimum": 3.508538,
+        "maximum": 3.83819
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 0.9044059999999999,
+        "minimum": 0.8878429999999999,
+        "maximum": 0.9231459999999999
+      },
+      "directDriverConnectionMillis": {
+        "n": 12,
+        "median": 9.142292000000001,
+        "minimum": 8.36501,
+        "maximum": 13.523975
+      },
+      "springContextInitMillis": {
+        "n": 12,
+        "median": 1224.9526845,
+        "minimum": 1116.489961,
+        "maximum": 1346.788538
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 12,
+        "median": 5.8136695,
+        "minimum": 4.62889,
+        "maximum": 8.667451
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 17.95,
+        "minimum": 17.56,
+        "maximum": 18.48
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.72,
+        "minimum": 0.45,
+        "maximum": 0.83
+      }
+    },
+    {
+      "workers": 4,
+      "size": "SMALL",
+      "profile": false,
+      "strategy": "DUPLICATED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 26.002109,
+        "minimum": 24.988848,
+        "maximum": 26.783373
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 11.726,
+        "minimum": 11.16,
+        "maximum": 12.151
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 10.61083,
+        "minimum": 10.170312,
+        "maximum": 10.863984
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 2.819845,
+        "minimum": 2.7740810000000002,
+        "maximum": 2.869288
+      },
+      "directDriverConnectionMillis": {
+        "n": 12,
+        "median": 31.49514,
+        "minimum": 23.454801,
+        "maximum": 83.758994
+      },
+      "springContextInitMillis": {
+        "n": 12,
+        "median": 4367.0519825,
+        "minimum": 3903.838936,
+        "maximum": 4644.406871
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 12,
+        "median": 28.127825,
+        "minimum": 9.000616,
+        "maximum": 222.356499
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 27.04,
+        "minimum": 26.14,
+        "maximum": 28.39
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.82,
+        "minimum": 0.67,
+        "maximum": 0.89
+      }
+    },
+    {
+      "workers": 4,
+      "size": "SMALL",
+      "profile": false,
+      "strategy": "MANUAL_SHARED",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 16.674027,
+        "minimum": 16.574767,
+        "maximum": 16.677816999999997
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 10.103,
+        "minimum": 10.088,
+        "maximum": 10.144
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 4.348827,
+        "minimum": 4.299456,
+        "maximum": 4.361732
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 1.3266120000000001,
+        "minimum": 1.303212,
+        "maximum": 1.3870019999999998
+      },
+      "directDriverConnectionMillis": {
+        "n": 12,
+        "median": 33.1191675,
+        "minimum": 11.615779,
+        "maximum": 52.842857
+      },
+      "springContextInitMillis": {
+        "n": 12,
+        "median": 4429.134602,
+        "minimum": 3423.336893,
+        "maximum": 4972.358364
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 12,
+        "median": 33.027013,
+        "minimum": 5.79939,
+        "maximum": 174.99126
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 26.71,
+        "minimum": 26.43,
+        "maximum": 27.09
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.66,
+        "minimum": 0.56,
+        "maximum": 0.68
+      }
+    },
+    {
+      "workers": 4,
+      "size": "SMALL",
+      "profile": false,
+      "strategy": "TESTBRANCH",
+      "ownerTotalSeconds": {
+        "n": 3,
+        "median": 19.723749,
+        "minimum": 18.644333,
+        "maximum": 19.884863000000003
+      },
+      "mavenReportedSeconds": {
+        "n": 3,
+        "median": 11.553,
+        "minimum": 10.912,
+        "maximum": 11.685
+      },
+      "provisionSeconds": {
+        "n": 3,
+        "median": 5.698404,
+        "minimum": 5.459595,
+        "maximum": 5.729982
+      },
+      "cleanupSeconds": {
+        "n": 3,
+        "median": 1.572519,
+        "minimum": 1.4736099999999999,
+        "maximum": 1.5991300000000002
+      },
+      "directDriverConnectionMillis": {
+        "n": 12,
+        "median": 38.6950545,
+        "minimum": 24.929285,
+        "maximum": 52.770928
+      },
+      "springContextInitMillis": {
+        "n": 12,
+        "median": 5712.255073,
+        "minimum": 5078.781128,
+        "maximum": 6085.867436
+      },
+      "forkAdmissionWaitMillis": {
+        "n": 12,
+        "median": 40.3340775,
+        "minimum": 6.040621,
+        "maximum": 194.309628
+      },
+      "testWorkerCpuSeconds": {
+        "n": 3,
+        "median": 31.34,
+        "minimum": 30.13,
+        "maximum": 32.48
+      },
+      "ownerCpuSeconds": {
+        "n": 3,
+        "median": 0.98,
+        "minimum": 0.61,
+        "maximum": 1.12
+      }
+    }
+  ],
+  "limits": [
+    "Three repetitions describe these bounded runs; ranges are observed minima/maxima, not confidence intervals",
+    "Fresh preallocated direct-provider leases; coordinator HTTP acquisition and Maven extension discovery are outside this comparison",
+    "Owner trial total includes provision, actual Maven workers and cleanup; Maven reported build time excludes launcher bootstrap",
+    "Owner/test-worker CPU excludes the controlling Maven JVM; it is not total Java CPU",
+    "Direct JDBC connection timing includes any socket incarnation checks; it is not an isolated network-only measurement",
+    "Independent configurations used different runner VMs; avoid causal scaling claims across configurations",
+    "Profile rows remain separate; Docker values are sampled provider maxima, not total CI memory",
+    "Original endpoint transport was owner-private plaintext; later encrypted-transport verification is a separate campaign"
+  ],
+  "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48031159853",
+  "workflowConclusion": "failure",
+  "eightWorkerDisposition": "All three sizes stopped at the retained headroom guard before warmup; no eight-worker measurements. Exact free bytes at that later guard were not recorded by the initial harness."
+}

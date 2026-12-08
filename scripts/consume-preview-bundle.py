@@ -123,7 +123,7 @@ def sidecar(base,probe):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--preview',type=Path,required=True);parser.add_argument('--destination',type=Path,required=True)
-    parser.add_argument('--forks',type=int,choices=(1,2,4,8),default=2);parser.add_argument('--record-phases',action='store_true')
+    parser.add_argument('--forks',type=int,choices=(1,2,4,8),default=2);parser.add_argument('--record-phases',action='store_true');parser.add_argument('--repeat',type=int,choices=(1,2),default=1)
     args=parser.parse_args();preview=args.preview.resolve();base=args.destination.resolve()
     if os.name=='nt':os.environ.setdefault('DOCKER_HOST','npipe:////./pipe/docker_engine_linux')
     require(base.is_relative_to((ROOT/'.audit').resolve()),'Keep generated evidence in ignored .audit')
@@ -158,8 +158,11 @@ def main():
     module('prepare-developer-preview.py').settings(base/'consumer-settings.xml',cache)
     (base/'experiment.json').write_text(json.dumps(manifest,indent=2)+'\n')
     (base/'validated-setup.json').write_text(json.dumps(dict(valid=True,artifacts=33,version=manifest['version'],businessSourcesUnchanged=True))+'\n')
-    code=probe.run(argparse.Namespace(experiment=base,forks=args.forks,attempt=1,record_phases=args.record_phases));require(code==0,'Actual consumption incomplete')
-    observations=json.loads((base/f'probe-forks{args.forks}-attempt1/pre-teardown-snapshots.json').read_text());images=[]
+    observations={}
+    for attempt in range(1,args.repeat+1):
+        code=probe.run(argparse.Namespace(experiment=base,forks=args.forks,attempt=attempt,record_phases=args.record_phases));require(code==0,'Actual consumption incomplete')
+        observations.update(json.loads((base/f'probe-forks{args.forks}-attempt{attempt}/pre-teardown-snapshots.json').read_text()))
+    images=[]
     for name,port in [('postgres','5432/tcp'),('kafka','9092/tcp'),('redis','6379/tcp')]:
         identities={row['imageId'] for row in observations.values() if port in row['ports']};require(len(identities)==1,'Ambiguous runtime image')
         image=identities.pop();dockerfile=base/'source'/('testbranch-'+name)/('src/main/resources/testbranch/images/'+name+'/Dockerfile')

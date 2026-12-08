@@ -1,0 +1,36 @@
+name: Actual-fork comparison evidence
+on:
+  workflow_dispatch:
+    inputs:
+      campaign_run_id:
+        description: Completed full comparison campaign; failures remain part of its evidence
+        required: true
+        default: '48031159853'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  summarize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: actual-fork-*
+          path: .audit/comparison-evidence
+          run-id: ${{ inputs.campaign_run_id }}
+          github-token: ${{ github.token }}
+      - name: Install the existing pinned plotting dependencies
+        run: python -I -m pip --isolated install --disable-pip-version-check --requirement qualification/scale/plotting/requirements.txt
+      - name: Validate actual XML and measurements, retain failures, and generate bounded summaries and figures
+        run: python -I scripts/summarize-fork-comparison.py .audit/comparison-evidence .audit/comparison-summary --plot
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-fork-comparison-summary
+          path: .audit/comparison-summary/
+          if-no-files-found: error

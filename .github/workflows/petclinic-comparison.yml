@@ -1,0 +1,59 @@
+name: Paired pinned Petclinic comparison
+on:
+  workflow_dispatch:
+    inputs:
+      preview_run_id:
+        description: Completed workflow containing the exact unpublished preview bundle
+        required: true
+        default: '48028135920'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/download-artifact@v4
+        with:
+          name: unpublished-preview-candidate
+          path: .audit/preview-download
+          run-id: ${{ inputs.preview_run_id }}
+          github-token: ${{ github.token }}
+      - name: Install checksum-pinned Maven 3.9.16
+        run: |
+          mkdir -p .audit/tools
+          curl --fail --location --retry 0 https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.tar.gz -o .audit/tools/maven.tar.gz
+          printf '%s  %s\n' '831a8591fe20c8243b1dbe7d71e3244f31d1665b0804b2e825e38cbbe5ce0cafb8338851f90780735568773e0a6cd07bbec107cda0b896b008b861075358b6f6' '.audit/tools/maven.tar.gz' | sha512sum --check -
+          tar -xzf .audit/tools/maven.tar.gz -C .audit/tools
+          echo "$GITHUB_WORKSPACE/.audit/tools/apache-maven-3.9.16/bin" >> "$GITHUB_PATH"
+      - name: Execute equivalent original methods, same PostgreSQL image, paired random timing and separate profiling
+        run: python3 -I scripts/compare-petclinic-preview.py --preview .audit/preview-download --destination .audit/petclinic-comparison
+      - name: Stage only measurements, selected logs, XML and ownership observations
+        if: always()
+        run: |
+          python3 -I - <<'PY'
+          import shutil
+          from pathlib import Path
+          base=Path('.audit/petclinic-comparison');out=Path('target/petclinic-comparison');out.mkdir(parents=True,exist_ok=True)
+          for pattern in ('*.json','*.csv','*.log','postgres-image.txt'):
+              for path in base.glob(pattern):shutil.copyfile(path,out/path.name)
+          for kind in ('warmup','timing','profile'):
+              for run in base.glob(kind+'-*'):
+                  if not run.is_dir():continue
+                  target=out/run.name;target.mkdir()
+                  for pattern in ('*.json','*.log','*.xml','*.patch'):
+                      for path in run.glob(pattern):shutil.copyfile(path,target/path.name)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paired-petclinic-comparison
+          path: target/petclinic-comparison/
+          if-no-files-found: error
