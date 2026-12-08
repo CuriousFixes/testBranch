@@ -1,0 +1,102 @@
+name: Bounded actual-fork comparison
+on:
+  workflow_dispatch:
+    inputs:
+      preview_run_id:
+        description: Completed unpublished-preview workflow containing the exact candidate bundle
+        required: true
+        default: '48028135920'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  compile-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/download-artifact@v4
+        with:
+          name: unpublished-preview-candidate
+          path: .audit/preview-download
+          run-id: ${{ inputs.preview_run_id }}
+          github-token: ${{ github.token }}
+      - name: Compile the standalone main and JUnit worker sources against exact preview bytes
+        run: python3 -I scripts/run-fork-benchmark.py --preview .audit/preview-download --destination .audit/compile-contract --workers 1 --size SMALL --compile-only
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fork-comparison-compile-contract
+          path: |
+            .audit/compile-contract/result.json
+            .audit/compile-contract/compile.log
+          if-no-files-found: error
+  compare:
+    needs: compile-contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        workers: [1, 2, 4, 8]
+        size: [SMALL, MEDIUM, LARGE]
+        profile: [false]
+        include:
+          - workers: 2
+            size: MEDIUM
+            profile: true
+    env:
+      WORKERS: ${{ matrix.workers }}
+      SIZE: ${{ matrix.size }}
+      PROFILE: ${{ matrix.profile }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/download-artifact@v4
+        with:
+          name: unpublished-preview-candidate
+          path: .audit/preview-download
+          run-id: ${{ inputs.preview_run_id }}
+          github-token: ${{ github.token }}
+      - name: Install checksum-pinned Maven 3.9.16
+        run: |
+          mkdir -p .audit/tools
+          curl --fail --location --retry 0 https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.tar.gz -o .audit/tools/maven.tar.gz
+          printf '%s  %s\n' '831a8591fe20c8243b1dbe7d71e3244f31d1665b0804b2e825e38cbbe5ce0cafb8338851f90780735568773e0a6cd07bbec107cda0b896b008b861075358b6f6' '.audit/tools/maven.tar.gz' | sha512sum --check -
+          tar -xzf .audit/tools/maven.tar.gz -C .audit/tools
+          echo "$GITHUB_WORKSPACE/.audit/tools/apache-maven-3.9.16/bin" >> "$GITHUB_PATH"
+      - name: Run guarded repeated comparison; profiling is a separate matrix entry
+        run: |
+          args=()
+          if [ "$PROFILE" = true ]; then args+=(--profile); fi
+          python3 -I scripts/run-fork-benchmark.py --preview .audit/preview-download --destination .audit/comparison --workers "$WORKERS" --size "$SIZE" "${args[@]}"
+      - name: Stage measurements and actual XML without credentials or dependency repositories
+        if: always()
+        run: |
+          python3 -I - <<'PY'
+          import shutil
+          from pathlib import Path
+          base=Path('.audit/comparison');out=Path('target/fork-comparison');out.mkdir(parents=True,exist_ok=True)
+          for pattern in ('result.json','*.csv','*.properties','compile.log','benchmark.log'):
+              for path in base.glob(pattern):shutil.copyfile(path,out/path.name)
+          for run in (base/'results.csv.forks').glob('run-*'):
+              target=out/'maven-executions'/run.name;target.mkdir(parents=True)
+              for pattern in ('*.result.properties','*.ready','complete.properties','launcher.properties','maven.log'):
+                  for path in run.glob(pattern):shutil.copyfile(path,target/path.name)
+              if (run/'surefire-reports').is_dir():shutil.copytree(run/'surefire-reports',target/'surefire-reports')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-fork-${{ matrix.workers }}-${{ matrix.size }}-profile-${{ matrix.profile }}
+          path: target/fork-comparison/
+          if-no-files-found: error

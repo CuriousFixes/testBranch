@@ -188,3 +188,18 @@ expected-negative executions from successful tests. Both modules compile, and 13
 unit tests pass. The current Windows Kafka attempt was blocked before launch by the existing 2 GiB
 host headroom guard (1,301,078,016 bytes available); real-container after verification remains pending.
 No release acceptance is inferred from compilation or a resource-blocked attempt.
+
+
+The PostgreSQL/Kafka correction at `081a81df0983fa1b584c693f07f53f0d21db77da` now has
+executed Linux after evidence. The full reactor produced 78 Surefire and 102 Failsafe tests across
+50 suites, with zero failures/errors/skips. The unchanged retention regressions and existing lost-DDL,
+server-identity and secondary-admin-close cases passed. These results supersede the earlier pending
+after status; the Windows memory-blocked attempt remains retained.
+
+The exact-source preview.4 workflow at `47865514c2b0aa90afae3b57dd8ce8881ff72018` produced a
+completed 33-file bundle and passed isolated two-fork consumption plus two four-fork repetitions.
+Pinned Petclinic (2 original / 3 adapted), JHipster (17 / 18) and Kafka payment (3 / 4) selections
+passed their actual XML and exact-container/anonymous-volume cleanup checks.
+[Artifact and application evidence](evidence/preview-4-qualification.json) preserves identities and hashes.
+These are functional demonstrations, not comparative performance measurements. Remaining final
+acceptance, Windows storage failures and historical unexplained incidents are not resolved by these passes.

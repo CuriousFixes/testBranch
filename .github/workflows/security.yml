@@ -209,7 +209,7 @@ jobs:
         run: mvn -B -ntp -DskipTests -Dtestbranch.enabled=false clean package
       - name: Compile standalone qualification sources for static analysis
         run: |
-          for module in concurrency redis reliability scale; do
+          for module in concurrency redis reliability scale forks; do
             mvn -B -ntp -f "qualification/$module/pom.xml" -DskipTests clean package
           done
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

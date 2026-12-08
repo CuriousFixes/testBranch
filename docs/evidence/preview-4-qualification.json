@@ -1,0 +1,926 @@
+{
+  "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+  "version": "0.1.0-preview.4",
+  "completed": true,
+  "published": false,
+  "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48028135920",
+  "bundle": {
+    "bundle": "testbranch-0.1.0-preview.4-47865514c2b0.zip",
+    "bytes": 2662028,
+    "candidateSha256": "f0bf8cd1ad35904fe65a994a7d165b6c810bf9170d5b27b4423159cff49c34ba",
+    "sha256": "c2fb1b2c4b9136f458f07b5545ad8917e0eebff4da2b8f42803559f9ca6ac31f",
+    "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+  },
+  "candidateManifestSha256": "f0bf8cd1ad35904fe65a994a7d165b6c810bf9170d5b27b4423159cff49c34ba",
+  "artifactCount": 33,
+  "artifacts": [
+    {
+      "bytes": 5672,
+      "coordinates": {
+        "artifactId": "testbranch-parent",
+        "classifier": null,
+        "groupId": "io.curiousfixes",
+        "type": "pom",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-parent/0.1.0-preview.4/testbranch-parent-0.1.0-preview.4.pom",
+      "sha256": "eea4de010e6389df9d8d613868a9fbac6424e5313127aa82f4334411fc3dcbac",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "bytes": 1825,
+      "coordinates": {
+        "artifactId": "testbranch-core",
+        "classifier": null,
+        "groupId": "io.curiousfixes",
+        "type": "pom",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-core/0.1.0-preview.4/testbranch-core-0.1.0-preview.4.pom",
+      "sha256": "e497dd728d960afa95d5263b3e01783ea18f83eb8a45f627909e6ee726621e26",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 40,
+        "requiredEntries": [
+          "io/curiousfixes/testbranch/core/WorkerEnvironment.class"
+        ],
+        "uncompressedBytes": 115044
+      },
+      "bytes": 59069,
+      "coordinates": {
+        "artifactId": "testbranch-core",
+        "classifier": null,
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-core/0.1.0-preview.4/testbranch-core-0.1.0-preview.4.jar",
+      "sha256": "61016e39eb35b5bdc052a91b96f112d5cb29395d8f3915f3d02a290cd1233710",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 20,
+        "requiredEntries": [
+          "io/curiousfixes/testbranch/core/WorkerEnvironment.java"
+        ],
+        "uncompressedBytes": 63452
+      },
+      "bytes": 22698,
+      "coordinates": {
+        "artifactId": "testbranch-core",
+        "classifier": "sources",
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-core/0.1.0-preview.4/testbranch-core-0.1.0-preview.4-sources.jar",
+      "sha256": "8342e3b7dbd9d8ca9cf75dfd41e940c0be0e526b40721acd233356f9f3099081",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 89,
+        "requiredEntries": [
+          "index.html",
+          "io/curiousfixes/testbranch/core/WorkerEnvironment.html"
+        ],
+        "uncompressedBytes": 814306
+      },
+      "bytes": 201651,
+      "coordinates": {
+        "artifactId": "testbranch-core",
+        "classifier": "javadoc",
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-core/0.1.0-preview.4/testbranch-core-0.1.0-preview.4-javadoc.jar",
+      "sha256": "666d3c89d457f0faa3f43b4f8211d20482872c6a9ff399b1b7419563ffce1b40",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "bytes": 2437,
+      "coordinates": {
+        "artifactId": "testbranch-postgres",
+        "classifier": null,
+        "groupId": "io.curiousfixes",
+        "type": "pom",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-postgres/0.1.0-preview.4/testbranch-postgres-0.1.0-preview.4.pom",
+      "sha256": "a4cae1f29e2195f286ffdd02b03e44834defe36a5d01128e32ebe79512f1345c",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 31,
+        "requiredEntries": [
+          "io/curiousfixes/testbranch/postgres/PostgreSqlTestBranch.class"
+        ],
+        "uncompressedBytes": 94474
+      },
+      "bytes": 45809,
+      "coordinates": {
+        "artifactId": "testbranch-postgres",
+        "classifier": null,
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-postgres/0.1.0-preview.4/testbranch-postgres-0.1.0-preview.4.jar",
+      "sha256": "f68f45e4feca8cfe7c3b3a8cedbdee6fdb2a8808df44b62e64be1549b4c5823f",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 21,
+        "requiredEntries": [
+          "io/curiousfixes/testbranch/postgres/PostgreSqlTestBranch.java"
+        ],
+        "uncompressedBytes": 68959
+      },
+      "bytes": 18536,
+      "coordinates": {
+        "artifactId": "testbranch-postgres",
+        "classifier": "sources",
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-postgres/0.1.0-preview.4/testbranch-postgres-0.1.0-preview.4-sources.jar",
+      "sha256": "e7f8dde724ca500abe89b8a28e79f69fc14e22e792375d96300e2e0c30246bfc",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 53,
+        "requiredEntries": [
+          "index.html",
+          "io/curiousfixes/testbranch/postgres/PostgreSqlTestBranch.html"
+        ],
+        "uncompressedBytes": 401070
+      },
+      "bytes": 117658,
+      "coordinates": {
+        "artifactId": "testbranch-postgres",
+        "classifier": "javadoc",
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-postgres/0.1.0-preview.4/testbranch-postgres-0.1.0-preview.4-javadoc.jar",
+      "sha256": "fef06a004f9a975c71fb1a246622f7e362efb6559c77b57034f9040b30c4b659",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "bytes": 2640,
+      "coordinates": {
+        "artifactId": "testbranch-junit5",
+        "classifier": null,
+        "groupId": "io.curiousfixes",
+        "type": "pom",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-junit5/0.1.0-preview.4/testbranch-junit5-0.1.0-preview.4.pom",
+      "sha256": "4412963b91423ea91bfd196eed5585d83fe7f6891a130502729067573b2cd82b",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 17,
+        "requiredEntries": [
+          "io/curiousfixes/testbranch/junit5/TestBranchEnvironment.class"
+        ],
+        "uncompressedBytes": 24256
+      },
+      "bytes": 12019,
+      "coordinates": {
+        "artifactId": "testbranch-junit5",
+        "classifier": null,
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-junit5/0.1.0-preview.4/testbranch-junit5-0.1.0-preview.4.jar",
+      "sha256": "47ce9e532dfb11cb843378d4c50064bb50cd5f49bd5d2993bd8d3477cbf4aed1",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 15,
+        "requiredEntries": [
+          "io/curiousfixes/testbranch/junit5/TestBranchEnvironment.java"
+        ],
+        "uncompressedBytes": 12256
+      },
+      "bytes": 5988,
+      "coordinates": {
+        "artifactId": "testbranch-junit5",
+        "classifier": "sources",
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-junit5/0.1.0-preview.4/testbranch-junit5-0.1.0-preview.4-sources.jar",
+      "sha256": "332adaaaebb75642387793de9594fc7c28bbf12654638148105f513d14bd1a48",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 46,
+        "requiredEntries": [
+          "index.html",
+          "io/curiousfixes/testbranch/junit5/TestBranchEnvironment.html"
+        ],
+        "uncompressedBytes": 287044
+      },
+      "bytes": 98851,
+      "coordinates": {
+        "artifactId": "testbranch-junit5",
+        "classifier": "javadoc",
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-junit5/0.1.0-preview.4/testbranch-junit5-0.1.0-preview.4-javadoc.jar",
+      "sha256": "064459e67c7fbc0280dab8a9bd38d4649ede62f4b5d9a106fac55df9ff5420fa",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "bytes": 5194,
+      "coordinates": {
+        "artifactId": "testbranch-spring-boot",
+        "classifier": null,
+        "groupId": "io.curiousfixes",
+        "type": "pom",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-spring-boot/0.1.0-preview.4/testbranch-spring-boot-0.1.0-preview.4.pom",
+      "sha256": "06be62ffd7de73c3ab3635f177206471fd93dee43f84d32d0db661c8604806ab",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 23,
+        "requiredEntries": [
+          "io/curiousfixes/testbranch/spring/boot/TestBranchSpringEnvironment.class"
+        ],
+        "uncompressedBytes": 36908
+      },
+      "bytes": 18028,
+      "coordinates": {
+        "artifactId": "testbranch-spring-boot",
+        "classifier": null,
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-spring-boot/0.1.0-preview.4/testbranch-spring-boot-0.1.0-preview.4.jar",
+      "sha256": "9270353e8728666e5989fafe944f99084a0a1b036ffc78e11999a3c0f28e8a8e",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 19,
+        "requiredEntries": [
+          "io/curiousfixes/testbranch/spring/boot/TestBranchSpringEnvironment.java"
+        ],
+        "uncompressedBytes": 19593
+      },
+      "bytes": 8901,
+      "coordinates": {
+        "artifactId": "testbranch-spring-boot",
+        "classifier": "sources",
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-spring-boot/0.1.0-preview.4/testbranch-spring-boot-0.1.0-preview.4-sources.jar",
+      "sha256": "867247ab814a8c8c376589d928273d3e8e16c2cb6b9996fca56f73d1ebc26761",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 51,
+        "requiredEntries": [
+          "index.html",
+          "io/curiousfixes/testbranch/spring/boot/TestBranchSpringEnvironment.html"
+        ],
+        "uncompressedBytes": 328139
+      },
+      "bytes": 108808,
+      "coordinates": {
+        "artifactId": "testbranch-spring-boot",
+        "classifier": "javadoc",
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-spring-boot/0.1.0-preview.4/testbranch-spring-boot-0.1.0-preview.4-javadoc.jar",
+      "sha256": "125942b95e4bd038ec5f90211c8a26b6280edd07f2bbc60d5261ad0e06176dec",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "bytes": 2032,
+      "coordinates": {
+        "artifactId": "testbranch-redis",
+        "classifier": null,
+        "groupId": "io.curiousfixes",
+        "type": "pom",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-redis/0.1.0-preview.4/testbranch-redis-0.1.0-preview.4.pom",
+      "sha256": "6c53bb7ef37db0837dde10bc963813985fb022f3a807dc3dff3217cad6e58501",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 27,
+        "requiredEntries": [
+          "io/curiousfixes/testbranch/redis/RedisTestBranch.class"
+        ],
+        "uncompressedBytes": 59726
+      },
+      "bytes": 29043,
+      "coordinates": {
+        "artifactId": "testbranch-redis",
+        "classifier": null,
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-redis/0.1.0-preview.4/testbranch-redis-0.1.0-preview.4.jar",
+      "sha256": "e38c7aeb202361d903f76ba1cf31b47c5c7b4bd1d535663d760abb005e98444c",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 20,
+        "requiredEntries": [
+          "io/curiousfixes/testbranch/redis/RedisTestBranch.java"
+        ],
+        "uncompressedBytes": 32138
+      },
+      "bytes": 11768,
+      "coordinates": {
+        "artifactId": "testbranch-redis",
+        "classifier": "sources",
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-redis/0.1.0-preview.4/testbranch-redis-0.1.0-preview.4-sources.jar",
+      "sha256": "b26bb0b61cceac1abde9255b56164264d30a833ad5d10368629b320a3a3502e6",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 51,
+        "requiredEntries": [
+          "index.html",
+          "io/curiousfixes/testbranch/redis/RedisTestBranch.html"
+        ],
+        "uncompressedBytes": 367619
+      },
+      "bytes": 112432,
+      "coordinates": {
+        "artifactId": "testbranch-redis",
+        "classifier": "javadoc",
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-redis/0.1.0-preview.4/testbranch-redis-0.1.0-preview.4-javadoc.jar",
+      "sha256": "db156f3ecca6f2400ec892536f7bc566c59cbae19daaae56d39e71d7adac371f",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "bytes": 2066,
+      "coordinates": {
+        "artifactId": "testbranch-kafka",
+        "classifier": null,
+        "groupId": "io.curiousfixes",
+        "type": "pom",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-kafka/0.1.0-preview.4/testbranch-kafka-0.1.0-preview.4.pom",
+      "sha256": "08487bcac1374d34d1a7a1dc22e2e1d5739190697982400659a9c8eafb295551",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 26,
+        "requiredEntries": [
+          "io/curiousfixes/testbranch/kafka/KafkaTestBranch.class"
+        ],
+        "uncompressedBytes": 49441
+      },
+      "bytes": 25188,
+      "coordinates": {
+        "artifactId": "testbranch-kafka",
+        "classifier": null,
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-kafka/0.1.0-preview.4/testbranch-kafka-0.1.0-preview.4.jar",
+      "sha256": "540adc4e901340cd244d5443f51d298780b0cce5c1ff0c8d76e271cbbd2a6a18",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 19,
+        "requiredEntries": [
+          "io/curiousfixes/testbranch/kafka/KafkaTestBranch.java"
+        ],
+        "uncompressedBytes": 27254
+      },
+      "bytes": 10662,
+      "coordinates": {
+        "artifactId": "testbranch-kafka",
+        "classifier": "sources",
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-kafka/0.1.0-preview.4/testbranch-kafka-0.1.0-preview.4-sources.jar",
+      "sha256": "bb3a00d0540181c69ae4e622fd5e711e645e49466ea9ba8a257a305e34c9a94f",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 51,
+        "requiredEntries": [
+          "index.html",
+          "io/curiousfixes/testbranch/kafka/KafkaTestBranch.html"
+        ],
+        "uncompressedBytes": 367048
+      },
+      "bytes": 112523,
+      "coordinates": {
+        "artifactId": "testbranch-kafka",
+        "classifier": "javadoc",
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-kafka/0.1.0-preview.4/testbranch-kafka-0.1.0-preview.4-javadoc.jar",
+      "sha256": "eb91e23b644051720b52ab0689204f041fe38907dcda4731b5d385127413ddf9",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "bytes": 2258,
+      "coordinates": {
+        "artifactId": "testbranch-coordinator",
+        "classifier": null,
+        "groupId": "io.curiousfixes",
+        "type": "pom",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-coordinator/0.1.0-preview.4/testbranch-coordinator-0.1.0-preview.4.pom",
+      "sha256": "c3812451a954ffc8a284866f0fca8161c4a60723865ba97f14bd9a6233f0c2db",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 39,
+        "requiredEntries": [
+          "io/curiousfixes/testbranch/coordinator/PostgreSqlCoordinator.class"
+        ],
+        "uncompressedBytes": 139429
+      },
+      "bytes": 65392,
+      "coordinates": {
+        "artifactId": "testbranch-coordinator",
+        "classifier": null,
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-coordinator/0.1.0-preview.4/testbranch-coordinator-0.1.0-preview.4.jar",
+      "sha256": "6f00f285fb53f6fda7dda46d5a3cf778ecb92341590de45269e06fd8c96d008d",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 22,
+        "requiredEntries": [
+          "io/curiousfixes/testbranch/coordinator/PostgreSqlCoordinator.java"
+        ],
+        "uncompressedBytes": 71427
+      },
+      "bytes": 24071,
+      "coordinates": {
+        "artifactId": "testbranch-coordinator",
+        "classifier": "sources",
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-coordinator/0.1.0-preview.4/testbranch-coordinator-0.1.0-preview.4-sources.jar",
+      "sha256": "bdbcc53d65ac8471cd42e591678a5354731df7501d7f3e7da585505087bbc267",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 61,
+        "requiredEntries": [
+          "index.html",
+          "io/curiousfixes/testbranch/coordinator/PostgreSqlCoordinator.html"
+        ],
+        "uncompressedBytes": 573800
+      },
+      "bytes": 142833,
+      "coordinates": {
+        "artifactId": "testbranch-coordinator",
+        "classifier": "javadoc",
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-coordinator/0.1.0-preview.4/testbranch-coordinator-0.1.0-preview.4-javadoc.jar",
+      "sha256": "01ee2303d62f1dfa124879dd263e52b31b71f08d857e847769ca76e64ebb848b",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "bytes": 1850,
+      "coordinates": {
+        "artifactId": "testbranch-maven-extension",
+        "classifier": null,
+        "groupId": "io.curiousfixes",
+        "type": "pom",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-maven-extension/0.1.0-preview.4/testbranch-maven-extension-0.1.0-preview.4.pom",
+      "sha256": "4af728da68d47fe2062f05cf53f73e7cfcb2cf604bceb9965d4dfe6e7bd0208a",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 14,
+        "requiredEntries": [
+          "io/curiousfixes/testbranch/maven/TestBranchLifecycleParticipant.class"
+        ],
+        "uncompressedBytes": 9965
+      },
+      "bytes": 6491,
+      "coordinates": {
+        "artifactId": "testbranch-maven-extension",
+        "classifier": null,
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-maven-extension/0.1.0-preview.4/testbranch-maven-extension-0.1.0-preview.4.jar",
+      "sha256": "56a16e3f27b82838c382488cc70db44ecf2c3f29b59f98ba8b6e90552dafa89b",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 14,
+        "requiredEntries": [
+          "io/curiousfixes/testbranch/maven/TestBranchLifecycleParticipant.java"
+        ],
+        "uncompressedBytes": 7159
+      },
+      "bytes": 4448,
+      "coordinates": {
+        "artifactId": "testbranch-maven-extension",
+        "classifier": "sources",
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-maven-extension/0.1.0-preview.4/testbranch-maven-extension-0.1.0-preview.4-sources.jar",
+      "sha256": "577cf2561cfba52e7b69fbd57124888512dbce0c1dab669c9f9f0deda86145e3",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    },
+    {
+      "archive": {
+        "entryCount": 44,
+        "requiredEntries": [
+          "index.html",
+          "io/curiousfixes/testbranch/maven/TestBranchLifecycleParticipant.html"
+        ],
+        "uncompressedBytes": 275813
+      },
+      "bytes": 95890,
+      "coordinates": {
+        "artifactId": "testbranch-maven-extension",
+        "classifier": "javadoc",
+        "groupId": "io.curiousfixes",
+        "type": "jar",
+        "version": "0.1.0-preview.4"
+      },
+      "path": "io/curiousfixes/testbranch-maven-extension/0.1.0-preview.4/testbranch-maven-extension-0.1.0-preview.4-javadoc.jar",
+      "sha256": "4e9f4e99e0376d1a4999b7ae78eebd0612f3cc16ced425c00cf589e1696e18de",
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018"
+    }
+  ],
+  "forks": [
+    {
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+      "version": "0.1.0-preview.4",
+      "forks": 2,
+      "attempt": 1,
+      "status": "PASSED",
+      "junit": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "observedWallSeconds": 72.541859407,
+      "actualForksPerPhase": 2,
+      "exactContainersAbsent": true,
+      "exactVolumesAbsent": true,
+      "artifactsUnchanged": true,
+      "daemonId": "5e6d5f43-d65b-4607-ab1a-5e3524e9d4fe",
+      "hostFreeBytes": 15539830784,
+      "requiredHostBytes": 2147483648
+    },
+    {
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+      "version": "0.1.0-preview.4",
+      "forks": 4,
+      "attempt": 1,
+      "status": "PASSED",
+      "junit": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "observedWallSeconds": 66.49840827600002,
+      "actualForksPerPhase": 4,
+      "exactContainersAbsent": true,
+      "exactVolumesAbsent": true,
+      "artifactsUnchanged": true,
+      "daemonId": "5e6d5f43-d65b-4607-ab1a-5e3524e9d4fe",
+      "hostFreeBytes": 15629225984,
+      "requiredHostBytes": 2952790016
+    },
+    {
+      "sourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+      "version": "0.1.0-preview.4",
+      "forks": 4,
+      "attempt": 2,
+      "status": "PASSED",
+      "junit": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "observedWallSeconds": 68.125574935,
+      "actualForksPerPhase": 4,
+      "exactContainersAbsent": true,
+      "exactVolumesAbsent": true,
+      "artifactsUnchanged": true,
+      "daemonId": "5e6d5f43-d65b-4607-ab1a-5e3524e9d4fe",
+      "hostFreeBytes": 15595462656,
+      "requiredHostBytes": 2952790016
+    }
+  ],
+  "independentApplications": [
+    {
+      "application": "jhipster",
+      "mode": "adapted",
+      "upstreamCommit": "6f961d00ba3591f02cdf6d2b523c7aec86470171",
+      "complete": true,
+      "tests": {
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "testbranchLibrarySourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+      "libraryVersion": "0.1.0-preview.4",
+      "versionedPatchSha256": "55954426d2718788fd04ee0af401d32e3f4ffaa8ca3b5df6bb6117dc5f8415e9",
+      "verifiedInstalledBinaryArtifacts": {
+        "testbranch-core": "61016e39eb35b5bdc052a91b96f112d5cb29395d8f3915f3d02a290cd1233710",
+        "testbranch-postgres": "f68f45e4feca8cfe7c3b3a8cedbdee6fdb2a8808df44b62e64be1549b4c5823f",
+        "testbranch-junit5": "47ce9e532dfb11cb843378d4c50064bb50cd5f49bd5d2993bd8d3477cbf4aed1",
+        "testbranch-spring-boot": "9270353e8728666e5989fafe944f99084a0a1b036ffc78e11999a3c0f28e8a8e",
+        "testbranch-redis": "e38c7aeb202361d903f76ba1cf31b47c5c7b4bd1d535663d760abb005e98444c",
+        "testbranch-kafka": "540adc4e901340cd244d5443f51d298780b0cce5c1ff0c8d76e271cbbd2a6a18",
+        "testbranch-coordinator": "6f00f285fb53f6fda7dda46d5a3cf778ecb92341590de45269e06fd8c96d008d",
+        "testbranch-maven-extension": "56a16e3f27b82838c382488cc70db44ecf2c3f29b59f98ba8b6e90552dafa89b"
+      },
+      "commandElapsedMillis": 43528,
+      "ownedContainersVerifiedAbsent": [
+        "e916301ca112dfedddd06269490d296a9d106974db6410fb136042e40175a8a3"
+      ],
+      "cleanupErrors": [],
+      "launcherStillAlive": false,
+      "limits": [
+        "One observational resource pass per setup; no statistical or causal performance comparison",
+        "Windows private bytes are committed process memory; Linux private bytes are private resident pages from smaps_rollup",
+        "Adapted class includes one additional peer-isolation assertion",
+        "Separate sampled Java working-set/private-memory and Docker maxima are not an aligned total peak",
+        "Java working sets can double-count shared pages; process CPU is last-observed, not an exact total",
+        "Observer overhead affects this pass; earlier unprofiled adoption timings are separate",
+        "Original payment broker is embedded in its test JVM; adapted broker runs in Docker"
+      ],
+      "summarySha256": "47dcb0ee276a35e3351b71f08178d09b03f38b90601da6836916b6dbbccfb9ca",
+      "xmlSha256": "066bbc9b059af897511fb57efbbd1f660460b0f1d1717c89239f492641ac15b2",
+      "verifiedAnonymousVolumes": 1
+    },
+    {
+      "application": "jhipster",
+      "mode": "original",
+      "upstreamCommit": "6f961d00ba3591f02cdf6d2b523c7aec86470171",
+      "complete": true,
+      "tests": {
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "testbranchLibrarySourceCommit": null,
+      "libraryVersion": "0.1.0-SNAPSHOT",
+      "versionedPatchSha256": null,
+      "verifiedInstalledBinaryArtifacts": {},
+      "commandElapsedMillis": 42239,
+      "ownedContainersVerifiedAbsent": [
+        "754d5572e968dc3e42ca76f96646f65efac4b8930851713afd196cee2ea83b1b"
+      ],
+      "cleanupErrors": [],
+      "launcherStillAlive": false,
+      "limits": [
+        "One observational resource pass per setup; no statistical or causal performance comparison",
+        "Windows private bytes are committed process memory; Linux private bytes are private resident pages from smaps_rollup",
+        "Adapted class includes one additional peer-isolation assertion",
+        "Separate sampled Java working-set/private-memory and Docker maxima are not an aligned total peak",
+        "Java working sets can double-count shared pages; process CPU is last-observed, not an exact total",
+        "Observer overhead affects this pass; earlier unprofiled adoption timings are separate",
+        "Original payment broker is embedded in its test JVM; adapted broker runs in Docker"
+      ],
+      "summarySha256": "d499017e200615b07972a6d753b9befb8a5c98b4adffc1f4a97476ba840c0df7",
+      "xmlSha256": "27511b70228b4594bac43530bbb3fe7517d934ab1d900c5974834b8493932bcf",
+      "verifiedAnonymousVolumes": 1
+    },
+    {
+      "application": "kafka-microservices",
+      "mode": "adapted",
+      "upstreamCommit": "cd43972b69a97fefea4dcbac721e9d4731776ad3",
+      "complete": true,
+      "tests": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "testbranchLibrarySourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+      "libraryVersion": "0.1.0-preview.4",
+      "versionedPatchSha256": "02badb237816ce534463c2a6ce4646a5c9db9b2fa190aa8f7664f95c6a17ba92",
+      "verifiedInstalledBinaryArtifacts": {
+        "testbranch-core": "61016e39eb35b5bdc052a91b96f112d5cb29395d8f3915f3d02a290cd1233710",
+        "testbranch-postgres": "f68f45e4feca8cfe7c3b3a8cedbdee6fdb2a8808df44b62e64be1549b4c5823f",
+        "testbranch-junit5": "47ce9e532dfb11cb843378d4c50064bb50cd5f49bd5d2993bd8d3477cbf4aed1",
+        "testbranch-spring-boot": "9270353e8728666e5989fafe944f99084a0a1b036ffc78e11999a3c0f28e8a8e",
+        "testbranch-redis": "e38c7aeb202361d903f76ba1cf31b47c5c7b4bd1d535663d760abb005e98444c",
+        "testbranch-kafka": "540adc4e901340cd244d5443f51d298780b0cce5c1ff0c8d76e271cbbd2a6a18",
+        "testbranch-coordinator": "6f00f285fb53f6fda7dda46d5a3cf778ecb92341590de45269e06fd8c96d008d",
+        "testbranch-maven-extension": "56a16e3f27b82838c382488cc70db44ecf2c3f29b59f98ba8b6e90552dafa89b"
+      },
+      "commandElapsedMillis": 22521,
+      "ownedContainersVerifiedAbsent": [
+        "d5ef0d9d5b384d866b117b89b3d305d88940b544d7723e985c4b5f399a12c255"
+      ],
+      "cleanupErrors": [],
+      "launcherStillAlive": false,
+      "limits": [
+        "One observational resource pass per setup; no statistical or causal performance comparison",
+        "Windows private bytes are committed process memory; Linux private bytes are private resident pages from smaps_rollup",
+        "Adapted class includes one additional peer-isolation assertion",
+        "Separate sampled Java working-set/private-memory and Docker maxima are not an aligned total peak",
+        "Java working sets can double-count shared pages; process CPU is last-observed, not an exact total",
+        "Observer overhead affects this pass; earlier unprofiled adoption timings are separate",
+        "Original payment broker is embedded in its test JVM; adapted broker runs in Docker"
+      ],
+      "summarySha256": "5620e224d2e78113cc46ce012133ea461034419b45a06acc822ce1a1995d8623",
+      "xmlSha256": "60eacac0aae83e3e5c891b5876c9eae3d49ccca8875a6b6c4dbe384742a76667",
+      "verifiedAnonymousVolumes": 3
+    },
+    {
+      "application": "kafka-microservices",
+      "mode": "original",
+      "upstreamCommit": "cd43972b69a97fefea4dcbac721e9d4731776ad3",
+      "complete": true,
+      "tests": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "testbranchLibrarySourceCommit": null,
+      "libraryVersion": "0.1.0-SNAPSHOT",
+      "versionedPatchSha256": null,
+      "verifiedInstalledBinaryArtifacts": {},
+      "commandElapsedMillis": 17433,
+      "ownedContainersVerifiedAbsent": [],
+      "cleanupErrors": [],
+      "launcherStillAlive": false,
+      "limits": [
+        "One observational resource pass per setup; no statistical or causal performance comparison",
+        "Windows private bytes are committed process memory; Linux private bytes are private resident pages from smaps_rollup",
+        "Adapted class includes one additional peer-isolation assertion",
+        "Separate sampled Java working-set/private-memory and Docker maxima are not an aligned total peak",
+        "Java working sets can double-count shared pages; process CPU is last-observed, not an exact total",
+        "Observer overhead affects this pass; earlier unprofiled adoption timings are separate",
+        "Original payment broker is embedded in its test JVM; adapted broker runs in Docker"
+      ],
+      "summarySha256": "feaa253d3a217027e3f43e86d0826566e297ace1e8af6d8b5c2c10e562e4ca3e",
+      "xmlSha256": "e2ea341e3a4b9b8394c5c720a7fc5cd87f325bc096b1fc32b01a42e167159a21",
+      "verifiedAnonymousVolumes": 0
+    },
+    {
+      "application": "petclinic",
+      "mode": "adapted",
+      "upstreamCommit": "67643c4137eb75bfeb177b427f8459c471bdcbd8",
+      "complete": true,
+      "tests": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "testbranchLibrarySourceCommit": "47865514c2b0aa90afae3b57dd8ce8881ff72018",
+      "libraryVersion": "0.1.0-preview.4",
+      "versionedPatchSha256": "743e69586b1d4c788fdd0de825ad90470a3813fdb7358d7714f81abaa4d8bb49",
+      "verifiedInstalledBinaryArtifacts": {
+        "testbranch-core": "61016e39eb35b5bdc052a91b96f112d5cb29395d8f3915f3d02a290cd1233710",
+        "testbranch-postgres": "f68f45e4feca8cfe7c3b3a8cedbdee6fdb2a8808df44b62e64be1549b4c5823f",
+        "testbranch-junit5": "47ce9e532dfb11cb843378d4c50064bb50cd5f49bd5d2993bd8d3477cbf4aed1",
+        "testbranch-spring-boot": "9270353e8728666e5989fafe944f99084a0a1b036ffc78e11999a3c0f28e8a8e",
+        "testbranch-redis": "e38c7aeb202361d903f76ba1cf31b47c5c7b4bd1d535663d760abb005e98444c",
+        "testbranch-kafka": "540adc4e901340cd244d5443f51d298780b0cce5c1ff0c8d76e271cbbd2a6a18",
+        "testbranch-coordinator": "6f00f285fb53f6fda7dda46d5a3cf778ecb92341590de45269e06fd8c96d008d",
+        "testbranch-maven-extension": "56a16e3f27b82838c382488cc70db44ecf2c3f29b59f98ba8b6e90552dafa89b"
+      },
+      "commandElapsedMillis": 41130,
+      "ownedContainersVerifiedAbsent": [
+        "f4a82e8899ad282ed5bdc06785c224f1f01c4b01bf451263cc640a27288f493b"
+      ],
+      "cleanupErrors": [],
+      "launcherStillAlive": false,
+      "limits": [
+        "One observational resource pass per setup; no statistical or causal performance comparison",
+        "Windows private bytes are committed process memory; Linux private bytes are private resident pages from smaps_rollup",
+        "Adapted class includes one additional peer-isolation assertion",
+        "Separate sampled Java working-set/private-memory and Docker maxima are not an aligned total peak",
+        "Java working sets can double-count shared pages; process CPU is last-observed, not an exact total",
+        "Observer overhead affects this pass; earlier unprofiled adoption timings are separate",
+        "Original payment broker is embedded in its test JVM; adapted broker runs in Docker"
+      ],
+      "summarySha256": "f53f63f30d0c70e61bb2cfb55c39abede47b4ede3aca78991f00fb0a4c727e09",
+      "xmlSha256": "df11904daa1bbb2cfc36fffee895daf849b6f758ae840c64d7af55f5da02f4b3",
+      "verifiedAnonymousVolumes": 1
+    },
+    {
+      "application": "petclinic",
+      "mode": "original",
+      "upstreamCommit": "67643c4137eb75bfeb177b427f8459c471bdcbd8",
+      "complete": true,
+      "tests": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "testbranchLibrarySourceCommit": null,
+      "libraryVersion": "0.1.0-SNAPSHOT",
+      "versionedPatchSha256": null,
+      "verifiedInstalledBinaryArtifacts": {},
+      "commandElapsedMillis": 38375,
+      "ownedContainersVerifiedAbsent": [
+        "3611f24f26b134915b5e054396751d68fb012cf5b3943c12a006f2fcbbbfb34b"
+      ],
+      "cleanupErrors": [],
+      "launcherStillAlive": false,
+      "limits": [
+        "One observational resource pass per setup; no statistical or causal performance comparison",
+        "Windows private bytes are committed process memory; Linux private bytes are private resident pages from smaps_rollup",
+        "Adapted class includes one additional peer-isolation assertion",
+        "Separate sampled Java working-set/private-memory and Docker maxima are not an aligned total peak",
+        "Java working sets can double-count shared pages; process CPU is last-observed, not an exact total",
+        "Observer overhead affects this pass; earlier unprofiled adoption timings are separate",
+        "Original payment broker is embedded in its test JVM; adapted broker runs in Docker"
+      ],
+      "summarySha256": "6f8427d444dd043c4f1a3262ac6d70b8deaa287b6e72a5532ab6ee33280ec767",
+      "xmlSha256": "1fca047464499a9c99ad06b414a257a7f2f542d0372e1e2a9febf055c2c5b0c0",
+      "verifiedAnonymousVolumes": 1
+    }
+  ],
+  "classification": "BLOCKED pending remaining mandatory final-source/Windows/security/performance gates",
+  "limits": [
+    "Functional probe elapsed times include observation and are not benchmark measurements",
+    "Petclinic baseline PostgreSQL17.5 and adapted patched PostgreSQL16 differ; no performance or provider-equivalence inference",
+    "Payment original uses embedded Kafka; adapted uses owned Docker Kafka",
+    "No release or Central publication"
+  ]
+}

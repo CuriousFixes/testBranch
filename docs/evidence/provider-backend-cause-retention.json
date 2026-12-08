@@ -32,7 +32,7 @@
   "scope": "Real owned containers; 100 repeated cached-backend failures. These are expected-negative executions against source 13aec32, not successful qualification.",
   "postgresInitialAttempt": "The first attempt asserted that a pending database cleanup meant an open pool. That fixture error is retained separately; the corrected unchanged fixture is the reported causal regression.",
   "after": {
-    "status": "PENDING_REAL_CONTAINER_VERIFICATION",
+    "status": "LINUX_REAL_CONTAINER_PASSED",
     "compiledAndUnitTests": {
       "tests": 13,
       "failures": 0,
@@ -44,6 +44,60 @@
       "hostFreeBytes": 1301078016,
       "requiredHostBytes": 2147483648,
       "status": "BLOCKED_HEADROOM"
-    }
+    },
+    "sourceCommit": "081a81df0983fa1b584c693f07f53f0d21db77da",
+    "workflow": "https://github.com/CuriousFixes/testBranch/actions/runs/48027436230",
+    "reports": [
+      {
+        "suite": "PostgreSqlCleanupExceptionRetentionIT",
+        "counts": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "sha256": "e8a72ba508d697745d2ed13b649356878aebd159cbcf618949b71526b53285d1"
+      },
+      {
+        "suite": "PostgreSqlFaultIT",
+        "counts": {
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "sha256": "4425cb9d82ff796ef5e2725d613ab771d64d9076d23a774fd781020a24d1213e"
+      },
+      {
+        "suite": "PostgreSqlServerIdentityIT",
+        "counts": {
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "sha256": "1f7281bf3c30168374f7da6e91cbaf31d051658e863d8b22e282044e1b8e35c0"
+      },
+      {
+        "suite": "KafkaCleanupExceptionRetentionIT",
+        "counts": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "sha256": "9d11b3ce619e0ce217f95c95bb511ebd4d1e706e5b8ed8bf4dcb1daaf82358c8"
+      },
+      {
+        "suite": "KafkaOwnershipIT",
+        "counts": {
+          "tests": 12,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "sha256": "a1500ecfa23c5980820730e3daba8820708ca517ee6f4a1b8624846b4ed8f8b3"
+      }
+    ]
   }
 }
